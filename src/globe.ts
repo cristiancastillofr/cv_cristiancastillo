@@ -36,8 +36,8 @@ new IntersectionObserver(async ([entry]) => {
   if (!visible || scene || !globe.getContext("webgl2")) return;
   scene = createGlobe(globe, {
     devicePixelRatio: 2,
-    width: 900,
-    height: 900,
+    width: globe.clientWidth * 2,
+    height: globe.clientHeight * 2,
     phi: angle,
     theta: 0.12,
     dark: 1,
@@ -49,6 +49,8 @@ new IntersectionObserver(async ([entry]) => {
     glowColor: [0.48, 0.48, 0.48],
     markers: [{ location: [-33.45, -70.66], size: 0.065 }],
     onRender(state) {
+      state.width = globe.width;
+      state.height = globe.height;
       state.phi = angle;
       if (!reduced.matches) angle += 0.002;
     },
