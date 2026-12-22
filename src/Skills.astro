@@ -1,91 +1,423 @@
 ---
-const { lang } = Astro.props;
+import { ArrowUpRight } from "lucide-astro";
+import logos from "@iconify-json/logos/icons.json";
+import { projects } from "./content";
+const { lang, home } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
+const google = "Google Cloud";
 const skills = [
-  [
-    "Python",
-    "Data Analytics & Automation",
-    t(
-      "Automatizo reportes y procesos ETL con Pandas y NumPy. Desarrollo aplicaciones con Streamlit y Flask e integro modelos de lenguaje.",
-      "I automate reporting and ETL with Pandas and NumPy, build apps with Streamlit and Flask and integrate language models.",
+  {
+    name: "Python",
+    icon: 1,
+    color: "#e6f2ff",
+    category: t("Análisis y automatización", "Analytics and automation"),
+    info: t(
+      "Automatizo reportes y procesos ETL. También desarrollo aplicaciones para que los equipos comerciales puedan explorar datos sin escribir consultas.",
+      "I automate reports and ETL jobs. I also build apps that help commercial teams explore data without writing queries.",
     ),
-  ],
-  [
-    "BigQuery SQL",
-    "Google Cloud Platform",
-    t(
-      "Consolido fuentes de datos, optimizo consultas y programo actualizaciones para mantener las tablas maestras.",
-      "I consolidate data sources, optimize queries and schedule updates to master tables.",
+    project: "proyecto-webapp-datos",
+  },
+  {
+    name: "BigQuery",
+    icon: 2,
+    color: "#dfebff",
+    category: "SQL · " + google,
+    info: t(
+      "Combino datos de varias fuentes en tablas maestras, optimizo consultas y programo actualizaciones para monitorear las órdenes de compra.",
+      "I combine multiple sources into master tables, optimize queries and schedule updates to track orders.",
     ),
-  ],
-  [
-    "Looker Studio",
-    "Google Cloud Platform",
-    t(
-      "Diseño indicadores comerciales y tableros para monitorear el flujo de órdenes, las cancelaciones y las devoluciones.",
-      "I build commercial metrics and dashboards to monitor orders, cancellations and returns.",
+    project: "operaciones",
+  },
+  {
+    name: "Looker Studio",
+    icon: 3,
+    color: "#f6faff",
+    category: google,
+    info: t(
+      "Diseño tableros para entender cómo cambian la venta neta, las cancelaciones y las devoluciones por canal o departamento comercial.",
+      "I design dashboards that show how net sales, cancellations and returns change across channels and departments.",
     ),
-  ],
-  [
-    "Power BI",
-    "Microsoft Power Platform",
-    t(
-      "Integro datos de diferentes sistemas en visualizaciones interactivas para comparar desempeño por canal y categoría.",
-      "I combine data from multiple systems in interactive reports to compare channels and categories.",
+    project: "postventa",
+  },
+  {
+    name: "Power BI",
+    icon: 4,
+    color: "#fff0b7",
+    category: "Microsoft Power Platform",
+    info: t(
+      "Integro fuentes de datos en informes interactivos. Uso filtros y visualizaciones para comparar indicadores entre categorías y detectar variaciones en el tiempo.",
+      "I combine data sources in interactive reports and use filters and charts to compare categories and spot trends.",
     ),
-  ],
-  [
-    "Excel",
-    "Microsoft 365",
-    t(
-      "Desarrollo macros en VBA y planillas de control conectadas a bases de datos para automatizar tareas recurrentes.",
-      "I build VBA macros and database-connected spreadsheets to automate recurring work.",
+  },
+  {
+    name: "Excel",
+    icon: 5,
+    color: "#d8ffec",
+    category: "Microsoft 365 · VBA",
+    info: t(
+      "Conecto planillas a bases de datos y automatizo controles con VBA. En Principal adapté reportes financieros a un nuevo sistema de back office.",
+      "I connect spreadsheets to databases and automate checks with VBA. At Principal, I adapted financial reports to a new back-office system.",
     ),
-  ],
-  [
-    "BPMN · Bizagi",
-    t("Gestión de procesos", "Process modeling"),
-    t(
-      "Documento los flujos actuales y modelo los cambios necesarios para resolver problemas operativos.",
-      "I map existing workflows and model changes to address operational issues.",
+    link: "#principal",
+    label: "Principal Financial Group",
+  },
+  {
+    name: "pandas",
+    icon: "pandas-icon",
+    color: "#f2eaff",
+    category: "Python",
+    info: t(
+      "Limpio y cruzo tablas, reviso la calidad de los datos y consolido los resultados en reportes que se actualizan automáticamente.",
+      "I clean and join tables, check data quality and consolidate the results in automatically updated reports.",
     ),
-  ],
-  [
-    "GitHub",
-    t("Control de versiones", "Version control"),
-    t(
-      "Trabajo con ramas, revisiones de código y solicitudes de cambios para mantener proyectos en Git.",
-      "I use branches, code reviews and pull requests to maintain projects in Git.",
+  },
+  {
+    name: "Streamlit",
+    icon: "streamlit",
+    color: "#ffe5df",
+    category: t("Aplicaciones de datos", "Data apps"),
+    info: t(
+      "Construyo interfaces para consultar datos de producto y monitorear ventas. En la aplicación de reseñas, un SKU permite explorar opiniones y métricas de postventa.",
+      "I build interfaces for product research and sales monitoring. The review app lets teams explore feedback and after-sales metrics by SKU.",
     ),
-  ],
-  [
-    "Figma",
-    t("Diseño de interfaces", "Interface design"),
-    t(
-      "Diseño componentes y prototipos interactivos para probar decisiones de compra y flujos de postventa.",
-      "I design components and interactive prototypes to test shopping and after-sales flows.",
+    project: "proyecto-reviews-llm",
+  },
+  {
+    name: "Gemini",
+    icon: "google-gemini-icon",
+    color: "#edf0ff",
+    category: t("Modelos de lenguaje", "Language models"),
+    info: t(
+      "Integré Gemini en la aplicación original para resumir reseñas y responder preguntas sobre precio, calidad y talla. La demo usa datos y respuestas locales.",
+      "I integrated Gemini into the original app to summarize reviews and answer questions on price, quality and fit. The demo uses local data and responses.",
     ),
-  ],
+    project: "proyecto-reviews-llm",
+  },
+  {
+    name: "GitHub",
+    icon: 7,
+    color: "#f5f7fb",
+    category: t("Control de versiones", "Version control"),
+    info: t(
+      "Uso Git para gestionar ramas, revisar cambios y resolver conflictos. Este portafolio se publica con GitHub Actions.",
+      "I use Git to manage branches, review changes and resolve conflicts. GitHub Actions publishes this portfolio.",
+    ),
+    link: "https://github.com/cristiancastillofr/cv_cristiancastillo",
+    label: t("Código del portafolio", "Portfolio source code"),
+  },
+  {
+    name: "Figma",
+    icon: 8,
+    color: "#ede4ff",
+    category: t("Diseño de interfaces", "Interface design"),
+    info: t(
+      "Diseño componentes y pruebo recorridos de compra con prototipos interactivos, desde una recomendación de talla hasta un cambio de producto.",
+      "I design components and test shopping journeys with interactive prototypes, from size recommendations to product exchanges.",
+    ),
+    project: "proyecto-sugerencia-tallas",
+  },
+  {
+    name: "Flask",
+    icon: "flask",
+    color: "#f1f7ff",
+    category: "Python · REST API",
+    info: t(
+      "Desarrollé una aplicación web y una API para validar planillas de Excel antes de procesarlas y registrar cada carga por usuario.",
+      "I built a web app and an API to validate Excel files before processing and track each upload by user.",
+    ),
+    project: "proyecto-webapp-datos",
+  },
+  {
+    name: "NumPy",
+    icon: "numpy",
+    color: "#d9f4ff",
+    category: t("Cálculo numérico", "Numerical computing"),
+    info: t(
+      "Trabajo con arreglos de datos en Python para calcular indicadores y aplicar operaciones sobre conjuntos completos de valores.",
+      "I work with Python arrays to calculate metrics and apply operations across whole datasets.",
+    ),
+  },
+  {
+    name: "Bizagi",
+    icon: 6,
+    color: "#e0efff",
+    category: t("Gestión de procesos · BPMN", "Process modeling · BPMN"),
+    info: t(
+      "Documento los flujos actuales y modelo cambios antes de implementarlos. Usé Bizagi durante la migración del sistema de back office en Principal.",
+      "I document current workflows and model proposed changes before implementation. I used Bizagi during the back-office migration at Principal.",
+    ),
+    link: "#principal",
+    label: "Principal Financial Group",
+  },
 ];
+
+function imageUrl(icon: string | number) {
+  if (typeof icon === "number")
+    return import.meta.env.BASE_URL + "art/" + icon + ".png";
+  const item = logos.icons[icon as keyof typeof logos.icons];
+  const height = "height" in item ? item.height : logos.height;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${logos.width} ${height}">${item.body}</svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
 ---
 
-<section class="wrap" id="habilidades-header">
-  <h2>{t("Mis habilidades", "My skillset")}</h2>
-  <div class="skills">
-    {skills.map(([name, category, info], i) => (
-      <details>
-        <summary>
-          <b>0{i + 1}</b>
-          <img
-            src={import.meta.env.BASE_URL + "art/" + (i + 1) + ".png"}
-            loading="lazy"
-            alt=""
-          />
-          <strong>{name}</strong>
-          <small>{category}</small>
-        </summary>
-        <p>{info}</p>
-      </details>
-    ))}
+<section id="habilidades-header" class="panel">
+  <div class="wrap skill-layout">
+    <div class="skill-heading">
+      <h2>
+        {t("Habilidades", "Skills")}
+        <span>.</span>
+      </h2>
+      <p>
+        {t(
+          "Selecciona una herramienta para ver cómo la uso.",
+          "Select a tool to see how I use it.",
+        )}
+      </p>
+    </div>
+    <div class="cluster" role="group" aria-label={t("Herramientas", "Tools")}>
+      {skills.map((skill, index) => (
+        <button
+          aria-pressed={index === 0}
+          aria-controls={"skill-" + index}
+          style={"--surface:" + skill.color}
+        >
+          <i>
+            <img loading="lazy" src={imageUrl(skill.icon)} alt="" />
+          </i>
+          <span>{skill.name}</span>
+        </button>
+      ))}
+    </div>
+    <div class="skill-info" aria-live="polite" aria-atomic="true">
+      {skills.map((skill, index) => {
+        const project = projects.find(
+          (project) => project.slug === skill.project,
+        );
+        const link = project ? home + project.slug + "/" : skill.link;
+        return (
+          <div id={"skill-" + index} hidden={index !== 0}>
+            <small>{skill.category}</small>
+            <h3>{skill.name}</h3>
+            <p>{skill.info}</p>
+            {link && (
+              <a href={link}>
+                {project?.title[lang] ?? skill.label}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        );
+      })}
+    </div>
   </div>
 </section>
+<script>
+  const tools = document.querySelectorAll<HTMLButtonElement>(".cluster button");
+  function selectTool(selected: HTMLButtonElement) {
+    tools.forEach((button) => {
+      const active = button === selected;
+      button.setAttribute("aria-pressed", String(active));
+      document.getElementById(button.getAttribute("aria-controls")!)!.hidden =
+        !active;
+    });
+    const panel = document.getElementById(
+      selected.getAttribute("aria-controls")!,
+    )!;
+    if (matchMedia("(max-width: 850px)").matches) {
+      panel.scrollIntoView({ block: "nearest" });
+    }
+  }
+  tools.forEach((button, index) => {
+    button.onclick = () => selectTool(button);
+    button.onkeydown = (event) => {
+      const step =
+        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const next = tools[(index + step + tools.length) % tools.length];
+      next.focus();
+      selectTool(next);
+    };
+  });
+</script>
+<style>
+  #habilidades-header {
+    background:
+      radial-gradient(ellipse 46% 75% at 75% 60%, #20214570, transparent),
+      #0b0f1a;
+    border-top: 1px solid var(--line);
+  }
+  .skill-layout {
+    display: grid;
+    grid-template-columns: 0.94fr 1.1fr;
+    grid-template-rows: auto 1fr;
+    gap: 28px 6%;
+    align-items: start;
+  }
+  .skill-heading h2 {
+    margin: 0;
+  }
+  .skill-heading p {
+    margin: 14px 0 0;
+  }
+  .cluster {
+    grid-area: 1/2/3;
+    align-self: center;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: clamp(14px, 1.8vw, 26px) 0;
+    background:
+      radial-gradient(ellipse at 50% 40%, #263156a8, transparent 75%),
+      linear-gradient(130deg, #161e31, #0c121f);
+    border: 1px solid #ffffff18;
+    border-radius: 32px;
+    padding: 8% 3%;
+  }
+  .cluster button {
+    grid-column: span 2;
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    gap: 11px;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: 12px;
+  }
+  .cluster button:first-child,
+  .cluster button:nth-child(10) {
+    grid-column: 2 / span 2;
+  }
+  .cluster i {
+    display: grid;
+    place-items: center;
+    width: 74%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow:
+      0 7px 20px #0006,
+      inset 0 2px 4px #fff9;
+    transition:
+      transform 0.24s,
+      box-shadow 0.24s;
+  }
+  .cluster img {
+    width: 69%;
+    height: 69%;
+    object-fit: contain;
+  }
+  .cluster span {
+    font-size: clamp(11px, 1vw, 14px);
+    color: #bec8d7;
+    font-weight: 530;
+  }
+  .cluster button[aria-pressed="true"] i {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    box-shadow: 0 0 32px #39dfc74d;
+  }
+  .cluster button[aria-pressed="true"] span {
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    .cluster button:hover i {
+      transform: translateY(-4px) scale(1.07);
+    }
+  }
+  .skill-info {
+    border: 1px solid #ffffff1c;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #151f30, #101522);
+    padding: clamp(22px, 2.3vw, 36px);
+    min-height: 292px;
+  }
+  .skill-info small {
+    color: var(--accent);
+    font-weight: 540;
+  }
+  .skill-info > div {
+    scroll-margin-block: 18px;
+    animation: appear 0.22s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.45;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .skill-info h3 {
+    font-size: clamp(26px, 2.4vw, 36px);
+    margin-top: 6px;
+  }
+  .skill-info p {
+    margin: 12px 0;
+    color: #c5ccdb;
+  }
+  .skill-info a {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 550;
+    font-size: 15px;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  .skill-info a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 851px) and (max-width: 1080px) {
+    .skill-layout {
+      gap: 20px 3%;
+    }
+    .cluster span {
+      font-size: 10px;
+    }
+    .skill-info {
+      min-height: 330px;
+    }
+  }
+  @media (max-width: 850px) {
+    .skill-layout {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      max-width: 550px;
+    }
+    .cluster {
+      grid-area: auto;
+      padding: 6% 2%;
+      border-radius: 22px;
+    }
+    .skill-info {
+      min-height: 270px;
+    }
+  }
+  @media (max-width: 520px) {
+    .cluster {
+      padding: 24px 1%;
+      gap: 17px 0;
+    }
+    .cluster i {
+      width: 79%;
+      min-width: 42px;
+    }
+    .cluster span {
+      font-size: clamp(9px, 2.55vw, 12px);
+      letter-spacing: -0.03em;
+    }
+    .skill-info {
+      padding: 18px;
+      min-height: 264px;
+    }
+    .skill-info p,
+    .skill-heading p {
+      font-size: 15px;
+    }
+  }
+</style>

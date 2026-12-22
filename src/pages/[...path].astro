@@ -6,10 +6,13 @@ import {
   Linkedin,
   MessageCircle,
   ArrowUpRight,
-  Menu,
+  Download,
+  ArrowDown,
   ArrowLeft,
 } from "lucide-astro";
-import { projects, jobs } from "../content";
+import Navigation from "../Navigation.astro";
+import Experience from "../Experience.astro";
+import { projects } from "../content";
 import Demo from "../Demo.astro";
 import Preview from "../Preview.astro";
 import "../site.css";
@@ -36,13 +39,6 @@ const t = (es: string, en: string) => (lang ? en : es);
 const base = import.meta.env.BASE_URL;
 const home = base + t("", "en/");
 const route = project ? project.slug + "/" : "";
-const nav = [
-  ["habilidades-header", t("Habilidades", "Skills")],
-  ["proyectos", t("Proyectos", "Projects")],
-  ["experiencia", t("Experiencia", "Experience")],
-  ["curriculum", t("Currículum", "Résumé")],
-  ["contacto", t("Contacto", "Contact")],
-];
 const cv = (code: string) => base + "Cristian-Castillo-" + code + ".pdf";
 const role = t(
   "Análisis de datos y automatización",
@@ -91,19 +87,15 @@ const description =
             </text>
           </svg>
         </a>
-        <nav id="nav">
-          {nav.map(([id, label]) => (
-            <a href={home + "#" + id}>{label}</a>
-          ))}
-        </nav>
+        <Navigation home={home} lang={lang} landing={!project} />
         {!project && (
           <div class="status">
             <div>
               SANTIAGO, RM, CHILE <time></time>
             </div>
-            <b>
+            <a href="#contacto">
               <i></i> OPEN TO WORK
-            </b>
+            </a>
           </div>
         )}
         <div class="langs">
@@ -117,14 +109,6 @@ const description =
             </a>
           ))}
         </div>
-        <button
-          id="menu"
-          aria-label={t("Menú", "Menu")}
-          aria-expanded="false"
-          aria-controls="nav"
-        >
-          <Menu />
-        </button>
       </div>
     </header>
     <main>
@@ -132,10 +116,14 @@ const description =
         <article class="wrap">
           <a class="inline" href={home + "#proyectos"}>
             <ArrowLeft size={18} />
-            {nav[1][1]}
+            {t("Proyectos", "Projects")}
           </a>
           <h1>{project.title[lang]}</h1>
-          <span class="mono">{project.tools}</span>
+          <ul class="stack" aria-label={t("Herramientas", "Tools")}>
+            {project.tools.split(" · ").map((tool) => (
+              <li>{tool}</li>
+            ))}
+          </ul>
           <p>{description}</p>
           <details class="approach">
             <summary>{t("Cómo lo desarrollé", "My approach")}</summary>
@@ -160,7 +148,7 @@ const description =
         </article>
       ) : (
         <>
-          <div class="hero">
+          <div class="hero" id="inicio">
             <div class="sky" aria-hidden="true">
               {Array.from({ length: 85 }, (_, i) => (
                 <i
@@ -180,12 +168,21 @@ const description =
                   "I specialize in data analytics and process automation to improve the e-commerce shopping experience.",
                 )}
               </p>
+              <div class="hero-actions">
+                <a href="#proyectos">
+                  {t("Ver proyectos", "View projects")}{" "}
+                  <ArrowDown size={17} aria-hidden="true" />
+                </a>
+                <a href={cv(t("ES", "EN"))} download>
+                  {t("Descargar CV", "Download résumé")}{" "}
+                  <Download size={17} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
-          <Skills lang={lang} />
-          <section class="wrap" id="proyectos">
+          <section class="wrap panel" id="proyectos">
             <h2>
-              {nav[1][1]}
+              {t("Proyectos", "Projects")}
               <span>.</span>
             </h2>
             <div class="grid">
@@ -201,56 +198,17 @@ const description =
               ))}
             </div>
           </section>
-          <section id="experiencia">
-            <div class="wrap">
-              <h2>{t("Trayectoria profesional", "Professional experience")}</h2>
-              {jobs.map((job, index) => (
-                <div class="job">
-                  <small>
-                    {job[0] === "2023"
-                      ? t("Inicio en 2023", "Started in 2023")
-                      : job[0]}
-                  </small>
-                  <div>
-                    <h3>{job[2 + lang]}</h3>
-                    <div class="company">
-                      <img
-                        src={base + "art/" + [9, 9, 10, 11, 12][index] + ".png"}
-                        alt={job[1]}
-                        loading="lazy"
-                      />
-                    </div>
-                    <details>
-                      <summary>
-                        {
-                          [
-                            t(
-                              "Resultados de postventa y automatización",
-                              "After-sales reporting and automation",
-                            ),
-                            t(
-                              "Continuidad operacional y datos",
-                              "Operations and data",
-                            ),
-                            t("Procesos financieros", "Financial processes"),
-                            t("Análisis comercial", "Business analysis"),
-                            t("Docencia", "Teaching"),
-                          ][index]
-                        }
-                      </summary>
-                      <p>{job[4 + lang]}</p>
-                    </details>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <Skills lang={lang} home={home} />
+          <Experience lang={lang} />
           <section id="curriculum">
             <div class="wrap split">
               <div>
-                <h2>{t("Descubre más sobre mí", "More about me")}</h2>
+                <h2>
+                  {t("Descubre más sobre mí", "More about me")}
+                  <span>.</span>
+                </h2>
                 <div class="actions">
-                  {["ES", "EN"].map((code) => (
+                  {(lang ? ["EN", "ES"] : ["ES", "EN"]).map((code) => (
                     <a class="btn" href={cv(code)} target="_blank">
                       {t("Abrir CV", "View CV")} · {code}
                       <ArrowUpRight size={17} />
@@ -258,18 +216,23 @@ const description =
                   ))}
                 </div>
               </div>
-              <div class="papers" aria-hidden="true">
-                {[14, 13].map((id, i) => (
-                  <div>
-                    {i
-                      ? t("Disponible en PDF", "Available as PDF")
-                      : t("Multilenguaje", "Multilingual")}
+              <div class="papers">
+                {(lang ? ["ES", "EN"] : ["EN", "ES"]).map((code) => (
+                  <a
+                    href={cv(code)}
+                    target="_blank"
+                    hreflang={code.toLowerCase()}
+                  >
+                    {code === "ES" ? "Español" : "English"} · PDF{" "}
+                    <ArrowUpRight size={17} aria-hidden="true" />
                     <img
-                      src={base + "art/" + id + ".png"}
+                      src={base + "art/cv-" + code.toLowerCase() + ".jpg"}
+                      width="620"
+                      height="615"
                       loading="lazy"
                       alt=""
                     />
-                  </div>
+                  </a>
                 ))}
               </div>
             </div>
@@ -280,18 +243,24 @@ const description =
     <footer id="contacto">
       <div class="wrap split">
         <div>
-          <h2>{t("Hablemos", "Let’s talk")}</h2>
+          <h2>
+            {t("Hablemos", "Let’s talk")}
+            <span>.</span>
+          </h2>
           <a href="mailto:cristiancastillofr@gmail.com">
             <Mail />
-            cristiancastillofr@gmail.com
+            <span>cristiancastillofr@gmail.com</span>{" "}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
           <a href="https://wa.me/56998805837">
             <MessageCircle />
-            +56 9 9880 5837
+            <span>+56 9 9880 5837</span>{" "}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
           <a href="https://www.linkedin.com/in/CristianCF/">
             <Linkedin />
-            in/CristianCF
+            <span>in/CristianCF</span>{" "}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </div>
         <div class="planet">
@@ -301,27 +270,6 @@ const description =
     </footer>
     <script>
       import "../globe";
-      const menu = document.querySelector("#menu")!;
-      const nav = document.querySelector("nav")!;
-      function toggle(open: boolean) {
-        menu.setAttribute("aria-expanded", String(open));
-        nav.classList.toggle("open", open);
-      }
-      menu.addEventListener("click", () =>
-        toggle(!nav.classList.contains("open")),
-      );
-      nav.addEventListener("click", () => toggle(false));
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && nav.classList.contains("open")) {
-          toggle(false);
-          menu.focus();
-        }
-      });
-      document
-        .querySelectorAll<HTMLAnchorElement>(".langs a")
-        .forEach((link) => {
-          link.addEventListener("click", () => (link.hash = location.hash));
-        });
     </script>
   </body>
 </html>

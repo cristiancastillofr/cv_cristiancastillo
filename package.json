@@ -12,5 +12,8 @@
     "preview": "astro preview"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@iconify-json/logos": "^1.2.21"
+  }
 }

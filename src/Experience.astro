@@ -1,0 +1,455 @@
+---
+import { ChevronsUpDown, Plus } from "lucide-astro";
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const orders = t("Gestión de Órdenes", "Order Management");
+const jobs = [
+  {
+    id: "falabella-postventa",
+    dates: t("2023 – Presente", "2023 – Present"),
+    company: "Falabella",
+    logo: 9,
+    team: orders,
+    title: t(
+      "Analista de Operaciones Postventa",
+      "After-Sales Operations Analyst",
+    ),
+    responsibilities: [
+      [
+        t(
+          "Presentación de resultados de postventa",
+          "After-sales performance reporting",
+        ),
+        t(
+          "Presento a la gerencia de e-commerce la evolución de la venta neta y el impacto de las cancelaciones y devoluciones. Analizo sus motivos, los incumplimientos y el desempeño de los locales de abastecimiento por departamento comercial.",
+          "I present net sales trends and the impact of cancellations and returns to e-commerce leadership. I analyze the reasons behind them, fulfillment issues and store performance by merchandise department.",
+        ),
+      ],
+      [
+        t(
+          "Iniciativas para mejorar la rentabilidad",
+          "Profitability initiatives",
+        ),
+        t(
+          "Trabajo con equipos comerciales, operaciones, logística, transporte y proveedores para proponer cambios en los sistemas y procesos que ayuden a reducir las cancelaciones y devoluciones.",
+          "I work with commercial, operations, logistics and transportation teams and suppliers to propose system and process changes that reduce cancellations and returns.",
+        ),
+      ],
+      [
+        t("Reportes y automatizaciones", "Reporting and automation"),
+        t(
+          "Automatizo reportes, alertas y tableros de ventas, devoluciones, logística omnicanal, tiendas y transporte. Desarrollé una aplicación en Streamlit para monitorear las ventas en tiempo real durante eventos de alto tráfico.",
+          "I automate reports, alerts and dashboards across sales, returns, omnichannel logistics, stores and transportation. I built a Streamlit app to monitor sales in real time during peak events.",
+        ),
+      ],
+    ],
+  },
+  {
+    id: "falabella-transaccional",
+    dates: "2021 – 2023",
+    company: "Falabella",
+    logo: 9,
+    team: orders,
+    title: t(
+      "Analista de Operaciones Transaccional",
+      "Transactional Operations Analyst",
+    ),
+    responsibilities: [
+      [
+        t("Continuidad operacional", "Operational continuity"),
+        t(
+          "Monitoreé el ciclo completo de las órdenes de compra y verifiqué las integraciones entre los sistemas de back office para detectar errores que pudieran afectar la operación.",
+          "I monitored the full order lifecycle and checked integrations across back-office systems to catch issues that could disrupt operations.",
+        ),
+      ],
+      [
+        t("Gestión de incidencias", "Incident management"),
+        t(
+          "Identifiqué y documenté fallas para los equipos de soporte, prioricé los casos según su impacto en el negocio y validé los flujos en producción tras cada corrección o lanzamiento.",
+          "I identified and documented issues for support teams, prioritized them by business impact and validated production workflows after fixes and releases.",
+        ),
+      ],
+      [
+        t(
+          "Automatización y mejora de procesos",
+          "Automation and process improvement",
+        ),
+        t(
+          "Implementé procesos ETL en Python para integrar datos de distintas fuentes en BigQuery. Automaticé reportes, alertas y tableros para seguir el flujo de órdenes y responder a incidentes.",
+          "I built Python ETL pipelines to integrate data from multiple sources into BigQuery. I automated reports, alerts and dashboards to track orders and respond to incidents.",
+        ),
+      ],
+    ],
+  },
+  {
+    id: "principal",
+    dates: "2021",
+    company: "Principal Financial Group",
+    logo: 10,
+    team: t("Gerencia de Finanzas", "Finance Department"),
+    title: t(
+      "Practicante de Control de Inversiones",
+      "Investment Control Intern",
+    ),
+    responsibilities: [
+      [
+        t("Procesos financieros", "Financial processes"),
+        t(
+          "Apoyé la valorización de activos financieros, la revisión de la normativa aplicable y los controles para la creación de nuevos fondos de inversión.",
+          "I supported financial asset valuation, reviewed applicable regulations and helped check requirements for launching new investment funds.",
+        ),
+      ],
+      [
+        t("Modelamiento de procesos", "Process modeling"),
+        t(
+          "Modelé en Bizagi y documenté los procesos del equipo durante la migración a un nuevo sistema de back office.",
+          "I mapped workflows in Bizagi and documented the team’s processes during a back-office system migration.",
+        ),
+      ],
+      [
+        t("Automatización de reportes", "Report automation"),
+        t(
+          "Diseñé y automaticé reportes y planillas de control en Excel con VBA y consultas SQL a bases de datos compatibles con la nueva plataforma.",
+          "I designed and automated Excel reports and control spreadsheets using VBA and SQL queries against databases compatible with the new platform.",
+        ),
+      ],
+    ],
+  },
+  {
+    id: "banco-chile",
+    dates: "2019",
+    company: "Banco de Chile",
+    logo: 11,
+    team: t(
+      "Gerencia de Grandes Empresas y Comercio Exterior",
+      "Corporate Banking and Foreign Trade",
+    ),
+    title: t("Practicante del área Comercial", "Commercial Banking Intern"),
+    responsibilities: [
+      [
+        t("Aprobación de productos bancarios", "Banking product approvals"),
+        t(
+          "Preparé documentación y analicé estados financieros para apoyar la evaluación de solicitudes de productos bancarios.",
+          "I prepared documentation and analyzed financial statements to support the review of banking product applications.",
+        ),
+      ],
+      [
+        t("Visitas corporativas en terreno", "Corporate site visits"),
+        t(
+          "Acompañé a ejecutivos en visitas a empresas para conocer la situación de cada negocio y fortalecer la relación con los clientes.",
+          "I joined account managers on company visits to understand each business and strengthen client relationships.",
+        ),
+      ],
+      [
+        t("Tablero de control", "Financial dashboard"),
+        t(
+          "Desarrollé un tablero para agilizar la consolidación de información financiera y facilitar la identificación de oportunidades de negocio.",
+          "I built a dashboard to speed up financial data consolidation and help identify business opportunities.",
+        ),
+      ],
+    ],
+  },
+  {
+    id: "udp",
+    dates: "2017 – 2020",
+    company: "Universidad Diego Portales",
+    logo: 12,
+    team: t(
+      "Facultad de Ingeniería y Ciencias",
+      "Faculty of Engineering and Sciences",
+    ),
+    title: t(
+      "Ayudante de cátedra y laboratorio",
+      "Teaching and Laboratory Assistant",
+    ),
+    responsibilities: [
+      [
+        t("Mecánica", "Mechanics"),
+        t(
+          "Fui ayudante de la asignatura de Mecánica en el área de Física.",
+          "I was a teaching assistant for Mechanics in the physics department.",
+        ),
+      ],
+      [
+        t("Calor y Ondas", "Heat and Waves"),
+        t(
+          "Fui ayudante de la asignatura de Calor y Ondas en el área de Física.",
+          "I was a teaching assistant for Heat and Waves in the physics department.",
+        ),
+      ],
+    ],
+  },
+];
+---
+
+<section id="experiencia" class="panel">
+  <div class="wrap">
+    <div class="history-heading">
+      <h2>
+        {t("Experiencia", "Experience")}
+        <span>.</span>
+      </h2>
+      <button
+        id="expand-jobs"
+        data-more={t("Expandir todo", "Expand all")}
+        data-less={t("Contraer todo", "Collapse all")}
+        hidden
+      >
+        <ChevronsUpDown size={16} aria-hidden="true" />
+        <span></span>
+      </button>
+    </div>
+    <ol class="timeline">
+      {jobs.map((job, i) => (
+        <li id={job.id}>
+          <div class="period">
+            <div class={"brand brand-" + job.logo}>
+              <img
+                loading="lazy"
+                alt=""
+                src={import.meta.env.BASE_URL + "art/" + job.logo + ".png"}
+              />
+            </div>
+            <div>
+              <b>{job.company}</b>
+              <small>{job.dates}</small>
+            </div>
+          </div>
+          <div class="position">
+            <h3>{job.title}</h3>
+            <p>{job.team}</p>
+            {job.responsibilities.map(([heading, copy], j) => (
+              <details open={i === 0 && j === 0}>
+                <summary>
+                  {heading} <Plus aria-hidden="true" size={19} />
+                </summary>
+                <p>{copy}</p>
+              </details>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<script>
+  const button = document.querySelector<HTMLButtonElement>("#expand-jobs");
+  if (button) {
+    const entries = Array.from(
+      document.querySelectorAll<HTMLDetailsElement>(".timeline details"),
+    );
+    const allOpen = () => entries.every((entry) => entry.open);
+    const updateLabel = () => {
+      button.querySelector("span")!.textContent = (
+        allOpen() ? button.dataset.less : button.dataset.more
+      )!;
+    };
+    entries.forEach((entry) => entry.addEventListener("toggle", updateLabel));
+    button.addEventListener("click", () => {
+      const expand = !allOpen();
+      entries.forEach((entry) => (entry.open = expand));
+    });
+    updateLabel();
+    button.hidden = false;
+  }
+</script>
+<style>
+  #experiencia {
+    background:
+      radial-gradient(ellipse 48% 25% at 0 0, #2f21454a, transparent), #080b12;
+    border-top: 1px solid var(--line);
+  }
+  .history-heading,
+  .period,
+  .position summary,
+  #expand-jobs:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  .history-heading {
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(32px, 4vw, 62px);
+  }
+  .history-heading h2 {
+    margin: 0;
+  }
+  #expand-jobs {
+    gap: 7px;
+    border: 1px solid #ffffff29;
+    border-radius: 30px;
+    background: #ffffff04;
+    color: var(--muted);
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  #expand-jobs span {
+    color: inherit;
+  }
+  #expand-jobs:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .timeline {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    gap: 5%;
+    position: relative;
+    padding-bottom: 56px;
+    scroll-margin-top: 42px;
+  }
+  .timeline li:last-child {
+    padding-bottom: 0;
+  }
+  .timeline li:before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 13px;
+    bottom: -13px;
+    width: 1px;
+    background: linear-gradient(#4c8795, #293748);
+  }
+  .timeline li:last-child:before {
+    bottom: 0;
+    background: linear-gradient(#4c8795, transparent);
+  }
+  .period {
+    align-self: start;
+    flex-flow: column;
+    align-items: start;
+    gap: 18px;
+    padding-left: 38px;
+  }
+  .period:before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border: 2px solid #6cb9c7;
+    border-radius: 100%;
+    background: #0c111d;
+  }
+  li:first-child .period:before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px #62ead26e;
+  }
+  .period b,
+  .period small {
+    display: block;
+  }
+  .period b {
+    font-size: 18px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+  .period small {
+    margin-top: 3px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .brand {
+    display: grid;
+    place-items: center;
+    width: 154px;
+    height: 56px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #151b24;
+    border: 1px solid #ffffff12;
+  }
+  .brand img {
+    max-height: 44px;
+    max-width: 122px;
+  }
+  .brand-10 {
+    background: #143574;
+  }
+  .brand-11 {
+    background: #102168;
+  }
+  .brand-12 {
+    background: white;
+  }
+  .position h3 {
+    font-size: clamp(24px, 2.4vw, 36px);
+    font-weight: 670;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+  .position > p {
+    margin: 8px 0 24px;
+    color: #b0bdcf;
+  }
+  .position details {
+    padding: 0;
+  }
+  .position details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .position summary {
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 0;
+    font-size: clamp(16px, 1.35vw, 19px);
+    font-weight: 520;
+  }
+  .position summary::-webkit-details-marker {
+    display: none;
+  }
+  .position summary:after {
+    display: none;
+  }
+  .position summary svg {
+    color: var(--accent);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .position details[open] svg {
+    transform: rotate(45deg);
+  }
+  .position details p {
+    margin: 0 0 21px;
+    line-height: 1.72;
+  }
+  @media (max-width: 780px) {
+    .timeline li {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 0 0 46px 24px;
+    }
+    .period {
+      padding: 0;
+      flex-flow: row;
+      align-items: center;
+      gap: 12px;
+    }
+    .period b {
+      font-size: 15px;
+    }
+    .period small {
+      font-size: 13px;
+    }
+    .brand {
+      width: clamp(82px, 24vw, 125px);
+      height: 48px;
+      flex: none;
+    }
+    .brand img {
+      max-width: 85%;
+      max-height: 36px;
+    }
+    .position details p {
+      font-size: 15px;
+    }
+  }
+</style>
