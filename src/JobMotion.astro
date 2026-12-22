@@ -7,16 +7,15 @@ const motions = {
     radius: 15,
     icons: [
       {
-        outline:
-          "M5 10 L27 10 Q28 10 28 11 L28 27 Q28 28 27 28 L5 28 Q4 28 4 27 L4 11 Q4 10 5 10 Z",
+        outline: "M7 10H4V28 M25 10H28V28 M2 28H30 M11 28V21H21V28",
         lines:
-          "M2 28H30 M11 28V21H21V28 M16 17S10 11 10 8A6 6 0 1 1 22 8C22 11 16 17 16 17Z M18 8A2 2 0 1 1 14 8A2 2 0 1 1 18 8",
+          "M16 17S10 11 10 8A6 6 0 1 1 22 8C22 11 16 17 16 17Z M18 8A2 2 0 1 1 14 8A2 2 0 1 1 18 8",
       },
       {
         outline:
-          "M9 6 L21 6 Q22 6 22 7 L20 22 Q20 23 19 23 L7 23 Q6 23 6 22 L8 7 Q8 6 9 6 Z",
+          "M8 23H6L8 6H22L20 23 M14 23H22 M21.6 10H25L30 17V23H28 M27 13H24V17H30",
         lines:
-          "M22 11H26L30 17V23H20 M25 14V17H30 M2 10H5 M1 14H4 M3 18H4 M14 24A3 3 0 1 1 8 24A3 3 0 1 1 14 24 M28 24A3 3 0 1 1 22 24A3 3 0 1 1 28 24",
+          "M1 10H4.5 M2 14H4 M3 18H3.5 M14 24A3 3 0 1 1 8 24A3 3 0 1 1 14 24 M28 24A3 3 0 1 1 22 24A3 3 0 1 1 28 24",
       },
     ],
   },
@@ -57,7 +56,7 @@ const motions = {
     ],
   },
   "banco-chile": {
-    color: "#071565",
+    color: "#87a2ff",
     tilt: -58,
     radius: 12,
     icons: [
@@ -103,7 +102,7 @@ const { color, tilt, radius, icons } = motions[role];
 ---
 
 <div
-  class:list={["orbit", { bank: role === "banco-chile" }]}
+  class="orbit"
   style={`--ink:${color};--tilt:${tilt}deg;--radius:${radius}%;--delay:${-((index * 2.6) % 8)}s`}
 >
   <div class="traveler">
@@ -148,9 +147,6 @@ const { color, tilt, radius, icons } = motions[role];
     stroke-width: 1.9;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-  .bank svg {
-    stroke: #87a2ff;
   }
   circle {
     fill: var(--ink);
