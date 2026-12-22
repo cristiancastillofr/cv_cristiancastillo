@@ -1,11 +1,16 @@
 export const projects = [
   {
     slug: "proyecto-reviews-llm",
+    preview: 0,
     title: ["Análisis de reseñas con IA", "AI review analysis"],
+    summary: [
+      "Transformar datos disponibles en oportunidades de mejora para los equipos comerciales.",
+      "Turn existing data into opportunities for sales teams to improve product performance.",
+    ],
     tools: "Python · Streamlit · Gemini",
     intro: [
-      "¿Qué explica las devoluciones de un producto? Crucé las opiniones de los clientes con los indicadores de postventa para ayudar al equipo comercial a investigar esa pregunta.",
-      "What drives product returns? I paired customer feedback with after-sales metrics to help the commercial team investigate.",
+      "La aplicación convierte las reseñas de clientes en acciones concretas para los equipos comerciales. Resume los hallazgos por producto y ayuda a priorizar los casos críticos con información clara.",
+      "The app turns customer reviews into concrete actions for sales teams. It summarizes findings by product and gives teams the information they need to prioritize critical issues.",
     ],
     detail: [
       "Desarrollé una aplicación que consulta las reseñas por SKU. Gemini resume los comentarios por tema y permite profundizar con preguntas. Aquí puedes comparar dos productos y explorar resúmenes preparados para cada tema.",
@@ -13,21 +18,13 @@ export const projects = [
     ],
   },
   {
-    slug: "operaciones",
-    title: ["Monitoreo de operaciones", "Operations monitoring"],
-    tools: "Looker Studio · BigQuery",
-    intro: [
-      "Diseñé tableros para seguir las órdenes de compra desde su registro hasta la entrega y detectar dónde se acumulan los pedidos.",
-      "I designed dashboards to follow orders from placement to delivery and identify where orders pile up.",
-    ],
-    detail: [
-      "Consolidé fuentes de datos y automaticé la actualización de indicadores. Cambia el canal para comparar cuántas órdenes de una misma cohorte llegaron a cada etapa.",
-      "I consolidated data sources and automated metric updates. Switch channels to compare how many orders in a cohort reached each stage.",
-    ],
-  },
-  {
     slug: "proyecto-sugerencia-tallas",
-    title: ["Recomendación de tallas", "Size recommendations"],
+    preview: 2,
+    title: ["Sugerencia predictiva de tallas", "Predictive size recommendations"],
+    summary: [
+      "Reducir devoluciones utilizando información de compras anteriores.",
+      "Reduce returns using data from past purchases.",
+    ],
     tools: "Figma · UX · Data modeling",
     intro: [
       "Una tabla de medidas deja al cliente la tarea de decidir qué talla comprar. Diseñé una recomendación personalizada para reducir esa incertidumbre.",
@@ -39,21 +36,13 @@ export const projects = [
     ],
   },
   {
-    slug: "proyecto-webapp-datos",
-    title: ["Carga de datos por web y API", "Web and API data import"],
-    tools: "Python · Flask · REST API",
-    intro: [
-      "Para evitar errores al cargar planillas de Excel, desarrollé una interfaz web y una API que validan los datos antes de procesarlos.",
-      "To prevent spreadsheet import errors, I built a web interface and an API that validate data before processing it.",
-    ],
-    detail: [
-      "La aplicación registra quién realizó cada carga y controla el acceso por perfil. Prueba la validación de órdenes con una planilla de ejemplo y corrige los registros rechazados.",
-      "The app tracks uploads by user and controls access by role. Validate a sample order sheet and correct rejected records.",
-    ],
-  },
-  {
     slug: "proyecto-cx-postventa",
+    preview: 4,
     title: ["Experiencia de postventa", "After-sales experience"],
+    summary: [
+      "Desincentivar cancelaciones y devoluciones y capturar correctamente sus motivos para prevenir futuras pérdidas de venta.",
+      "Discourage cancellations and returns and accurately capture the reasons behind them to prevent future sales losses.",
+    ],
     tools: "Figma · UX / CX",
     intro: [
       "Diseñé un flujo de cancelaciones y devoluciones que permite identificar el motivo de la solicitud y ofrecer alternativas antes de perder la venta.",
@@ -66,7 +55,12 @@ export const projects = [
   },
   {
     slug: "postventa",
+    preview: 5,
     title: ["Ventas y devoluciones", "Sales and returns"],
+    summary: [
+      "Identificar pérdidas de venta evitables y priorizar oportunidades de mejora junto a los equipos comerciales.",
+      "Identify preventable sales losses and work with sales teams to prioritize improvements.",
+    ],
     tools: "Looker Studio · SQL",
     intro: [
       "Preparé reportes para que los equipos comerciales pudieran explicar la diferencia entre la venta bruta y la venta neta.",
@@ -75,6 +69,42 @@ export const projects = [
     detail: [
       "Separé cancelaciones y devoluciones por departamento comercial. Compara las categorías y revisa qué parte de la venta se pierde por cada motivo. Cifras en millones de pesos chilenos.",
       "I split cancellations and returns by department. Compare categories to see how much revenue is lost to each cause. Figures in millions of Chilean pesos.",
+    ],
+  },
+  {
+    slug: "operaciones",
+    preview: 1,
+    title: ["Monitoreo de operaciones", "Operations monitoring"],
+    summary: [
+      "Visión unificada de la operación end-to-end para localizar incidencias antes de que afecten al cliente.",
+      "A unified, end-to-end view of operations to pinpoint issues before they affect customers.",
+    ],
+    tools: "Looker Studio · BigQuery",
+    intro: [
+      "Diseñé tableros para seguir las órdenes de compra desde su registro hasta la entrega y detectar dónde se acumulan los pedidos.",
+      "I designed dashboards to follow orders from placement to delivery and identify where orders pile up.",
+    ],
+    detail: [
+      "Consolidé fuentes de datos y automaticé la actualización de indicadores. Cambia el canal para comparar cuántas órdenes de una misma cohorte llegaron a cada etapa.",
+      "I consolidated data sources and automated metric updates. Switch channels to compare how many orders in a cohort reached each stage.",
+    ],
+  },
+  {
+    slug: "proyecto-webapp-datos",
+    preview: 3,
+    title: ["Carga de datos por web y API", "Web and API data uploads"],
+    summary: [
+      "Simplificar y automatizar la carga de datos.",
+      "Simplify and automate data uploads.",
+    ],
+    tools: "Python · Flask · REST API",
+    intro: [
+      "Para evitar errores al cargar planillas de Excel, desarrollé una interfaz web y una API que validan los datos antes de procesarlos.",
+      "To prevent spreadsheet import errors, I built a web interface and an API that validate data before processing it.",
+    ],
+    detail: [
+      "La aplicación registra quién realizó cada carga y controla el acceso por perfil. Prueba la validación de órdenes con una planilla de ejemplo y corrige los registros rechazados.",
+      "The app tracks uploads by user and controls access by role. Validate a sample order sheet and correct rejected records.",
     ],
   },
 ];

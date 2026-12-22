@@ -3,47 +3,59 @@ import {
   Star,
   Shirt,
   FileSpreadsheet,
-  PackageOpen,
+  Repeat2,
+  Workflow,
+  TriangleAlert,
+  Check,
+  Truck,
   Sparkles,
   ChartNoAxesCombined,
+  QrCode,
+  CalendarDays,
+  History,
+  Calculator,
 } from "lucide-astro";
 const { index, lang } = Astro.props;
 const Icon = [
   Sparkles,
-  ChartNoAxesCombined,
+  Workflow,
   Shirt,
   FileSpreadsheet,
-  PackageOpen,
+  Repeat2,
   ChartNoAxesCombined,
 ][index];
 const labels = lang
   ? [
       "Review insights",
-      "Orders",
+      "Order flow",
       "Find your size",
       "orders.xlsx",
-      "Exchange",
+      null,
       "Net sales",
     ]
   : [
       "Reseñas",
-      "Órdenes",
+      "Flujo de órdenes",
       "Encuentra tu talla",
       "orders.xlsx",
-      "Cambio de talla",
+      null,
       "Venta neta",
     ];
 ---
 
-<div class={"art art" + index} aria-hidden="true">
+<div
+  class={"art art" + index}
+  data-preview-duration={[2100, 1750, 2800, undefined, 5700, 3300][index]}
+  aria-hidden="true"
+>
   <div class="window">
-    <div class="winbar">
-      <Icon size={18} />
+    {index !== 4 && <div class="winbar">
+      <Icon size={18} class="preview-icon" />
       {labels[index]}
       <em>•••</em>
-    </div>
+    </div>}
     {index === 0 ? (
-      <>
+      <div class="review-processing">
         <div class="stars">
           4.2{" "}
           {[1, 2, 3, 4, 5].map((n) => (
@@ -56,19 +68,40 @@ const labels = lang
             <div style={"width:" + w + "%"}></div>
           </div>
         ))}
-      </>
-    ) : index === 1 || index === 5 ? (
-      <>
-        <div class="stars">{index === 1 ? "1,200" : "$102 M"}</div>
+      </div>
+    ) : index === 1 ? (
+      <ol class="preview-flow">
+        <li>
+          <Check size={13} />
+          {lang ? "Order received" : "Pedido recibido"}
+        </li>
+        <li class="preview-alert">
+          <TriangleAlert size={13} />
+          {lang ? "Error issuing electronic receipt" : "Error en emisión de boleta electrónica"}
+        </li>
+        <li>
+          <Truck size={13} />
+          {lang ? "Dispatch pending" : "Despacho pendiente"}
+        </li>
+      </ol>
+    ) : index === 5 ? (
+      <div class="preview-scenes">
+       <div class="preview-base">
+        <div class="stars">$102 M</div>
         <div class="columns">
-          {(index === 1
-            ? [25, 40, 38, 56, 46, 57, 78, 66, 55, 78, 92, 81, 98]
-            : [56, 72, 50, 40, 57, 84, 75, 89, 74, 68, 89, 98]
-          ).map((n) => (
+          {[56, 72, 50, 40, 57, 84, 75, 89, 74, 68, 89, 98].map((n) => (
             <i style={"height:" + n + "%"}></i>
           ))}
         </div>
-      </>
+       </div>
+        <div class="preview-scene sales-mix">
+          <div class="sales-donut"></div>
+          <div>
+            <b>{lang ? "Returns by category" : "Devoluciones por categoría"}</b>
+            <small><TriangleAlert size={12} /> {lang ? "Bedroom furniture" : "Muebles dormitorio"} · 48%</small>
+          </div>
+        </div>
+      </div>
     ) : index === 3 ? (
       <div class="sheet">
         {["#1040", "#1041", "#1042"].map((n) => (
@@ -78,13 +111,367 @@ const labels = lang
           </div>
         ))}
       </div>
+    ) : index === 4 ? (
+      <div class="preview-scenes preview-exchange">
+       <div class="preview-base">
+        <div class="winbar">
+          <CalendarDays size={18} />
+          {lang ? "Change of plans" : "Cambio de planes"}
+        </div>
+        <div class="delivery-dates">
+         <small>{lang ? "September" : "Septiembre"}</small>
+         <div class="delivery-days">
+           <span>{lang ? "Sat" : "Sáb"} 28</span>
+           <b class="preview-selected">{lang ? "Mon" : "Lun"} 30</b>
+           <span>{lang ? "Tue" : "Mar"} 01</span>
+         </div>
+        </div>
+       </div>
+       <div class="preview-scene pickup-qr">
+         <div class="winbar">
+           <QrCode size={18} />
+           {lang ? "In-store pickup QR code" : "QR de retiro en tienda"}
+         </div>
+         <div class="pickup-code">
+           <QrCode size={32} />
+           <small>{lang ? "Anyone with this code can pick up your order." : "Cualquier persona con este código puede retirar tu pedido."}</small>
+         </div>
+       </div>
+       <div class="preview-scene exchange-options">
+        <div class="winbar">
+          <Repeat2 size={18} />
+          {lang ? "Exchange your item online" : "Cambia tu producto online"}
+        </div>
+        <div class="preview-swatches">
+          {["#98afd4", "#eae6da", "#bc886f"].map((color, colorIndex) => (
+            <div class:list={["preview-swatch", { "preview-selected": colorIndex === 1 }]}>
+              <Shirt size={22} color={color} fill={color} fill-opacity={0.28} />
+            </div>
+          ))}
+        </div>
+        <div class="preview-fit">
+          {lang ? "Size" : "Talla"}
+          {["S", "M", "L"].map((size) => (
+            <b class:list={{ "preview-selected": size === "M" }}>{size}</b>
+          ))}
+        </div>
+       </div>
+      </div>
     ) : (
       <div class="sizes">
-        <Icon size={60} stroke-width={1.3} />
-        <div>
-          S <b>M</b> L
+        <div class="size-result">
+          <Icon size={60} stroke-width={1.3} />
+          <div>S <b>M</b> L</div>
         </div>
+        <div class="size-calculation">
+          <div><History size={26} /><Calculator size={19} class="size-calculator" /></div>
+          <small>{lang ? "Calculating size…" : "Calculando talla…"}</small>
+        </div>
+        <div class="size-estimate"><i></i></div>
       </div>
     )}
   </div>
 </div>
+
+<script>
+  const previews = [...document.querySelectorAll<HTMLElement>("[data-preview-duration]")];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const visible = new Set<HTMLElement>();
+  const remaining = new Map<HTMLElement, number>();
+  const projectView = document.querySelector("#project-view");
+  let active: HTMLElement | undefined;
+  let timer: number | undefined;
+  let cursor = 0;
+  let endsAt = 0;
+
+  function clearTimer() {
+    window.clearTimeout(timer);
+    timer = undefined;
+  }
+
+  function pause() {
+    clearTimer();
+    if (!active) return;
+    active.classList.add("is-paused");
+    remaining.set(active, Math.max(0, endsAt - performance.now()));
+    active = undefined;
+  }
+
+  function advance() {
+    if (motion.matches) {
+      pause();
+      previews.forEach((preview) => preview.classList.remove("is-playing", "is-paused"));
+      remaining.clear();
+      cursor = 0;
+      return;
+    }
+    if (document.hidden || projectView?.hasAttribute("open")) {
+      pause();
+      return;
+    }
+    if (active && !visible.has(active)) pause();
+    if (timer !== undefined) return;
+
+    const ordered = [...previews.slice(cursor), ...previews.slice(0, cursor)];
+    const next = ordered.find((preview) => visible.has(preview));
+    if (!next) return;
+    const duration = remaining.get(next) ?? Number(next.dataset.previewDuration);
+    active = next;
+    endsAt = performance.now() + duration;
+    next.classList.add("is-playing");
+    next.classList.remove("is-paused");
+    timer = window.setTimeout(() => {
+      next.classList.remove("is-playing");
+      remaining.delete(next);
+      active = undefined;
+      cursor = (previews.indexOf(next) + 1) % previews.length;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        advance();
+      }, 650);
+    }, duration);
+  }
+
+  if (previews.length && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        const preview = target as HTMLElement;
+        if (intersectionRatio >= 0.55) visible.add(preview);
+        else visible.delete(preview);
+      }
+      advance();
+    }, { threshold: 0.55 });
+    previews.forEach((preview) => observer.observe(preview));
+    motion.addEventListener("change", advance);
+    document.addEventListener("visibilitychange", advance);
+    if (projectView) {
+      new MutationObserver(advance).observe(projectView, { attributeFilter: ["open"] });
+    }
+  }
+</script>
+
+<style>
+  .preview-flow {
+    display: grid;
+    gap: 9px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .preview-flow li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 24px;
+    padding: 4px 7px;
+    border: 1px solid #96dcff40;
+    border-radius: 6px;
+    background: #172438;
+    color: #d7ecff;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .preview-flow li + li::before {
+    content: "";
+    position: absolute;
+    left: 12.5px;
+    bottom: 100%;
+    width: 2px;
+    height: 9px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--tone) 0 2px,
+      transparent 2px 4px
+    );
+  }
+  .preview-flow svg {
+    flex-shrink: 0;
+    color: var(--tone);
+  }
+  .preview-flow .preview-alert {
+    border-color: #ffc77599;
+    background: #3c2b25;
+    color: #ffe1b1;
+  }
+  .preview-alert svg {
+    color: #ffc775;
+  }
+  .preview-swatches {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .preview-swatch {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    height: 43px;
+    border: 1px solid #ffffff24;
+    border-radius: 7px;
+    background: #ffffff09;
+  }
+  .preview-fit {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    color: #eef5ff;
+    font-size: 10px;
+  }
+  .preview-fit b {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 21px;
+    border: 1px solid #ffffff24;
+    border-radius: 5px;
+  }
+  .preview-swatch.preview-selected,
+  .preview-fit .preview-selected {
+    border-color: var(--tone);
+    background: #ffb3951c;
+    color: var(--tone);
+  }
+  .preview-scenes, .sizes, .review-processing {
+    position: relative;
+  }
+  .preview-exchange .winbar {
+    min-height: 32px;
+    line-height: 1.2;
+  }
+  .preview-exchange .winbar svg { flex: none; }
+  .preview-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .pickup-code, .sales-mix {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pickup-code { min-height: 78px; }
+  .pickup-code svg { flex: none; }
+  .pickup-code small { font-size: 11px; line-height: 1.25; }
+  .delivery-dates { display: grid; min-height: 78px; align-content: center; gap: 8px; }
+  .sales-mix small { display: flex; align-items: center; gap: 5px; }
+  .delivery-dates small, .sales-mix small { font-size: 10px; }
+  .delivery-days { display: flex; gap: 4px; }
+  .delivery-days > * {
+    flex: 1;
+    padding: 5px 3px;
+    border: 1px solid #ffffff25;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .delivery-days .preview-selected { border-color: var(--tone); background: #ffb39522; color: var(--tone); }
+  .sales-donut {
+    flex: none;
+    width: clamp(40px, 5vw, 64px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(#ffbe87 0 48%, var(--tone) 48% 78%, #23685f 78%);
+    mask-image: radial-gradient(circle, transparent 41%, #000 43%);
+  }
+  .sales-mix small { margin-top: 6px; color: #ffcd9c; }
+  .sales-mix small svg { flex: none; }
+  .size-calculation {
+    position: absolute;
+    inset: 16px 0 auto;
+    opacity: 0;
+    word-spacing: normal;
+  }
+  .size-calculation > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .size-calculation small {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--tone);
+  }
+  .size-estimate {
+    position: absolute;
+    inset: auto 8% 30px;
+    height: 7px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #4875e4, var(--tone), #4875e4);
+    opacity: 0;
+  }
+  .size-estimate i {
+    position: absolute;
+    top: -3px;
+    width: 12px;
+    height: 13px;
+    border-radius: 5px;
+    background: #eef5ff;
+    box-shadow: 0 0 8px #9fc3ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .art0.is-playing .preview-icon { animation: sparkle 700ms ease-in-out 3; }
+    .art0.is-playing .rating div { animation: reading 1s ease-in-out 2; }
+    .art0.is-playing .rating:nth-last-child(2n) div { animation-delay: .1s; }
+    .art1.is-playing .preview-alert { animation: warning 850ms ease-in-out 2; }
+    .art2.is-playing .size-estimate { animation: estimate 2.8s ease-in-out both; }
+    .art2.is-playing .size-estimate i { animation: scan-size 2.8s ease-in-out both; }
+    .art2.is-playing .size-result { animation: select-size 2.8s ease-in-out both; }
+    .art2.is-playing .size-calculation { animation: calculate-size 2.8s ease-in-out both; }
+    .art2.is-playing .size-calculator { animation: reading .55s ease-in-out 4; }
+    .art4.is-playing .preview-base { animation: exchange-base 5.7s both; }
+    .art4.is-playing .pickup-qr { animation: show-scene 1.8s 1.35s both; }
+    .art4.is-playing .exchange-options { animation: show-scene 2.35s 3.05s both; }
+    .art5.is-playing .preview-base { animation: sales-base 3.3s both; }
+    .art5.is-playing .sales-mix { animation: show-scene 2.65s .35s both; }
+    .art.is-paused :is(.preview-icon, .rating div, .preview-alert, .size-estimate, .size-estimate i, .size-result, .size-calculation, .size-calculator, .preview-base, .preview-scene) {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes sparkle {
+    50% { transform: scale(1.28) rotate(11deg); filter: drop-shadow(0 0 5px var(--tone)); }
+  }
+  @keyframes reading {
+    50% { opacity: .48; }
+  }
+  @keyframes warning {
+    50% { box-shadow: 0 0 10px #ffc77555; border-color: #ffc775; background: #58402b; }
+  }
+  @keyframes estimate {
+    0%, 73%, 100% { opacity: 0; }
+    12%, 54% { opacity: 1; transform: scaleX(1); }
+    73%, 100% { transform: scaleX(.1); }
+  }
+  @keyframes scan-size {
+    0%, 12% { left: 15%; }
+    34% { left: 73%; }
+    54%, 100% { left: calc(50% - 6px); }
+  }
+  @keyframes select-size {
+    0%, 100% { opacity: 1; }
+    12%, 63% { opacity: 0; }
+    79% { opacity: 1; transform: scale(1.04); }
+  }
+  @keyframes calculate-size {
+    0%, 73%, 100% { opacity: 0; }
+    12%, 55% { opacity: 1; }
+  }
+  @keyframes show-scene {
+    0%, 100% { opacity: 0; transform: translateY(4px); }
+    16%, 84% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes exchange-base {
+    0%, 21%, 100% { opacity: 1; }
+    28%, 92% { opacity: 0; }
+  }
+  @keyframes sales-base {
+    0%, 6%, 94%, 100% { opacity: 1; }
+    22%, 84% { opacity: 0; }
+  }
+</style>

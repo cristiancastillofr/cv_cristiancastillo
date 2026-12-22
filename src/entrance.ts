@@ -45,9 +45,7 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
         ".timeline > li",
         "footer .split > *",
         "article.wrap > h1",
-        "article.wrap > .stack",
         "article.wrap > p",
-        "article.wrap > .approach",
       ].join(","),
     )
     .forEach((element) => observer.observe(element));

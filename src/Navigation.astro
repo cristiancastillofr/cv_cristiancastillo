@@ -8,10 +8,15 @@ import {
   Download,
   ChevronDown,
   Mail,
-  Menu,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-astro";
-const { home, lang, landing, alternate, cv } = Astro.props;
+import { projects } from "./content";
+const { home, lang, landing, alternate, cv, slug } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
+const projectIndex = Math.max(0, projects.findIndex((project) => project.slug === slug));
+const previous = projects[(projectIndex + projects.length - 1) % projects.length];
+const next = projects[(projectIndex + 1) % projects.length];
 const links = [
   { id: "inicio", label: t("Inicio", "Home"), Icon: House },
   { id: "proyectos", label: t("Proyectos", "Projects"), Icon: PanelsTopLeft },
@@ -26,23 +31,45 @@ const links = [
 ---
 
 <nav
-  class={landing ? "dock" : "project-nav"}
-  id="nav"
-  aria-label={t("Navegación principal", "Main navigation")}
+  class:list={["dock", { "project-nav": !landing }]}
+  aria-label={landing ? t("Navegación principal", "Main navigation") : t("Navegación de proyectos", "Project navigation")}
 >
-  <div class="sections" id="sections">
-    {links.map(({ id, label, Icon }) => (
-      <a
-        href={home + "#" + id}
-        aria-label={label}
-        title={label}
-        aria-current={landing && id === "inicio" ? "location" : undefined}
-      >
-        <Icon size={18} stroke-width={1.8} aria-hidden="true" />
-        <span>{label}</span>
-      </a>
-    ))}
-  </div>
+  {landing ? (
+    <div class="sections">
+      {links.map(({ id, label, Icon }) => (
+        <a
+          href={home + "#" + id}
+          aria-label={label}
+          title={label}
+          aria-current={landing && id === "inicio" ? "location" : undefined}
+        >
+          <Icon size={18} stroke-width={1.8} aria-hidden="true" />
+          <span>{label}</span>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <>
+    <a class="project-step" data-project-step="previous" href={home + previous.slug + "/"} rel="prev" title={previous.title[lang]}>
+      <ArrowLeft size={18} aria-hidden="true" />
+      <span>{t("Anterior", "Previous")}</span>
+    </a>
+    <a
+      class="back-projects"
+      href={home + (slug ? "#card-" + slug : "#proyectos")}
+    >
+      <House size={18} aria-hidden="true" />
+      <span>
+        {t("Volver a proyectos", "Back to projects")}
+      </span>
+    </a>
+    <a class="project-step" data-project-step="next" href={home + next.slug + "/"} rel="next" title={next.title[lang]}>
+      <span>{t("Siguiente", "Next")}</span>
+      <ArrowRight size={18} aria-hidden="true" />
+    </a>
+    </>
+  )}
+  {landing && <>
   <a
     class="language"
     href={alternate}
@@ -68,56 +95,30 @@ const links = [
       ))}
     </div>
   </details>
+  </>}
 </nav>
-{!landing && (
-  <button
-    id="menu"
-    aria-label={t("Menú", "Menu")}
-    aria-expanded="false"
-    aria-controls="sections"
-  >
-    <Menu />
-  </button>
-)}
 <script>
-  const menu = document.getElementById("menu");
-  const nav = document.getElementById("nav")!;
-  const language = nav.querySelector<HTMLAnchorElement>(".language")!;
-  const downloads = nav.querySelector<HTMLDetailsElement>(".downloads")!;
-  const sectionLinks = nav.querySelector<HTMLElement>(".sections")!;
-  function toggleMenu(open: boolean) {
-    menu?.setAttribute("aria-expanded", String(open));
-    sectionLinks.classList.toggle("open", open);
-  }
-  menu?.addEventListener("click", () => {
-    downloads.open = false;
-    toggleMenu(!sectionLinks.classList.contains("open"));
-    if (sectionLinks.classList.contains("open"))
-      sectionLinks.querySelector("a")?.focus();
-  });
-  document.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element)) return;
-    if (!menu?.contains(event.target)) toggleMenu(false);
-    if (!downloads.contains(event.target) || event.target.closest("a"))
-      downloads.open = false;
-  });
-  document.addEventListener("focusin", (event) => {
-    if (!(event.target instanceof Node)) return;
-    if (!downloads.contains(event.target)) downloads.open = false;
-    if (!sectionLinks.contains(event.target) && !menu?.contains(event.target))
-      toggleMenu(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (downloads.open) {
-      downloads.open = false;
-      downloads.querySelector("summary")?.focus();
-    } else if (sectionLinks.classList.contains("open")) {
-      toggleMenu(false);
-      menu?.focus();
-    }
-  });
-  if (!menu) {
+  document.querySelectorAll<HTMLElement>(".dock:not(.project-nav)").forEach((nav) => {
+    const downloads = nav.querySelector<HTMLDetailsElement>(".downloads")!;
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (!downloads.contains(event.target) || event.target.closest("a"))
+        downloads.open = false;
+    });
+    document.addEventListener("focusin", (event) => {
+      if (event.target instanceof Node && !downloads.contains(event.target))
+        downloads.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && downloads.open) {
+        event.preventDefault();
+        downloads.open = false;
+        downloads.querySelector("summary")?.focus();
+      }
+    });
+    const sectionLinks = nav.querySelector<HTMLElement>(".sections");
+    if (!sectionLinks) return;
+    const language = nav.querySelector<HTMLAnchorElement>(".language")!;
     // Keep previously shared résumé links useful after retiring the section.
     if (location.hash === "#curriculum") downloads.open = true;
     const links = Array.from(sectionLinks.querySelectorAll("a"));
@@ -170,24 +171,47 @@ const links = [
     [nav, ...sections].forEach((element) => observer.observe(element));
     update();
     nav.classList.add("ready");
-  }
+  });
 </script>
 <style>
   nav span {
     color: inherit;
   }
-  .project-nav .sections svg {
-    display: none;
-  }
   .sections {
     display: contents;
   }
-  .project-nav {
-    gap: clamp(12px, 1.7vw, 28px);
+  .back-projects,
+  .project-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 16px;
+    height: 46px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 30px;
+    color: #d3d9e7;
+    border: 1px solid transparent;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .back-projects {
+    background: #62ead21a;
+    color: var(--accent);
+    border-color: #62ead235;
+  }
+  .back-projects:hover {
+    background: #62ead22e;
+  }
+  .project-step:hover {
+    background: #ffffff0c;
+    color: white;
   }
   .dock {
     display: flex;
     position: fixed;
+    z-index: 10;
     left: 50%;
     bottom: calc(22px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
@@ -315,8 +339,7 @@ const links = [
   .downloads summary svg:last-child {
     transition: transform 0.2s;
   }
-  .dock .downloads:not([open]) summary svg:last-child,
-  .project-nav .downloads[open] summary svg:last-child {
+  .dock .downloads:not([open]) summary svg:last-child {
     transform: rotate(180deg);
   }
   .cv-options {
@@ -353,11 +376,6 @@ const links = [
     background: #62ead215;
     color: var(--accent);
   }
-  .project-nav .cv-options {
-    top: calc(100% + 10px);
-    bottom: auto;
-    transform-origin: top right;
-  }
   @media (max-width: 950px) {
     .dock .sections a {
       padding: 0 9px;
@@ -367,40 +385,8 @@ const links = [
     .language {
       padding: 0 9px;
     }
-    .project-nav {
-      font-size: 13px;
-      gap: 12px;
-    }
   }
   @media (max-width: 820px) {
-    .project-nav {
-      margin-left: auto;
-      gap: 4px;
-    }
-    .project-nav .sections {
-      display: none;
-    }
-    .project-nav .sections.open {
-      display: grid;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      width: 100%;
-      background: #11182afc;
-      grid-template-columns: repeat(2, 1fr);
-      box-shadow: 0 20px 50px #0007;
-      border-bottom: 1px solid var(--line);
-      padding: 14px 5%;
-    }
-    .project-nav .sections a {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 12px 4px;
-    }
-    .project-nav .sections svg {
-      display: block;
-    }
     .dock {
       display: grid;
       width: min(calc(100% - 16px), 580px);
@@ -468,13 +454,20 @@ const links = [
       gap: 2px;
     }
   }
-  @media (max-width: 420px) {
-    .project-nav .downloads summary span {
-      display: none;
+  @media (max-width: 820px) {
+    .dock.project-nav {
+      width: min(410px, calc(100% - 16px));
+      grid-template-columns: 1fr auto 1fr;
     }
-    .project-nav .downloads summary {
-      height: 40px;
-      padding: 0 12px;
+    .project-nav a {
+      font-size: clamp(11px, 3.2vw, 14px);
+      padding: 0 8px;
+      gap: 6px;
+      border-radius: 18px;
     }
+  }
+  @media (max-width: 360px) {
+    .project-nav a { gap: 4px; padding-inline: 5px; }
+    .project-nav svg { width: 15px; flex-shrink: 0; }
   }
 </style>

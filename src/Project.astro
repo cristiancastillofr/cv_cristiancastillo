@@ -1,0 +1,60 @@
+---
+import { projects } from "./content";
+import Demo from "./Demo.astro";
+import Shop from "./Shop.astro";
+import Reviews from "./Reviews.astro";
+const { project, lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const index = projects.findIndex((item) => item.slug === project.slug);
+---
+
+<article class="wrap">
+  <div class="project-index">
+    {t("Proyecto", "Project")} {String(index + 1).padStart(2, "0")} /{" "}
+    {String(projects.length).padStart(2, "0")}
+  </div>
+  <h1 tabindex="-1" id="project-title">
+    {project.title[lang]}
+  </h1>
+  <p class="project-intro">{project.intro[lang]}</p>
+  {project.slug === "proyecto-reviews-llm" && (
+    <section class="review-objectives" aria-labelledby="review-objectives-title">
+      <h2 id="review-objectives-title">{t("Objetivos del proyecto", "Project objectives")}</h2>
+      <ul>
+        <li><strong><span aria-hidden="true">🎯</span> {t("Automatizar el análisis de reseñas", "Automate review analysis")}</strong>{t("Aprovechar información que ya existe sin revisar manualmente grandes volúmenes de comentarios.", "Use existing feedback without manually reading large volumes of reviews.")}</li>
+        <li><strong><span aria-hidden="true">🎯</span> {t("Identificar problemas específicos", "Identify specific issues")}</strong>{t("Detectar temas recurrentes por producto, como problemas de precio, errores en la ficha o fallas de calidad.", "Detect recurring issues by product, such as pricing concerns, listing errors, or quality problems.")}</li>
+        <li><strong><span aria-hidden="true">🎯</span> {t("Mejorar la experiencia del cliente", "Improve the customer experience")}</strong>{t("Usar los hallazgos para mejorar los productos y el servicio ofrecido.", "Use the findings to improve products and customer service.")}</li>
+      </ul>
+    </section>
+  )}
+  {project.slug === "proyecto-reviews-llm" ? (
+    <Reviews lang={lang} />
+  ) : ["proyecto-sugerencia-tallas", "proyecto-cx-postventa"].includes(
+      project.slug,
+    ) ? (
+    <Shop lang={lang} sizing={project.slug === "proyecto-sugerencia-tallas"} />
+  ) : (
+    <Demo slug={project.slug} lang={lang} />
+  )}
+</article>
+<style>
+  .project-intro { max-width: none; }
+  .review-objectives { margin-block: 28px 36px; }
+  .review-objectives h2 { font-size: clamp(21px, 2.4vw, 28px); }
+  .review-objectives ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 12px;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .review-objectives li {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .review-objectives strong { display: block; color: #f5f7fc; margin-bottom: 5px; }
+</style>

@@ -95,29 +95,16 @@ footer h2 {
   height: clamp(106px, 18svh, 175px);
 }
 .logo {
-  position: relative;
-  width: 66px;
-  height: 66px;
   display: grid;
   place-items: center;
-  padding: 0;
+  width: 48px;
+  height: 48px;
 }
-.logo svg {
-  position: absolute;
-  inset: 0;
-  fill: white;
-  font: 600 10.5px "Inter Variable";
-  letter-spacing: 0;
-  animation: spin 32s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.logo img {
+  height: auto;
 }
 .status {
   margin-left: auto;
-
   font-weight: 600;
   color: white;
   font-size: 13px;
@@ -304,7 +291,47 @@ footer .split > div:first-child {
   cursor: grab;
   touch-action: pan-y;
 }
-body:not(.landing) {
+html:has(#project-view[open]) {
+  overflow: hidden;
+}
+#project-view {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--bg);
+  scroll-padding-bottom: 110px;
+}
+#project-view::backdrop {
+  background: var(--bg);
+}
+.project-index {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 13px;
+  font-weight: 650;
+}
+#project-title:focus {
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #project-view[open] .project-content {
+    animation: arrive 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .project-nav.dock {
+    animation: arrive 0.32s ease-out backwards;
+  }
+}
+body:not(.landing),
+#project-view {
   background-image: radial-gradient(
     ellipse 65% 580px at 100% 0%,
     #1b295c78,
@@ -332,12 +359,9 @@ article.wrap > h1 {
   text-wrap: balance;
   letter-spacing: -0.053em;
 }
-article.wrap > .btn {
-  border-radius: 30px;
-}
 @media (max-width: 650px) {
   article.wrap {
-    padding-block: 36px 56px;
+    padding-block: 36px calc(90px + env(safe-area-inset-bottom));
   }
   article.wrap > p,
   article .approach p {
@@ -385,12 +409,8 @@ article .approach {
   .landing .bar {
     height: 90px;
   }
-  .logo {
-    width: 52px;
-    height: 52px;
-  }
   .logo img {
-    width: 18px;
+    width: 36px;
   }
   .hero .wrap {
     padding: 112px 0 100px;
@@ -406,9 +426,6 @@ article .approach {
   .hero {
     min-height: max(540px, 100svh);
   }
-  #menu {
-    margin-left: 4px;
-  }
 }
 @media (max-width: 420px) {
   .status a {
@@ -418,7 +435,6 @@ article .approach {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .logo svg,
   .sky i {
     animation: none;
   }

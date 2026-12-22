@@ -2,45 +2,54 @@
 import "./lab.css";
 const { lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
+const datasetEnd = "2025-12-31";
+const datasetStart = "2025-01-01";
 ---
 
 <section class="lab reviews">
   <h3>{t("Análisis de reseñas", "Review analysis")} ✨</h3>
   <p class="notice">
     {t(
-      "Datos simulados de 2025. Los análisis y el chat usan reglas locales sobre las reseñas de ejemplo.",
-      "Simulated 2025 data. Analysis and chat use local rules on sample reviews.",
+      "Disclaimer: La información presentada corresponde a datos simulados generados de manera completamente artificial y aleatoria.",
+      "Disclaimer: The information presented is based on simulated data generated entirely artificially and at random.",
     )}
   </p>
   <form id="search">
     <div class="fields">
-      <label>
-        SKU
+      <div class="sku-field">
+        <div class="sku-heading">
+          <label for="sku">SKU</label>
+          <div class="examples">
+            {t("Prueba", "Try")} <button type="button">10297526</button> ·{" "}
+            <button type="button">882740512</button>
+          </div>
+        </div>
         <input id="sku" list="products" value="10297526" required />
         <datalist id="products">
           <option value="10297526">Rosen</option>
           <option value="882740512">La Martina</option>
         </datalist>
-      </label>
+      </div>
       <label>
         {t("Desde", "From")}
-        <input id="from" type="date" />
+        <input id="from" type="date" min={datasetStart} max={datasetEnd} value={datasetStart} />
       </label>
       <label>
         {t("Hasta", "To")}
-        <input id="to" type="date" />
+        <input id="to" type="date" min={datasetStart} max={datasetEnd} value={datasetEnd} />
       </label>
       <button class="primary">{t("Analizar", "Analyze")}</button>
     </div>
   </form>
-  <div class="examples">
-    {t("Probar con", "Try")} <button>10297526</button> ·{" "}
-    <button>882740512</button>
-  </div>
   <div id="warning" role="status"></div>
   <div id="report">
-    <div class="stats" id="info"></div>
-    <div class="tabs">
+    <div class="review-overview">
+      <div class="review-panel review-rating" id="rating"></div>
+      <div class="review-panel" id="scores"></div>
+      <div class="review-panel product-facts" id="info"></div>
+    </div>
+    <section class="review-panel review-explore" aria-label={t("Explorar reseñas", "Explore reviews")}>
+    <div class="tabs" role="group" aria-label={t("Vista del análisis", "Analysis view")}>
       <button aria-pressed="true" id="insights">
         🚀 Quick Insights
       </button>
@@ -49,23 +58,17 @@ const t = (es: string, en: string) => (lang ? en : es);
       </button>
     </div>
     <div id="topics"></div>
-    <form id="ask" hidden>
-      <div id="answers" aria-live="polite"></div>
-      <div class="fields">
-        <label>
-          {t(
-            "Pregunta sobre talla, calidad, precio o devoluciones",
-            "Ask about sizing, quality, price or returns",
-          )}
-          <input required maxlength="160" />
-        </label>
-        <button class="primary">{t("Enviar", "Send")}</button>
-      </div>
-    </form>
-    <div class="stats" id="rates"></div>
+    <section id="ask" hidden>
+      <h4>{t("Conversación de ejemplo", "Example conversation")}</h4>
+      <p>{t("Las respuestas usan las reseñas y los indicadores simulados del SKU y las fechas seleccionadas.", "The answers use simulated reviews and metrics for the selected SKU and dates.")}</p>
+      <div id="answers"></div>
+    </section>
+    </section>
+    <h4 class="review-metrics-title">{t("Indicadores de postventa", "After-sales metrics")}</h4>
+    <div class="review-panel" id="rates"></div>
     <div class="plots">
-      <div id="scores"></div>
-      <div id="months"></div>
+      <div class="review-panel" id="reasons"></div>
+      <div class="review-panel" id="months"></div>
     </div>
     <details>
       <summary>{t("Detalle de reseñas", "Review details")}</summary>
@@ -84,6 +87,3 @@ const t = (es: string, en: string) => (lang ? en : es);
     </details>
   </div>
 </section>
-<script>
-  import "./reviews";
-</script>

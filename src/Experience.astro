@@ -217,8 +217,8 @@ const jobs = [
               alt={job.company}
               src={import.meta.env.BASE_URL + "art/" + job.logo + ".png"}
             />
-            {job.responsibilities.map(([heading, copy], j) => (
-              <details open={i === 0 && j === 0}>
+            {job.responsibilities.map(([heading, copy]) => (
+              <details>
                 <summary>
                   {heading} <Plus aria-hidden="true" size={19} />
                 </summary>
