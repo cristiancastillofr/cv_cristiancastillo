@@ -202,22 +202,22 @@ const jobs = [
     <ol class="timeline">
       {jobs.map((job, i) => (
         <li id={job.id}>
-          <div class="period">
-            <div class={"brand brand-" + job.logo}>
-              <img
-                loading="lazy"
-                alt=""
-                src={import.meta.env.BASE_URL + "art/" + job.logo + ".png"}
-              />
-            </div>
-            <div>
-              <b>{job.company}</b>
-              <small>{job.dates}</small>
+          <div class="ordinal" aria-hidden="true">
+            {i + 1}
+            <div class="orbit">
+              <i></i>
             </div>
           </div>
+          <div class="period">{job.dates}</div>
           <div class="position">
             <h3>{job.title}</h3>
             <p>{job.team}</p>
+            <img
+              class={"brand brand-" + job.logo}
+              loading="lazy"
+              alt={job.company}
+              src={import.meta.env.BASE_URL + "art/" + job.logo + ".png"}
+            />
             {job.responsibilities.map(([heading, copy], j) => (
               <details open={i === 0 && j === 0}>
                 <summary>
@@ -255,7 +255,6 @@ const jobs = [
 </script>
 <style>
   .history-heading,
-  .period,
   .position summary,
   #expand-jobs:not([hidden]) {
     display: flex;
@@ -293,91 +292,104 @@ const jobs = [
   }
   .timeline li {
     display: grid;
-    grid-template-columns: 34% 1fr;
-    gap: 5%;
-    position: relative;
-    padding-bottom: 56px;
-    scroll-margin-top: 42px;
+    grid-template-columns: 21% 22% minmax(0, 1fr);
+    column-gap: 2%;
+    align-items: start;
+    padding-block: clamp(44px, 5vw, 78px);
+    border-top: 1px solid var(--line);
+    --ball: #62bdff;
+    --tilt: 18deg;
+    --radius: 28%;
+    --speed: 5s;
   }
   .timeline li:last-child {
     padding-bottom: 0;
   }
-  .timeline li:before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    top: 13px;
-    bottom: -13px;
-    width: 1px;
-    background: linear-gradient(#4c8795, #293748);
+  .timeline li:nth-child(2) {
+    --ball: #53e7be;
+    --tilt: -32deg;
+    --radius: 54%;
+    --speed: 6s;
   }
-  .timeline li:last-child:before {
-    bottom: 0;
-    background: linear-gradient(#4c8795, transparent);
+  .timeline li:nth-child(3) {
+    --ball: #ba93ff;
+    --tilt: 65deg;
+    --radius: 38%;
+    --speed: 4.5s;
+  }
+  .timeline li:nth-child(4) {
+    --ball: #ffaf62;
+    --tilt: -58deg;
+    --radius: 22%;
+    --speed: 5.5s;
+  }
+  .timeline li:nth-child(5) {
+    --ball: #ff809e;
+    --tilt: 0deg;
+    --radius: 80%;
+    --speed: 7s;
+  }
+  .ordinal {
+    position: relative;
+    font-size: min(16vw, 222px);
+    line-height: 0.78;
+    font-weight: 670;
+    letter-spacing: -0.08em;
+    margin-left: -0.04em;
+  }
+  .orbit {
+    position: absolute;
+    top: 0;
+    right: 5%;
+    width: 31%;
+    aspect-ratio: 1;
+    rotate: var(--tilt);
+  }
+  .orbit i {
+    position: absolute;
+    width: clamp(10px, 1.2vw, 17px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--ball);
+    background:
+      radial-gradient(circle at 35% 28%, #fff8, transparent 52%), currentColor;
+    box-shadow:
+      0 0 1px currentColor,
+      0 0 0.1em color-mix(in srgb, currentColor 60%, transparent);
+    offset-path: ellipse(42% calc(var(--radius) / 2) at 50% 50%);
+    offset-rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .orbit i {
+      animation: travel var(--speed) linear infinite;
+    }
+    li:nth-child(even) .orbit i {
+      animation-direction: reverse;
+    }
+  }
+  @keyframes travel {
+    to {
+      offset-distance: 100%;
+    }
   }
   .period {
-    align-self: start;
-    flex-flow: column;
-    align-items: start;
-    gap: 18px;
-    padding-left: 38px;
-  }
-  .period:before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    left: 0;
-    width: 9px;
-    height: 9px;
-    border: 2px solid #6cb9c7;
-    border-radius: 100%;
-    background: #0c111d;
-  }
-  li:first-child .period:before {
-    background: var(--accent);
-    border-color: var(--accent);
-    box-shadow: 0 0 16px #62ead26e;
-  }
-  .period b,
-  .period small {
-    display: block;
-  }
-  .period b {
-    font-size: 18px;
-    font-weight: 550;
-    letter-spacing: -0.02em;
-  }
-  .period small {
-    margin-top: 3px;
-    font-size: 15px;
-    font-variant-numeric: tabular-nums;
+    font-size: clamp(16px, 1.65vw, 23px);
+    letter-spacing: -0.035em;
+    font-weight: 510;
+    margin-top: 0.1em;
   }
   .brand {
-    display: grid;
-    place-items: center;
-    width: 154px;
-    height: 56px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #151b24;
-    border: 1px solid #ffffff12;
+    display: block;
+    width: clamp(140px, 13vw, 174px);
+    margin-bottom: 32px;
   }
-  .brand img {
-    max-height: 44px;
-    max-width: 122px;
-  }
-  .brand-10 {
-    background: #143574;
-  }
-  .brand-11 {
-    background: #102168;
-  }
-  .brand-12 {
-    background: white;
+  .brand-9 {
+    width: clamp(162px, 15vw, 205px);
   }
   .position h3 {
-    font-size: clamp(24px, 2.4vw, 36px);
+    font-size: clamp(26px, 3vw, 44px);
     font-weight: 670;
+    letter-spacing: -0.04em;
     line-height: 1.14;
     text-wrap: balance;
   }
@@ -418,33 +430,34 @@ const jobs = [
   }
   @media (max-width: 780px) {
     .timeline li {
-      grid-template-columns: 1fr;
-      gap: 22px;
-      padding: 0 0 46px 24px;
+      grid-template-columns: auto 1fr;
+      gap: 28px 24px;
+      align-items: center;
+      padding-top: 36px;
+    }
+    .ordinal {
+      font-size: clamp(70px, 17vw, 108px);
+      width: 1.18em;
     }
     .period {
-      padding: 0;
-      flex-flow: row;
-      align-items: center;
-      gap: 12px;
+      font-size: clamp(16px, 4.5vw, 22px);
     }
-    .period b {
-      font-size: 15px;
-    }
-    .period small {
-      font-size: 13px;
-    }
-    .brand {
-      width: clamp(82px, 24vw, 125px);
-      height: 48px;
-      flex: none;
-    }
-    .brand img {
-      max-width: 85%;
-      max-height: 36px;
+    .position {
+      grid-column: 1 / -1;
     }
     .position details p {
       font-size: 15px;
+    }
+    .brand {
+      margin-bottom: 24px;
+    }
+    .history-heading {
+      gap: 12px;
+    }
+    #expand-jobs {
+      padding: 8px 10px;
+      font-size: 12px;
+      gap: 4px;
     }
   }
 </style>
