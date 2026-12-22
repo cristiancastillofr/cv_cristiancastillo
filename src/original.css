@@ -7,8 +7,9 @@ html {
   }
 }
 .panel,
-section.panel.wrap {
-  padding-block: clamp(72px, 7.2vw, 108px);
+section.panel.wrap,
+#curriculum {
+  padding-block: clamp(64px, 6.4vw, 96px);
 }
 .panel h2,
 #curriculum h2,
@@ -162,6 +163,14 @@ time {
   mask-image: linear-gradient(transparent 17%, #000 100%);
   z-index: -2;
 }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 60% 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--bg) 98%);
+}
 .hero .wrap {
   padding: 148px 0 120px;
 }
@@ -209,18 +218,15 @@ time {
 }
 #curriculum {
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 33% 74% at -8% 47%, #967744, transparent),
-    radial-gradient(ellipse 37% 70% at 100% 75%, #2a93a1, transparent), #1c4453;
-  padding: 115px 0;
 }
 #curriculum h2 {
   max-width: 11ch;
+  text-wrap: balance;
 }
 #curriculum .btn {
   border-radius: 40px;
   border-color: #ffffff66;
-  background: #0c26324d;
+  background: #ffffff08;
   color: white;
 }
 #curriculum .btn:first-child {
@@ -231,13 +237,21 @@ time {
   background: var(--accent);
 }
 #curriculum .btn:hover {
-  background: #346c85;
+  border-color: var(--accent);
+  background: #ffffff14;
 }
 .papers {
   display: block;
   color: white;
   position: relative;
   height: clamp(260px, 32vw, 430px);
+}
+.papers::before {
+  content: "";
+  position: absolute;
+  inset: -15% -35%;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #23777759, transparent);
 }
 .papers a {
   position: absolute;
@@ -276,9 +290,11 @@ time {
   transform: translateX(8%) rotate(12deg);
 }
 footer {
-  background:
-    radial-gradient(ellipse 56% 90% at left bottom, #182956, transparent),
-    #030305;
+  background: radial-gradient(
+    ellipse 65% 95% at left bottom,
+    #18295699,
+    transparent
+  );
   padding: 85px 0 135px;
 }
 footer a {
@@ -332,8 +348,8 @@ footer .split > div:first-child {
   cursor: grab;
   touch-action: pan-y;
 }
-body:not(.landing) main {
-  background: radial-gradient(
+body:not(.landing) {
+  background-image: radial-gradient(
     ellipse 65% 580px at 100% 0%,
     #1b295c78,
     transparent
@@ -407,7 +423,6 @@ article .approach {
     height: min(74vw, 368px);
     margin: auto;
   }
-  #curriculum,
   footer {
     padding: 64px 0;
   }

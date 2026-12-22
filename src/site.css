@@ -3,10 +3,10 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #080c14;
+  --bg: #0a0b0e;
   --accent: #62ead2;
   --muted: #adb8ca;
-  --line: #242c39;
+  --line: #282b32;
 }
 body {
   margin: 0;
@@ -158,7 +158,6 @@ p {
 section.wrap,
 footer {
   padding: 64px 0;
-  border-top: 1px solid var(--line);
 }
 h2 {
   font-size: clamp(34px, 3.3vw, 48px);
