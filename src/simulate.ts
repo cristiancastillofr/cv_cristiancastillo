@@ -170,7 +170,7 @@ if (demo) {
               " · " +
               qty +
               " " +
-              t("unid.", "units") +
+              t("unid.", qty === 1 ? "unit" : "units") +
               " · " +
               (qty > 0
                 ? "✓ OK"
