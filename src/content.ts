@@ -34,8 +34,8 @@ export const projects = [
       "Size charts leave customers to figure out which size to buy. I designed a personalized recommendation to make the choice easier.",
     ],
     detail: [
-      "El modelo propuesto combina medidas personales, dimensiones de prendas y compras anteriores. Prueba una regla simplificada que compara el contorno de pecho y la holgura deseada con las medidas de una polera.",
-      "The proposed model combines body measurements, garment dimensions and past purchases. Try a simplified rule matching chest circumference and preferred ease to a T-shirt.",
+      "Diseñé la interfaz y el modelo de datos para cruzar medidas de prendas, compras anteriores y preferencias. La simulación estima la talla de jeans más cercana usando las prendas seleccionadas o las medidas de cintura y cadera.",
+      "I designed the interface and data model to combine garment dimensions, past purchases and preferences. This simulation estimates the closest jeans size using selected purchases or waist and hip measurements.",
     ],
   },
   {

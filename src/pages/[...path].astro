@@ -2,17 +2,21 @@
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/inter";
 import {
-  ArrowDown,
+  Mail,
+  Linkedin,
+  MessageCircle,
   ArrowUpRight,
-  Download,
   Menu,
-  FileText,
   ArrowLeft,
 } from "lucide-astro";
 import { projects, jobs } from "../content";
 import Demo from "../Demo.astro";
 import Preview from "../Preview.astro";
 import "../site.css";
+import "../original.css";
+import Skills from "../Skills.astro";
+import Shop from "../Shop.astro";
+import Reviews from "../Reviews.astro";
 
 export function getStaticPaths() {
   return [0, 1].flatMap((lang) =>
@@ -33,9 +37,9 @@ const base = import.meta.env.BASE_URL;
 const home = base + t("", "en/");
 const route = project ? project.slug + "/" : "";
 const nav = [
+  ["habilidades-header", t("Habilidades", "Skills")],
   ["proyectos", t("Proyectos", "Projects")],
   ["experiencia", t("Experiencia", "Experience")],
-  ["habilidades-header", t("Habilidades", "Skills")],
   ["curriculum", t("Currículum", "Résumé")],
   ["contacto", t("Contacto", "Contact")],
 ];
@@ -68,17 +72,40 @@ const description =
       />
     ))}
   </head>
-  <body>
+  <body class:list={{ landing: !project }}>
     <header>
       <div class="wrap bar">
         <a class="logo" href={home} aria-label="Cristian Castillo">
-          cc<span>.</span>
+          <img src={base + "art/0.png"} width="25" alt="" />
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <path
+                id="ring"
+                d="M50,50m-40,0a40,40 0 1,1 80,0a40,40 0 1,1 -80,0"
+              />
+            </defs>
+            <text>
+              <textPath href="#ring" textLength="250">
+                CRISTIAN CASTILLO ✦ CRISTIAN CASTILLO ✦{" "}
+              </textPath>
+            </text>
+          </svg>
         </a>
         <nav id="nav">
           {nav.map(([id, label]) => (
             <a href={home + "#" + id}>{label}</a>
           ))}
         </nav>
+        {!project && (
+          <div class="status">
+            <div>
+              SANTIAGO, RM, CHILE <time></time>
+            </div>
+            <b>
+              <i></i> OPEN TO WORK
+            </b>
+          </div>
+        )}
         <div class="langs">
           {["ES", "EN"].map((code, i) => (
             <a
@@ -105,14 +132,27 @@ const description =
         <article class="wrap">
           <a class="inline" href={home + "#proyectos"}>
             <ArrowLeft size={18} />
-            {nav[0][1]}
+            {nav[1][1]}
           </a>
           <h1>{project.title[lang]}</h1>
           <span class="mono">{project.tools}</span>
           <p>{description}</p>
-          <Demo slug={project.slug} lang={lang} />
-          <h2>{t("Cómo lo desarrollé", "My approach")}</h2>
-          <p>{project.detail[lang]}</p>
+          <details class="approach">
+            <summary>{t("Cómo lo desarrollé", "My approach")}</summary>
+            <p>{project.detail[lang]}</p>
+          </details>
+          {project.slug === "proyecto-reviews-llm" ? (
+            <Reviews lang={lang} />
+          ) : ["proyecto-sugerencia-tallas", "proyecto-cx-postventa"].includes(
+              project.slug,
+            ) ? (
+            <Shop
+              lang={lang}
+              sizing={project.slug === "proyecto-sugerencia-tallas"}
+            />
+          ) : (
+            <Demo slug={project.slug} lang={lang} />
+          )}
           <a class="btn" href={home + "#proyectos"}>
             {t("Explorar más proyectos", "Explore more projects")}{" "}
             <ArrowUpRight size={18} />
@@ -121,31 +161,31 @@ const description =
       ) : (
         <>
           <div class="hero">
-            <canvas aria-hidden="true"></canvas>
+            <div class="sky" aria-hidden="true">
+              {Array.from({ length: 85 }, (_, i) => (
+                <i
+                  style={`left:${(i * 61.33) % 100}%;top:${(i * i * 1.29 + 4) % 97}%;width:${i % 9 === 0 ? 4 : 1.6}px;animation-delay:-${i % 7}s`}
+                />
+              ))}
+            </div>
             <div class="wrap">
-              <div class="status">
-                <i></i>
-                {t("Disponible para trabajar", "Open to work")} <span>·</span>{" "}
-                Santiago, Chile
-              </div>
               <h1>
-                Cristian Castillo<span>.</span>
+                {t("¡Hola! Soy", "Hi! I’m")}
+                <br />
+                Cristian Castillo
               </h1>
-              <strong>{role}</strong>
-              <p>{description}</p>
-              <div class="actions">
-                <a class="btn" href="#proyectos">
-                  {t("Ver proyectos", "View projects")} <ArrowDown size={18} />
-                </a>
-                <a class="btn outline" href={cv(t("ES", "EN"))} download>
-                  {t("Descargar CV", "Download résumé")} <Download size={17} />
-                </a>
-              </div>
+              <p>
+                {t(
+                  "Me especializo en el análisis de datos y la automatización de procesos para mejorar la experiencia de compra en e-commerce.",
+                  "I specialize in data analytics and process automation to improve the e-commerce shopping experience.",
+                )}
+              </p>
             </div>
           </div>
+          <Skills lang={lang} />
           <section class="wrap" id="proyectos">
             <h2>
-              {nav[0][1]}
+              {nav[1][1]}
               <span>.</span>
             </h2>
             <div class="grid">
@@ -161,105 +201,106 @@ const description =
               ))}
             </div>
           </section>
-          <section class="wrap" id="experiencia">
-            <h2>
-              {nav[1][1]}
-              <span>.</span>
-            </h2>
-            {jobs.map((job) => (
-              <div class="job">
-                <small>
-                  {job[0] === "2023"
-                    ? t("Inicio en 2023", "Started in 2023")
-                    : job[0]}
-                </small>
-                <div>
-                  <h3>{job[2 + lang]}</h3>
-                  <b>{job[1]}</b>
-                  <p>{job[4 + lang]}</p>
+          <section id="experiencia">
+            <div class="wrap">
+              <h2>{t("Trayectoria profesional", "Professional experience")}</h2>
+              {jobs.map((job, index) => (
+                <div class="job">
+                  <small>
+                    {job[0] === "2023"
+                      ? t("Inicio en 2023", "Started in 2023")
+                      : job[0]}
+                  </small>
+                  <div>
+                    <h3>{job[2 + lang]}</h3>
+                    <div class="company">
+                      <img
+                        src={base + "art/" + [9, 9, 10, 11, 12][index] + ".png"}
+                        alt={job[1]}
+                        loading="lazy"
+                      />
+                    </div>
+                    <details>
+                      <summary>
+                        {
+                          [
+                            t(
+                              "Resultados de postventa y automatización",
+                              "After-sales reporting and automation",
+                            ),
+                            t(
+                              "Continuidad operacional y datos",
+                              "Operations and data",
+                            ),
+                            t("Procesos financieros", "Financial processes"),
+                            t("Análisis comercial", "Business analysis"),
+                            t("Docencia", "Teaching"),
+                          ][index]
+                        }
+                      </summary>
+                      <p>{job[4 + lang]}</p>
+                    </details>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section id="curriculum">
+            <div class="wrap split">
+              <div>
+                <h2>{t("Descubre más sobre mí", "More about me")}</h2>
+                <div class="actions">
+                  {["ES", "EN"].map((code) => (
+                    <a class="btn" href={cv(code)} target="_blank">
+                      {t("Abrir CV", "View CV")} · {code}
+                      <ArrowUpRight size={17} />
+                    </a>
+                  ))}
                 </div>
               </div>
-            ))}
-          </section>
-          <section class="wrap" id="habilidades-header">
-            <h2>
-              {nav[2][1]}
-              <span>.</span>
-            </h2>
-            {[
-              [
-                "Python · SQL · BigQuery",
-                t(
-                  "Automatización, integración de bases de datos y procesos ETL con Pandas, NumPy y consultas programadas.",
-                  "Automation, database integration and ETL with Pandas, NumPy and scheduled queries.",
-                ),
-              ],
-              [
-                "Looker Studio · Power BI · Excel",
-                t(
-                  "Indicadores de venta y postventa, visualización de datos y reportes automáticos con VBA.",
-                  "Sales and after-sales metrics, data visualization and automated VBA reporting.",
-                ),
-              ],
-              [
-                "Streamlit · Flask · GitHub",
-                t(
-                  "Aplicaciones de datos, APIs e integración de modelos de lenguaje con control de versiones en Git.",
-                  "Data apps, APIs and language model integrations with Git version control.",
-                ),
-              ],
-              [
-                "Figma · Bizagi",
-                t(
-                  "Prototipos interactivos y modelamiento de procesos de negocio con BPMN.",
-                  "Interactive prototypes and business process modeling with BPMN.",
-                ),
-              ],
-            ].map(([name, info]) => (
-              <details>
-                <summary>{name}</summary>
-                <p>{info}</p>
-              </details>
-            ))}
-          </section>
-          <section class="wrap" id="curriculum">
-            <h2>
-              {nav[3][1]}
-              <span>.</span>
-            </h2>
-            <p>
-              {t("Ingeniería Civil Industrial", "Industrial Engineering")} ·
-              Universidad Diego Portales
-            </p>
-            <div class="actions">
-              {["ES", "EN"].map((code, i) => (
-                <a class="btn outline" href={cv(code)} target="_blank">
-                  <FileText size={18} />
-                  {i ? "English" : "Español"} · PDF <ArrowUpRight size={17} />
-                </a>
-              ))}
+              <div class="papers" aria-hidden="true">
+                {[14, 13].map((id, i) => (
+                  <div>
+                    {i
+                      ? t("Disponible en PDF", "Available as PDF")
+                      : t("Multilenguaje", "Multilingual")}
+                    <img
+                      src={base + "art/" + id + ".png"}
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         </>
       )}
     </main>
     <footer id="contacto">
-      <div class="wrap">
-        <h2>
-          {t("Hablemos", "Let’s talk")}
-          <span>.</span>
-        </h2>
-        <div class="actions">
+      <div class="wrap split">
+        <div>
+          <h2>{t("Hablemos", "Let’s talk")}</h2>
           <a href="mailto:cristiancastillofr@gmail.com">
-            cristiancastillofr@gmail.com ↗
+            <Mail />
+            cristiancastillofr@gmail.com
           </a>
-          <a href="https://www.linkedin.com/in/CristianCF/">LinkedIn ↗</a>
-          <a href="https://wa.me/56998805837">WhatsApp ↗</a>
+          <a href="https://wa.me/56998805837">
+            <MessageCircle />
+            +56 9 9880 5837
+          </a>
+          <a href="https://www.linkedin.com/in/CristianCF/">
+            <Linkedin />
+            in/CristianCF
+          </a>
+        </div>
+        <div class="planet">
+          <canvas aria-hidden="true"></canvas>
         </div>
       </div>
     </footer>
     <script>
-      import "../wave";
+      import "../globe";
       const menu = document.querySelector("#menu")!;
       const nav = document.querySelector("nav")!;
       function toggle(open: boolean) {

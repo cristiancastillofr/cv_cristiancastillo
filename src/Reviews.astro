@@ -1,0 +1,89 @@
+---
+import "./lab.css";
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+---
+
+<section class="lab reviews">
+  <h3>{t("Análisis de reseñas", "Review analysis")} ✨</h3>
+  <p class="notice">
+    {t(
+      "Datos simulados de 2025. Los análisis y el chat usan reglas locales sobre las reseñas de ejemplo.",
+      "Simulated 2025 data. Analysis and chat use local rules on sample reviews.",
+    )}
+  </p>
+  <form id="search">
+    <div class="fields">
+      <label>
+        SKU
+        <input id="sku" list="products" value="10297526" required />
+        <datalist id="products">
+          <option value="10297526">Rosen</option>
+          <option value="882740512">La Martina</option>
+        </datalist>
+      </label>
+      <label>
+        {t("Desde", "From")}
+        <input id="from" type="date" />
+      </label>
+      <label>
+        {t("Hasta", "To")}
+        <input id="to" type="date" />
+      </label>
+      <button class="primary">{t("Analizar", "Analyze")}</button>
+    </div>
+  </form>
+  <div class="examples">
+    {t("Probar con", "Try")} <button>10297526</button> ·{" "}
+    <button>882740512</button>
+  </div>
+  <div id="warning" role="status"></div>
+  <div id="report">
+    <div class="stats" id="info"></div>
+    <div class="tabs">
+      <button aria-pressed="true" id="insights">
+        🚀 Quick Insights
+      </button>
+      <button aria-pressed="false" id="chat">
+        💬 Chat
+      </button>
+    </div>
+    <div id="topics"></div>
+    <form id="ask" hidden>
+      <div id="answers" aria-live="polite"></div>
+      <div class="fields">
+        <label>
+          {t(
+            "Pregunta sobre talla, calidad, precio o devoluciones",
+            "Ask about sizing, quality, price or returns",
+          )}
+          <input required maxlength="160" />
+        </label>
+        <button class="primary">{t("Enviar", "Send")}</button>
+      </div>
+    </form>
+    <div class="stats" id="rates"></div>
+    <div class="plots">
+      <div id="scores"></div>
+      <div id="months"></div>
+    </div>
+    <details>
+      <summary>{t("Detalle de reseñas", "Review details")}</summary>
+      <div class="fields">
+        <label>
+          {t("Buscar", "Search")}
+          <input type="search" id="filter" />
+        </label>
+        <button id="csv">↓ CSV</button>
+      </div>
+      <div class="rows">
+        <table>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+<script>
+  import "./reviews";
+</script>

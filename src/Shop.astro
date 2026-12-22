@@ -1,0 +1,276 @@
+---
+import "./lab.css";
+const { lang, sizing } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const sizes = [36, 38, 40, 42, 44, 46, 48];
+const history = [
+  "Americanino · 38",
+  "Levi’s 511 · 44",
+  "Mango Matilda · 40",
+  "Sybilla Skinny · 38",
+];
+const reasons = [
+  [
+    t("Problemas con la fecha de entrega", "Delivery date issues"),
+    t("La entrega está atrasada", "Delivery is late"),
+    t("Quiero recibirlo otro día", "I need another delivery date"),
+  ],
+  [
+    t("Necesito cambiar los datos de la orden", "I need to update my order"),
+    t("Talla, color o modelo incorrecto", "Wrong size, color or style"),
+    t("Dirección incorrecta", "Incorrect address"),
+  ],
+  [
+    t("Problemas con el pago y descuentos", "Payment and discount issues"),
+    t("No se aplicó mi descuento", "Missing discount"),
+    t("Elegí otro medio de pago", "Wrong payment method"),
+  ],
+  [
+    t("Ya no necesito el producto", "I no longer need the item"),
+    t("Lo encontré más barato", "Found a lower price"),
+    t("Cambié de opinión", "Changed my mind"),
+  ],
+];
+---
+
+<section class="lab shop">
+  <div class="labtop">
+    <b>{t("Simulación · Datos ficticios", "Simulation · Sample data")}</b>
+    <button id="reset">{t("Reiniciar", "Restart")} ↻</button>
+  </div>
+  {sizing ? (
+    <>
+      <div class="store">
+        <div class="gallery">
+          <div class="photo"></div>
+          <div class="photo back"></div>
+        </div>
+        <div class="purchase">
+          <small>BASEMENT · 883125167</small>
+          <h3>
+            {t(
+              "Jeans Straight Tiro Alto Mujer Basement",
+              "Basement high-rise straight jeans",
+            )}
+          </h3>
+          <div class="gold">
+            ★★★★☆ <small>3.7 (19)</small>
+          </div>
+          <h3>$24.990</h3>
+          <b>{t("Color", "Color")}</b>
+          <div class="choices">
+            {[t("Azul", "Blue"), t("Negro", "Black")].map((color, i) => (
+              <button class="color" aria-pressed={!i}>
+                {color}
+              </button>
+            ))}
+          </div>
+          <b>{t("Talla", "Size")}</b>
+          <div class="choices">
+            {sizes.map((n) => (
+              <button class="size" aria-pressed="false">
+                {n}
+              </button>
+            ))}
+          </div>
+          <button id="guide">{t("Tabla de tallas", "Size chart")}</button>
+          <button class="primary" id="suggest">
+            {t("Encuentra tu talla", "Find your size")}
+          </button>
+          <div id="chosen" aria-live="polite"></div>
+        </div>
+      </div>
+      <dialog aria-label={t("Guía de tallas", "Size guide")}>
+        <form method="dialog">
+          <button style="float:right" aria-label={t("Cerrar", "Close")}>
+            ✕
+          </button>
+        </form>
+        <div class="tabs">
+          <button id="history">
+            {t("Sugerencia de talla", "Size recommendation")}
+          </button>
+          <button id="table">{t("Tabla de tallas", "Size chart")}</button>
+        </div>
+        <div id="fit">
+          <p>
+            {t(
+              "Selecciona los jeans que te quedan bien. Usaremos sus medidas como referencia.",
+              "Select jeans that fit you well. We’ll use their measurements as a reference.",
+            )}
+          </p>
+          {history.map((name, i) => (
+            <label class="past">
+              <input type="checkbox" value={[38, 44, 40, 38][i]} />
+              <div class:list={["photo", { black: i === 0 }]}></div>
+              <div>
+                {name}
+                <br />
+                <small>
+                  {["Parque Arauco", "Online", "Online", "Plaza Egaña"][i]}
+                </small>
+              </div>
+            </label>
+          ))}
+          <details id="manual">
+            <summary>
+              {t(
+                "Prefiero ingresar mis medidas",
+                "Enter my measurements instead",
+              )}
+            </summary>
+            <div class="fields">
+              {[t("Cintura", "Waist"), t("Cadera", "Hips")].map((label, i) => (
+                <label>
+                  {label} (cm)
+                  <input
+                    type="number"
+                    min="50"
+                    max="160"
+                    value={i ? 103 : 73}
+                  />
+                </label>
+              ))}
+            </div>
+          </details>
+          <label>
+            {t("¿Cómo te gusta el calce?", "Preferred fit")}
+            <select id="ease">
+              <option value="0">{t("Regular", "Regular")}</option>
+              <option value="2">{t("Holgado", "Relaxed")}</option>
+              <option value="-2">{t("Ajustado", "Snug")}</option>
+            </select>
+          </label>
+          <button class="primary" id="estimate">
+            {t("Calcular mi talla", "Estimate my size")}
+          </button>
+          <div id="recommend" role="status"></div>
+        </div>
+        <div id="measure" hidden>
+          <h3>BASEMENT</h3>
+          <table>
+            <thead>
+              <tr>
+                {[
+                  t("Talla", "Size"),
+                  t("Cintura", "Waist"),
+                  t("Cadera", "Hips"),
+                  t("Muslo", "Thigh"),
+                ].map((h) => (
+                  <th>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sizes.map((n, i) => (
+                <tr>
+                  <td>{n}</td>
+                  <td>
+                    {64 + i * 4}–{66 + i * 4}
+                  </td>
+                  <td>
+                    {94 + i * 4}–{96 + i * 4}
+                  </td>
+                  <td>
+                    {55 + i * 2}–{56 + i * 2}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            {t(
+              "Medidas de referencia en cm. Mide la cintura en su parte más estrecha y la cadera en la más ancha.",
+              "Sample measurements in cm. Measure the narrowest part of your waist and the widest part of your hips.",
+            )}
+          </p>
+        </div>
+      </dialog>
+    </>
+  ) : (
+    <>
+      <div class="request">
+        <h3>{t("Solicitud de cancelación", "Cancellation request")}</h3>
+        <p>
+          {t(
+            "Elige el motivo que mejor describe tu caso para agilizar la solución.",
+            "Choose the reason that best describes your issue to speed up resolution.",
+          )}
+        </p>
+      </div>
+      <div class="service">
+        <div class="purchase">
+          <div class="product">
+            <div class="photo shirt"></div>
+            <div>
+              {t("Polera 100% algodón Mujer Mango", "Mango cotton T-shirt")}
+              <br />
+              $5.990 · M · 1 {t("unidad", "unit")}
+            </div>
+          </div>
+          <label>
+            {t(
+              "Cuéntanos por qué quieres cancelar tu compra",
+              "Why do you want to cancel your order?",
+            )}
+            <select id="reason">
+              <option value="">{t("Selecciona", "Select")}</option>
+              {reasons.map(([name], i) => (
+                <option value={i}>{name}</option>
+              ))}
+            </select>
+          </label>
+          {reasons.map(([name, ...options], i) => (
+            <label class="sub" hidden>
+              {t(
+                "Danos más detalles sobre tu caso",
+                "Tell us more about your issue",
+              )}
+              <select>
+                <option value="">{t("Selecciona", "Select")}</option>
+                {options.map((option) => (
+                  <option>{option}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <div id="offer" hidden>
+            <label>
+              {t("¿Cómo prefieres resolverlo?", "Choose a solution")}
+              <select id="resolution"></select>
+            </label>
+            <div id="variants" hidden>
+              <label>
+                {t("Nueva talla", "New size")}
+                <select>
+                  <option>XS</option>
+                  <option>S</option>
+                  <option>L</option>
+                  <option>XL</option>
+                </select>
+              </label>
+              <label>
+                {t("Color", "Color")}
+                <select>
+                  <option>{t("Beige", "Beige")}</option>
+                  <option>{t("Negro", "Black")}</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+        <aside>
+          <h3>{t("Resumen de la solicitud", "Request summary")}</h3>
+          <p id="summary" aria-live="polite"></p>
+          <button class="primary" id="confirm" disabled>
+            {t("Continuar", "Continue")}
+          </button>
+        </aside>
+      </div>
+      <div id="done" hidden role="status"></div>
+    </>
+  )}
+</section>
+<script>
+  import "./shopping";
+</script>

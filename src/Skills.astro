@@ -1,0 +1,91 @@
+---
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const skills = [
+  [
+    "Python",
+    "Data Analytics & Automation",
+    t(
+      "Automatizo reportes y procesos ETL con Pandas y NumPy. Desarrollo aplicaciones con Streamlit y Flask e integro modelos de lenguaje.",
+      "I automate reporting and ETL with Pandas and NumPy, build apps with Streamlit and Flask and integrate language models.",
+    ),
+  ],
+  [
+    "BigQuery SQL",
+    "Google Cloud Platform",
+    t(
+      "Consolido fuentes de datos, optimizo consultas y programo actualizaciones para mantener las tablas maestras.",
+      "I consolidate data sources, optimize queries and schedule updates to master tables.",
+    ),
+  ],
+  [
+    "Looker Studio",
+    "Google Cloud Platform",
+    t(
+      "Diseño indicadores comerciales y tableros para monitorear el flujo de órdenes, las cancelaciones y las devoluciones.",
+      "I build commercial metrics and dashboards to monitor orders, cancellations and returns.",
+    ),
+  ],
+  [
+    "Power BI",
+    "Microsoft Power Platform",
+    t(
+      "Integro datos de diferentes sistemas en visualizaciones interactivas para comparar desempeño por canal y categoría.",
+      "I combine data from multiple systems in interactive reports to compare channels and categories.",
+    ),
+  ],
+  [
+    "Excel",
+    "Microsoft 365",
+    t(
+      "Desarrollo macros en VBA y planillas de control conectadas a bases de datos para automatizar tareas recurrentes.",
+      "I build VBA macros and database-connected spreadsheets to automate recurring work.",
+    ),
+  ],
+  [
+    "BPMN · Bizagi",
+    t("Gestión de procesos", "Process modeling"),
+    t(
+      "Documento los flujos actuales y modelo los cambios necesarios para resolver problemas operativos.",
+      "I map existing workflows and model changes to address operational issues.",
+    ),
+  ],
+  [
+    "GitHub",
+    t("Control de versiones", "Version control"),
+    t(
+      "Trabajo con ramas, revisiones de código y solicitudes de cambios para mantener proyectos en Git.",
+      "I use branches, code reviews and pull requests to maintain projects in Git.",
+    ),
+  ],
+  [
+    "Figma",
+    t("Diseño de interfaces", "Interface design"),
+    t(
+      "Diseño componentes y prototipos interactivos para probar decisiones de compra y flujos de postventa.",
+      "I design components and interactive prototypes to test shopping and after-sales flows.",
+    ),
+  ],
+];
+---
+
+<section class="wrap" id="habilidades-header">
+  <h2>{t("Mis habilidades", "My skillset")}</h2>
+  <div class="skills">
+    {skills.map(([name, category, info], i) => (
+      <details>
+        <summary>
+          <b>0{i + 1}</b>
+          <img
+            src={import.meta.env.BASE_URL + "art/" + (i + 1) + ".png"}
+            loading="lazy"
+            alt=""
+          />
+          <strong>{name}</strong>
+          <small>{category}</small>
+        </summary>
+        <p>{info}</p>
+      </details>
+    ))}
+  </div>
+</section>
