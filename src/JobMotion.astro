@@ -87,9 +87,9 @@ const motions = {
           "M22 8H26 M21 12H24 M14 23A3 3 0 1 1 8 23A3 3 0 1 1 14 23 M5 30Q11 24 17 30 M27 23A3 3 0 1 1 21 23A3 3 0 1 1 27 23 M18 30Q24 24 30 30",
       },
       {
-        outline: "M6 3H26Q28 3 28 5V27Q28 29 26 29H6Q4 29 4 27V5Q4 3 6 3Z",
+        outline: "M7 4H25Q27 4 27 6V26Q27 28 25 28H7Q5 28 5 26V6Q5 4 7 4Z",
         lines:
-          "M8 10L10 12L14 7 M18 10H24 M9 15L13 19 M9 19L13 15 M18 17H24 M8 23L10 25L14 21 M18 23H24",
+          "M9 9L10.5 10.5L13.5 7.5 M17.5 9H23 M9.75 14.5L12.75 17.5 M9.75 17.5L12.75 14.5 M17.5 16H23 M9 23L10.5 24.5L13.5 21.5 M17.5 23H23",
       },
     ],
   },
@@ -113,8 +113,8 @@ const { color, tilt, radius, icons } = motions[role];
         class="splash"
         d="M16 1V-2 M29 8L32 6 M29 24L32 26 M16 31V34 M3 24L0 26 M3 8L0 6"
       />
-      {icons.map(({ outline, lines }) => (
-        <g>
+      {icons.map(({ outline, lines }, i) => (
+        <g stroke-width={role === "udp" && i === 1 ? 1.45 : undefined}>
           <path class="outline" d={outline} pathLength="1" />
           <path class="detail" d={lines} pathLength="1" />
         </g>
@@ -154,10 +154,8 @@ const { color, tilt, radius, icons } = motions[role];
   }
   circle {
     fill: var(--ink);
-    stroke-width: 0;
-  }
-  .bank circle {
-    stroke-width: 0.85;
+    stroke: var(--ink);
+    stroke-width: 0.8;
   }
   circle,
   g,
@@ -202,15 +200,15 @@ const { color, tilt, radius, icons } = motions[role];
   }
   @keyframes pop {
     8%,
-    39% {
+    67% {
       transform: scale(1);
     }
     10%,
-    36% {
+    64% {
       transform: scale(1.22);
     }
     13%,
-    33% {
+    61% {
       transform: scale(0);
     }
   }
@@ -229,11 +227,11 @@ const { color, tilt, radius, icons } = motions[role];
       transform: scale(1.35);
     }
   }
-  /* A group is visible only in the first half of its two-icon cycle. */
+  /* Hold each fully drawn icon for 42% of 5.6s (21% of the two-icon cycle). */
   @keyframes reveal {
     0%,
     5%,
-    18%,
+    32%,
     100% {
       opacity: 0;
       transform: scale(0.28);
@@ -243,11 +241,11 @@ const { color, tilt, radius, icons } = motions[role];
       transform: scale(1.1);
     }
     8.5%,
-    15.5% {
+    29.5% {
       opacity: 1;
       transform: scale(1);
     }
-    16.5% {
+    30.5% {
       opacity: 1;
       transform: scale(1.05);
     }
@@ -255,12 +253,12 @@ const { color, tilt, radius, icons } = motions[role];
   @keyframes draw {
     0%,
     12%,
-    36%,
+    64%,
     100% {
       stroke-dashoffset: 1;
     }
     17%,
-    32% {
+    60% {
       stroke-dashoffset: 0;
     }
   }
