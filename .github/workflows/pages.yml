@@ -1,7 +1,6 @@
 name: Portfolio
 on:
-  push:
-    branches: [main]
+  # Validate locally and publish a batch of changes from main in a single run.
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +11,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
