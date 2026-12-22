@@ -1,0 +1,239 @@
+---
+// Every outline uses the same four lines and four curves as the resting dot.
+// This lets the browser interpolate the silhouette while drawing the details.
+const falabella = "#aad500";
+const motions = {
+  "falabella-postventa": {
+    color: falabella,
+    tilt: 18,
+    radius: 15,
+    icons: [
+      {
+        outline:
+          "M5 10 L27 10 Q28 10 28 11 L28 27 Q28 28 27 28 L5 28 Q4 28 4 27 L4 11 Q4 10 5 10 Z",
+        lines:
+          "M2 28H30 M11 28V21H21V28 M16 17S10 11 10 8A6 6 0 1 1 22 8C22 11 16 17 16 17Z M18 8A2 2 0 1 1 14 8A2 2 0 1 1 18 8",
+      },
+      {
+        outline:
+          "M9 6 L21 6 Q22 6 22 7 L20 22 Q20 23 19 23 L7 23 Q6 23 6 22 L8 7 Q8 6 9 6 Z",
+        lines:
+          "M22 11H26L30 17V23H20 M25 14V17H30 M2 10H5 M1 14H4 M3 18H4 M14 24A3 3 0 1 1 8 24A3 3 0 1 1 14 24 M28 24A3 3 0 1 1 22 24A3 3 0 1 1 28 24",
+      },
+    ],
+  },
+  "falabella-transaccional": {
+    color: falabella,
+    tilt: -32,
+    radius: 27,
+    icons: [
+      {
+        outline:
+          "M7 9 L28 9 Q29 9 29 10 L26 20 Q26 21 24 21 L11 21 Q10 21 9 19 L7 10 Q7 9 7 9 Z",
+        lines:
+          "M7 9L6 4H2 M14 26A2 2 0 1 1 10 26A2 2 0 1 1 14 26 M26 26A2 2 0 1 1 22 26A2 2 0 1 1 26 26",
+      },
+      {
+        outline:
+          "M7 9 L25 9 Q26 9 26 10 L28 26 Q28 28 26 28 L6 28 Q4 28 4 26 L6 10 Q6 9 7 9 Z",
+        lines: "M11 13V8A5 5 0 0 1 21 8V13",
+      },
+    ],
+  },
+  principal: {
+    color: "#34bbd7",
+    tilt: 65,
+    radius: 19,
+    icons: [
+      {
+        outline:
+          "M6 4 L26 4 Q29 4 29 7 L29 25 Q29 28 26 28 L6 28 Q3 28 3 25 L3 7 Q3 4 6 4 Z",
+        lines: "M7 21L13 15L17 19L25 10 M19 10H25V16",
+      },
+      {
+        outline:
+          "M6 4 L26 4 Q29 4 29 7 L29 25 Q29 28 26 28 L6 28 Q3 28 3 25 L3 7 Q3 4 6 4 Z",
+        lines: "M3 11H29 M12 11V28 M3 19H29 M20 11V28",
+      },
+    ],
+  },
+  "banco-chile": {
+    color: "#071565",
+    tilt: -58,
+    radius: 12,
+    icons: [
+      {
+        outline:
+          "M15 3 L17 3 Q17 3 18 4 L29 10 Q30 12 28 12 L4 12 Q2 12 3 10 L14 4 Q15 3 15 3 Z",
+        lines: "M6 15V24 M13 15V24 M19 15V24 M26 15V24 M4 25H28 M2 29H30",
+      },
+      {
+        outline:
+          "M8 3 L24 3 Q27 3 27 6 L27 26 Q27 29 24 29 L8 29 Q5 29 5 26 L5 6 Q5 3 8 3 Z",
+        lines: "M10 9H22 M10 14H16 M11 24V21 M16 24V19 M21 24V16",
+      },
+    ],
+  },
+  udp: {
+    color: "#d6d8df",
+    tilt: 0,
+    radius: 40,
+    icons: [
+      {
+        outline:
+          "M15 5 L29 11 Q31 12 29 13 L17 19 Q16 20 15 19 L3 13 Q1 12 3 11 L15 5 Q16 5 15 5 Z",
+        lines: "M7 16V23Q16 30 25 23V16 M29 13V23",
+      },
+      {
+        outline:
+          "M5 4 L27 4 Q29 4 29 6 L29 20 Q29 22 27 22 L5 22 Q3 22 3 20 L3 6 Q3 4 5 4 Z",
+        lines: "M16 22V29 M9 29L16 22L23 29 M8 10H23 M8 15H17",
+      },
+    ],
+  },
+};
+interface Props {
+  role: keyof typeof motions;
+  index: number;
+}
+const { role, index } = Astro.props;
+const { color, tilt, radius, icons } = motions[role];
+---
+
+<div
+  class:list={["orbit", { bank: role === "banco-chile" }]}
+  style={`--ink:${color};--tilt:${tilt}deg;--radius:${radius}%;--delay:${-((index * 2.6) % 8)}s`}
+>
+  <div class="traveler">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      {icons.map(({ outline, lines }) => (
+        <g style={`--shape:path('${outline}')`}>
+          <path
+            class="body"
+            d="M16 10 L16 10 Q22 10 22 16 L22 16 Q22 22 16 22 L16 22 Q10 22 10 16 L10 16 Q10 10 16 10 Z"
+          />
+          <path class="detail" d={lines} pathLength="1" />
+        </g>
+      ))}
+    </svg>
+  </div>
+</div>
+<style>
+  .orbit {
+    position: absolute;
+    top: 0;
+    right: 4%;
+    width: 30%;
+    aspect-ratio: 1;
+    rotate: var(--tilt);
+    pointer-events: none;
+  }
+  .traveler {
+    position: absolute;
+    width: clamp(26px, 3.3vw, 46px);
+    offset-path: ellipse(33% var(--radius) at 50% 50%);
+    offset-rotate: 0deg;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    rotate: calc(-1 * var(--tilt));
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bank svg {
+    stroke: #87a2ff;
+  }
+  .bank .body {
+    --dot-weight: 0.8;
+    stroke-width: var(--dot-weight);
+  }
+  .detail {
+    fill: none;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  g + g {
+    visibility: hidden;
+  }
+  @supports (d: path("M0 0L1 1")) {
+    @media (prefers-reduced-motion: no-preference) {
+      .traveler {
+        animation: travel 8s linear var(--delay) infinite;
+      }
+      g,
+      .body,
+      .detail {
+        animation: 16s ease-in-out var(--delay) infinite both;
+      }
+      g {
+        animation-name: alternate-icon;
+        animation-timing-function: steps(1, end);
+      }
+      g + g {
+        animation-delay: calc(var(--delay) - 8s);
+      }
+      .body {
+        animation-name: morph;
+        animation-duration: 8s;
+      }
+      .detail {
+        animation-name: draw;
+        animation-duration: 8s;
+      }
+    }
+  }
+  @keyframes alternate-icon {
+    0% {
+      visibility: visible;
+    }
+    50%,
+    100% {
+      visibility: hidden;
+    }
+  }
+  @keyframes travel {
+    0% {
+      offset-distance: 0%;
+    }
+    18%,
+    38% {
+      offset-distance: 25%;
+    }
+    100% {
+      offset-distance: 100%;
+    }
+  }
+  @keyframes morph {
+    14%,
+    42% {
+      d: path(
+        "M16 10 L16 10 Q22 10 22 16 L22 16 Q22 22 16 22 L16 22 Q10 22 10 16 L10 16 Q10 10 16 10 Z"
+      );
+      fill-opacity: 1;
+      stroke-width: var(--dot-weight, 2);
+    }
+    19%,
+    37% {
+      d: var(--shape);
+      fill-opacity: 0;
+      stroke-width: 2;
+    }
+  }
+  @keyframes draw {
+    17%,
+    39% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+    22%,
+    34% {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

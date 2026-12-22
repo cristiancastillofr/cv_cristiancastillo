@@ -1,11 +1,12 @@
 ---
+import JobMotion from "./JobMotion.astro";
 import { ChevronsUpDown, Plus } from "lucide-astro";
 const { lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const orders = t("Gestión de Órdenes", "Order Management");
 const jobs = [
   {
-    id: "falabella-postventa",
+    id: "falabella-postventa" as const,
     dates: t("2023 – Presente", "2023 – Present"),
     company: "Falabella",
     logo: 9,
@@ -45,7 +46,7 @@ const jobs = [
     ],
   },
   {
-    id: "falabella-transaccional",
+    id: "falabella-transaccional" as const,
     dates: "2021 – 2023",
     company: "Falabella",
     logo: 9,
@@ -82,7 +83,7 @@ const jobs = [
     ],
   },
   {
-    id: "principal",
+    id: "principal" as const,
     dates: "2021",
     company: "Principal Financial Group",
     logo: 10,
@@ -116,7 +117,7 @@ const jobs = [
     ],
   },
   {
-    id: "banco-chile",
+    id: "banco-chile" as const,
     dates: "2019",
     company: "Banco de Chile",
     logo: 11,
@@ -150,7 +151,7 @@ const jobs = [
     ],
   },
   {
-    id: "udp",
+    id: "udp" as const,
     dates: "2017 – 2020",
     company: "Universidad Diego Portales",
     logo: 12,
@@ -204,9 +205,7 @@ const jobs = [
         <li id={job.id}>
           <div class="ordinal" aria-hidden="true">
             {i + 1}
-            <div class="orbit">
-              <i></i>
-            </div>
+            <JobMotion role={job.id} index={i} />
           </div>
           <div class="period">{job.dates}</div>
           <div class="position">
@@ -297,37 +296,9 @@ const jobs = [
     align-items: start;
     padding-block: clamp(44px, 5vw, 78px);
     border-top: 1px solid var(--line);
-    --ball: #62bdff;
-    --tilt: 18deg;
-    --radius: 28%;
-    --speed: 5s;
   }
   .timeline li:last-child {
     padding-bottom: 0;
-  }
-  .timeline li:nth-child(2) {
-    --ball: #53e7be;
-    --tilt: -32deg;
-    --radius: 54%;
-    --speed: 6s;
-  }
-  .timeline li:nth-child(3) {
-    --ball: #ba93ff;
-    --tilt: 65deg;
-    --radius: 38%;
-    --speed: 4.5s;
-  }
-  .timeline li:nth-child(4) {
-    --ball: #ffaf62;
-    --tilt: -58deg;
-    --radius: 22%;
-    --speed: 5.5s;
-  }
-  .timeline li:nth-child(5) {
-    --ball: #ff809e;
-    --tilt: 0deg;
-    --radius: 80%;
-    --speed: 7s;
   }
   .ordinal {
     position: relative;
@@ -336,41 +307,6 @@ const jobs = [
     font-weight: 670;
     letter-spacing: -0.08em;
     margin-left: -0.04em;
-  }
-  .orbit {
-    position: absolute;
-    top: 0;
-    right: 5%;
-    width: 31%;
-    aspect-ratio: 1;
-    rotate: var(--tilt);
-  }
-  .orbit i {
-    position: absolute;
-    width: clamp(10px, 1.2vw, 17px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    color: var(--ball);
-    background:
-      radial-gradient(circle at 35% 28%, #fff8, transparent 52%), currentColor;
-    box-shadow:
-      0 0 1px currentColor,
-      0 0 0.1em color-mix(in srgb, currentColor 60%, transparent);
-    offset-path: ellipse(42% calc(var(--radius) / 2) at 50% 50%);
-    offset-rotate: 0deg;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .orbit i {
-      animation: travel var(--speed) linear infinite;
-    }
-    li:nth-child(even) .orbit i {
-      animation-direction: reverse;
-    }
-  }
-  @keyframes travel {
-    to {
-      offset-distance: 100%;
-    }
   }
   .period {
     font-size: clamp(16px, 1.65vw, 23px);
@@ -382,6 +318,9 @@ const jobs = [
     display: block;
     width: clamp(140px, 13vw, 174px);
     margin-bottom: 32px;
+  }
+  .brand:not(.brand-9) {
+    border-radius: 10px;
   }
   .brand-9 {
     width: clamp(162px, 15vw, 205px);
