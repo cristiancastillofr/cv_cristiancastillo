@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env*
+*.pdf
+!public/Cristian-Castillo-EN.pdf
+!public/Cristian-Castillo-ES.pdf
+

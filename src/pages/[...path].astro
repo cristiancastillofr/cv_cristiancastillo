@@ -1,0 +1,286 @@
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Download,
+  Menu,
+  FileText,
+  ArrowLeft,
+} from "lucide-astro";
+import { projects, jobs } from "../content";
+import Demo from "../Demo.astro";
+import Preview from "../Preview.astro";
+import "../site.css";
+
+export function getStaticPaths() {
+  return [0, 1].flatMap((lang) =>
+    [undefined, ...projects].map((project) => ({
+      params: {
+        path:
+          [lang ? "en" : "", project?.slug].filter(Boolean).join("/") ||
+          undefined,
+      },
+      props: { lang, project },
+    })),
+  );
+}
+
+const { lang, project } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const base = import.meta.env.BASE_URL;
+const home = base + t("", "en/");
+const route = project ? project.slug + "/" : "";
+const nav = [
+  ["proyectos", t("Proyectos", "Projects")],
+  ["experiencia", t("Experiencia", "Experience")],
+  ["habilidades-header", t("Habilidades", "Skills")],
+  ["curriculum", t("Currículum", "Résumé")],
+  ["contacto", t("Contacto", "Contact")],
+];
+const cv = (code: string) => base + "Cristian-Castillo-" + code + ".pdf";
+const role = t(
+  "Análisis de datos y automatización",
+  "Data analytics and automation",
+);
+const description =
+  project?.intro[lang] ??
+  t(
+    "Desarrollo herramientas para entender las ventas, automatizar procesos y mejorar la experiencia de compra en e-commerce.",
+    "I build tools to understand sales, automate processes and improve the e-commerce shopping experience.",
+  );
+---
+
+<!doctype html>
+<html lang={t("es", "en")}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{project?.title[lang] ?? role} · Cristian Castillo</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(home + route, Astro.site)} />
+    {["es", "en"].map((code, i) => (
+      <link
+        rel="alternate"
+        hreflang={code}
+        href={new URL(base + (i ? "en/" : "") + route, Astro.site)}
+      />
+    ))}
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href={home} aria-label="Cristian Castillo">
+          cc<span>.</span>
+        </a>
+        <nav id="nav">
+          {nav.map(([id, label]) => (
+            <a href={home + "#" + id}>{label}</a>
+          ))}
+        </nav>
+        <div class="langs">
+          {["ES", "EN"].map((code, i) => (
+            <a
+              href={base + (i ? "en/" : "") + route}
+              lang={code.toLowerCase()}
+              aria-current={lang === i ? "page" : undefined}
+            >
+              {code}
+            </a>
+          ))}
+        </div>
+        <button
+          id="menu"
+          aria-label={t("Menú", "Menu")}
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <Menu />
+        </button>
+      </div>
+    </header>
+    <main>
+      {project ? (
+        <article class="wrap">
+          <a class="inline" href={home + "#proyectos"}>
+            <ArrowLeft size={18} />
+            {nav[0][1]}
+          </a>
+          <h1>{project.title[lang]}</h1>
+          <span class="mono">{project.tools}</span>
+          <p>{description}</p>
+          <Demo slug={project.slug} lang={lang} />
+          <h2>{t("Cómo lo desarrollé", "My approach")}</h2>
+          <p>{project.detail[lang]}</p>
+          <a class="btn" href={home + "#proyectos"}>
+            {t("Explorar más proyectos", "Explore more projects")}{" "}
+            <ArrowUpRight size={18} />
+          </a>
+        </article>
+      ) : (
+        <>
+          <div class="hero">
+            <canvas aria-hidden="true"></canvas>
+            <div class="wrap">
+              <div class="status">
+                <i></i>
+                {t("Disponible para trabajar", "Open to work")} <span>·</span>{" "}
+                Santiago, Chile
+              </div>
+              <h1>
+                Cristian Castillo<span>.</span>
+              </h1>
+              <strong>{role}</strong>
+              <p>{description}</p>
+              <div class="actions">
+                <a class="btn" href="#proyectos">
+                  {t("Ver proyectos", "View projects")} <ArrowDown size={18} />
+                </a>
+                <a class="btn outline" href={cv(t("ES", "EN"))} download>
+                  {t("Descargar CV", "Download résumé")} <Download size={17} />
+                </a>
+              </div>
+            </div>
+          </div>
+          <section class="wrap" id="proyectos">
+            <h2>
+              {nav[0][1]}
+              <span>.</span>
+            </h2>
+            <div class="grid">
+              {projects.map((item, index) => (
+                <a class="card" href={home + item.slug + "/"}>
+                  <Preview index={index} lang={lang} />
+                  <div class="caption">
+                    <h3>{item.title[lang]}</h3>
+                    <ArrowUpRight size={21} />
+                    <small>{item.tools}</small>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+          <section class="wrap" id="experiencia">
+            <h2>
+              {nav[1][1]}
+              <span>.</span>
+            </h2>
+            {jobs.map((job) => (
+              <div class="job">
+                <small>
+                  {job[0] === "2023"
+                    ? t("Inicio en 2023", "Started in 2023")
+                    : job[0]}
+                </small>
+                <div>
+                  <h3>{job[2 + lang]}</h3>
+                  <b>{job[1]}</b>
+                  <p>{job[4 + lang]}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+          <section class="wrap" id="habilidades-header">
+            <h2>
+              {nav[2][1]}
+              <span>.</span>
+            </h2>
+            {[
+              [
+                "Python · SQL · BigQuery",
+                t(
+                  "Automatización, integración de bases de datos y procesos ETL con Pandas, NumPy y consultas programadas.",
+                  "Automation, database integration and ETL with Pandas, NumPy and scheduled queries.",
+                ),
+              ],
+              [
+                "Looker Studio · Power BI · Excel",
+                t(
+                  "Indicadores de venta y postventa, visualización de datos y reportes automáticos con VBA.",
+                  "Sales and after-sales metrics, data visualization and automated VBA reporting.",
+                ),
+              ],
+              [
+                "Streamlit · Flask · GitHub",
+                t(
+                  "Aplicaciones de datos, APIs e integración de modelos de lenguaje con control de versiones en Git.",
+                  "Data apps, APIs and language model integrations with Git version control.",
+                ),
+              ],
+              [
+                "Figma · Bizagi",
+                t(
+                  "Prototipos interactivos y modelamiento de procesos de negocio con BPMN.",
+                  "Interactive prototypes and business process modeling with BPMN.",
+                ),
+              ],
+            ].map(([name, info]) => (
+              <details>
+                <summary>{name}</summary>
+                <p>{info}</p>
+              </details>
+            ))}
+          </section>
+          <section class="wrap" id="curriculum">
+            <h2>
+              {nav[3][1]}
+              <span>.</span>
+            </h2>
+            <p>
+              {t("Ingeniería Civil Industrial", "Industrial Engineering")} ·
+              Universidad Diego Portales
+            </p>
+            <div class="actions">
+              {["ES", "EN"].map((code, i) => (
+                <a class="btn outline" href={cv(code)} target="_blank">
+                  <FileText size={18} />
+                  {i ? "English" : "Español"} · PDF <ArrowUpRight size={17} />
+                </a>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+    </main>
+    <footer id="contacto">
+      <div class="wrap">
+        <h2>
+          {t("Hablemos", "Let’s talk")}
+          <span>.</span>
+        </h2>
+        <div class="actions">
+          <a href="mailto:cristiancastillofr@gmail.com">
+            cristiancastillofr@gmail.com ↗
+          </a>
+          <a href="https://www.linkedin.com/in/CristianCF/">LinkedIn ↗</a>
+          <a href="https://wa.me/56998805837">WhatsApp ↗</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import "../wave";
+      const menu = document.querySelector("#menu")!;
+      const nav = document.querySelector("nav")!;
+      function toggle(open: boolean) {
+        menu.setAttribute("aria-expanded", String(open));
+        nav.classList.toggle("open", open);
+      }
+      menu.addEventListener("click", () =>
+        toggle(!nav.classList.contains("open")),
+      );
+      nav.addEventListener("click", () => toggle(false));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && nav.classList.contains("open")) {
+          toggle(false);
+          menu.focus();
+        }
+      });
+      document
+        .querySelectorAll<HTMLAnchorElement>(".langs a")
+        .forEach((link) => {
+          link.addEventListener("click", () => (link.hash = location.hash));
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+---
+const { slug, lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const data = {
+  "proyecto-reviews-llm": [
+    t("Producto", "Product"),
+    t("10297526 · Polera", "10297526 · T-shirt"),
+    t("882740512 · Zapatillas", "882740512 · Trainers"),
+  ],
+  "proyecto-sugerencia-tallas": [
+    t("Ajuste", "Fit"),
+    t("Regular", "Regular"),
+    t("Holgado", "Relaxed"),
+  ],
+  "proyecto-cx-postventa": [
+    t("Motivo", "Reason"),
+    t("Talla incorrecta", "Wrong size"),
+    t("Producto dañado", "Damaged item"),
+    t("Cambié de opinión", "Changed my mind"),
+  ],
+  "proyecto-webapp-datos": [
+    t("Archivo de ejemplo", "Sample file"),
+    "orders.xlsx",
+    "orders_v2.xlsx",
+  ],
+  operaciones: [t("Canal", "Channel"), "Web", "App"],
+  postventa: [
+    t("Departamento", "Department"),
+    t("Moda", "Fashion"),
+    t("Hogar", "Home"),
+  ],
+};
+const [label, ...options] = data[slug as keyof typeof data];
+---
+
+<section class="demo" data-case={slug}>
+  <div class="mono">
+    {t(
+      "Demo interactiva · Datos simulados",
+      "Interactive demo · Simulated data",
+    )}
+  </div>
+  <div class="controls">
+    <label>
+      {label}
+      <select id="choice">
+        {options.map((option) => (
+          <option>{option}</option>
+        ))}
+      </select>
+    </label>
+    {slug === "proyecto-reviews-llm" && (
+      <label>
+        {t("Tema", "Topic")}
+        <select id="topic">
+          {[
+            t("Talla", "Size"),
+            t("Calidad", "Quality"),
+            t("Precio", "Price"),
+          ].map((name) => (
+            <option>{name}</option>
+          ))}
+        </select>
+      </label>
+    )}
+    {slug === "proyecto-sugerencia-tallas" && (
+      <label>
+        {t("Contorno de pecho", "Chest circumference")} (cm)
+        <input type="range" min="78" max="112" value="94" />
+      </label>
+    )}
+  </div>
+  <div id="result" aria-live="polite"></div>
+</section>
+<script>
+  import "./simulate";
+</script>

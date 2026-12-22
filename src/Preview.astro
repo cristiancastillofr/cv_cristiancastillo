@@ -1,0 +1,90 @@
+---
+import {
+  Star,
+  Shirt,
+  FileSpreadsheet,
+  PackageOpen,
+  Sparkles,
+  ChartNoAxesCombined,
+} from "lucide-astro";
+const { index, lang } = Astro.props;
+const Icon = [
+  Sparkles,
+  ChartNoAxesCombined,
+  Shirt,
+  FileSpreadsheet,
+  PackageOpen,
+  ChartNoAxesCombined,
+][index];
+const labels = lang
+  ? [
+      "Review insights",
+      "Orders",
+      "Find your size",
+      "orders.xlsx",
+      "Exchange",
+      "Net sales",
+    ]
+  : [
+      "Reseñas",
+      "Órdenes",
+      "Encuentra tu talla",
+      "orders.xlsx",
+      "Cambio de talla",
+      "Venta neta",
+    ];
+---
+
+<div class={"art art" + index} aria-hidden="true">
+  <div class="window">
+    <div class="winbar">
+      <Icon size={18} />
+      {labels[index]}
+      <em>•••</em>
+    </div>
+    {index === 0 ? (
+      <>
+        <div class="stars">
+          4.2{" "}
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star size={15} fill={n === 5 ? "none" : "currentColor"} />
+          ))}
+        </div>
+        {[88, 64, 35, 19, 9].map((w, i) => (
+          <div class="rating">
+            {5 - i}
+            <div style={"width:" + w + "%"}></div>
+          </div>
+        ))}
+      </>
+    ) : index === 1 || index === 5 ? (
+      <>
+        <div class="stars">{index === 1 ? "1,200" : "$102 M"}</div>
+        <div class="columns">
+          {(index === 1
+            ? [25, 40, 38, 56, 46, 57, 78, 66, 55, 78, 92, 81, 98]
+            : [56, 72, 50, 40, 57, 84, 75, 89, 74, 68, 89, 98]
+          ).map((n) => (
+            <i style={"height:" + n + "%"}></i>
+          ))}
+        </div>
+      </>
+    ) : index === 3 ? (
+      <div class="sheet">
+        {["#1040", "#1041", "#1042"].map((n) => (
+          <div>
+            {n}
+            <b>✓</b>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="sizes">
+        <Icon size={60} stroke-width={1.3} />
+        <div>
+          S <b>M</b> L
+        </div>
+      </div>
+    )}
+  </div>
+</div>
