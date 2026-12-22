@@ -232,6 +232,61 @@ const jobs = [
   </div>
 </section>
 <script>
+  const timeline = document.querySelector<HTMLOListElement>(".timeline");
+  if (timeline) {
+    const jobs = Array.from(timeline.querySelectorAll("li"));
+    let active: HTMLElement | null = null;
+    let selected: HTMLElement | null = null;
+    let frame = 0;
+
+    function updateFocus() {
+      frame = 0;
+      const height = window.innerHeight;
+      const bottom = height - 80; // Leave space for the floating navigation.
+      let next: HTMLElement | null = null;
+      let best = 0;
+      for (const job of jobs) {
+        const { top, bottom: end } = job.getBoundingClientRect();
+        const visible = Math.min(bottom, end) - Math.max(0, top);
+        if (visible <= 0) continue;
+        // Favor the current row near a tie to avoid restarting on tiny scrolls.
+        const score = visible + (job === active ? 24 : 0);
+        if (job === selected || score > best) {
+          best = score;
+          next = job;
+          if (job === selected) break;
+        }
+      }
+      if (active === next) return;
+      active?.querySelector(".orbit")?.removeAttribute("data-active");
+      active = next;
+      active?.querySelector(".orbit")?.setAttribute("data-active", "");
+    }
+    function scheduleFocus() {
+      if (!frame) frame = requestAnimationFrame(updateFocus);
+    }
+    function selectJob(event: Event) {
+      if (event.target instanceof Element) {
+        selected = event.target.closest("li");
+        scheduleFocus();
+      }
+    }
+    timeline.addEventListener("focusin", selectJob);
+    timeline.addEventListener("click", selectJob);
+    window.addEventListener(
+      "scroll",
+      () => {
+        selected = null;
+        scheduleFocus();
+      },
+      { passive: true },
+    );
+    window.addEventListener("resize", scheduleFocus);
+    const observer = new ResizeObserver(scheduleFocus);
+    jobs.forEach((job) => observer.observe(job));
+    scheduleFocus();
+  }
+
   const button = document.querySelector<HTMLButtonElement>("#expand-jobs");
   if (button) {
     const entries = Array.from(
@@ -307,6 +362,12 @@ const jobs = [
     font-weight: 670;
     letter-spacing: -0.08em;
     margin-left: -0.04em;
+  }
+  @media (min-width: 781px) {
+    .ordinal {
+      position: sticky;
+      top: 48px;
+    }
   }
   .period {
     font-size: clamp(16px, 1.65vw, 23px);

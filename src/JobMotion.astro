@@ -1,6 +1,4 @@
 ---
-// Every outline uses the same four lines and four curves as the resting dot.
-// This lets the browser interpolate the silhouette while drawing the details.
 const falabella = "#aad500";
 const motions = {
   "falabella-postventa": {
@@ -51,9 +49,10 @@ const motions = {
         lines: "M7 21L13 15L17 19L25 10 M19 10H25V16",
       },
       {
+        // Review a financial document.
         outline:
-          "M6 4 L26 4 Q29 4 29 7 L29 25 Q29 28 26 28 L6 28 Q3 28 3 25 L3 7 Q3 4 6 4 Z",
-        lines: "M3 11H29 M12 11V28 M3 19H29 M20 11V28",
+          "M15 28H5Q3 28 3 26V4Q3 2 5 2H18L23 7V11 M17 2V8H23 M27 20A7 7 0 1 1 13 20A7 7 0 1 1 27 20 M25 25L30 30",
+        lines: "M13 9C8 6 5 12 10 13C16 14 12 20 7 17 M10 6V8 M10 18V20",
       },
     ],
   },
@@ -68,9 +67,10 @@ const motions = {
         lines: "M6 15V24 M13 15V24 M19 15V24 M26 15V24 M4 25H28 M2 29H30",
       },
       {
+        // Executive in a suit.
         outline:
-          "M8 3 L24 3 Q27 3 27 6 L27 26 Q27 29 24 29 L8 29 Q5 29 5 26 L5 6 Q5 3 8 3 Z",
-        lines: "M10 9H22 M10 14H16 M11 24V21 M16 24V19 M21 24V16",
+          "M22 9C22 18 10 18 10 9V7C10 0 22 0 22 7Z M3 29V25Q3 20 11 18L16 29L21 18Q29 20 29 25V29Z",
+        lines: "M10 8Q14 9 17 5Q19 8 22 8 M15 18H17L16 20Z M16 20V27 M22 25H25",
       },
     ],
   },
@@ -80,14 +80,16 @@ const motions = {
     radius: 40,
     icons: [
       {
+        // Lecturer pointing at a board, with two students in front.
         outline:
-          "M15 5 L29 11 Q31 12 29 13 L17 19 Q16 20 15 19 L3 13 Q1 12 3 11 L15 5 Q16 5 15 5 Z",
-        lines: "M7 16V23Q16 30 25 23V16 M29 13V23",
+          "M12 9V3H30V18H15 M10 8A3.5 3.5 0 1 1 3 8A3.5 3.5 0 1 1 10 8 M2 21V17Q2 14 6 14H12L19 9 M10 17V20",
+        lines:
+          "M22 8H26 M21 12H24 M14 23A3 3 0 1 1 8 23A3 3 0 1 1 14 23 M5 30Q11 24 17 30 M27 23A3 3 0 1 1 21 23A3 3 0 1 1 27 23 M18 30Q24 24 30 30",
       },
       {
-        outline:
-          "M5 4 L27 4 Q29 4 29 6 L29 20 Q29 22 27 22 L5 22 Q3 22 3 20 L3 6 Q3 4 5 4 Z",
-        lines: "M16 22V29 M9 29L16 22L23 29 M8 10H23 M8 15H17",
+        outline: "M6 3H26Q28 3 28 5V27Q28 29 26 29H6Q4 29 4 27V5Q4 3 6 3Z",
+        lines:
+          "M8 10L10 12L14 7 M18 10H24 M9 15L13 19 M9 19L13 15 M18 17H24 M8 23L10 25L14 21 M18 23H24",
       },
     ],
   },
@@ -106,12 +108,14 @@ const { color, tilt, radius, icons } = motions[role];
 >
   <div class="traveler">
     <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="6" />
+      <path
+        class="splash"
+        d="M16 1V-2 M29 8L32 6 M29 24L32 26 M16 31V34 M3 24L0 26 M3 8L0 6"
+      />
       {icons.map(({ outline, lines }) => (
-        <g style={`--shape:path('${outline}')`}>
-          <path
-            class="body"
-            d="M16 10 L16 10 Q22 10 22 16 L22 16 Q22 22 16 22 L16 22 Q10 22 10 16 L10 16 Q10 10 16 10 Z"
-          />
+        <g>
+          <path class="outline" d={outline} pathLength="1" />
           <path class="detail" d={lines} pathLength="1" />
         </g>
       ))}
@@ -130,109 +134,133 @@ const { color, tilt, radius, icons } = motions[role];
   }
   .traveler {
     position: absolute;
-    width: clamp(26px, 3.3vw, 46px);
-    offset-path: ellipse(33% var(--radius) at 50% 50%);
+    width: clamp(30px, 3.5vw, 48px);
+    offset-path: ellipse(30% var(--radius) at 50% 50%);
     offset-rotate: 0deg;
   }
   svg {
     display: block;
+    overflow: visible;
     width: 100%;
     rotate: calc(-1 * var(--tilt));
-    fill: var(--ink);
+    fill: none;
     stroke: var(--ink);
-    stroke-width: 2;
+    stroke-width: 1.9;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .bank svg {
     stroke: #87a2ff;
   }
-  .bank .body {
-    --dot-weight: 0.8;
-    stroke-width: var(--dot-weight);
+  circle {
+    fill: var(--ink);
+    stroke-width: 0;
   }
-  .detail {
-    fill: none;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
+  .bank circle {
+    stroke-width: 0.85;
+  }
+  circle,
+  g,
+  .splash {
+    transform-origin: 16px 16px;
+  }
+  g,
+  .splash {
     opacity: 0;
   }
-  g + g {
-    visibility: hidden;
+  .splash {
+    stroke-width: 1.5;
   }
-  @supports (d: path("M0 0L1 1")) {
-    @media (prefers-reduced-motion: no-preference) {
-      .traveler {
-        animation: travel 8s linear var(--delay) infinite;
-      }
-      g,
-      .body,
-      .detail {
-        animation: 16s ease-in-out var(--delay) infinite both;
-      }
-      g {
-        animation-name: alternate-icon;
-        animation-timing-function: steps(1, end);
-      }
-      g + g {
-        animation-delay: calc(var(--delay) - 8s);
-      }
-      .body {
-        animation-name: morph;
-        animation-duration: 8s;
-      }
-      .detail {
-        animation-name: draw;
-        animation-duration: 8s;
-      }
+  @media (prefers-reduced-motion: no-preference) {
+    .traveler {
+      animation: travel 5s linear var(--delay) infinite;
     }
-  }
-  @keyframes alternate-icon {
-    0% {
-      visibility: visible;
+    .orbit[data-active] {
+      --cycle: 5.6s;
     }
-    50%,
-    100% {
-      visibility: hidden;
+    .orbit[data-active] circle {
+      animation: pop var(--cycle) ease-in-out infinite;
+    }
+    .orbit[data-active] .splash {
+      animation: burst var(--cycle) ease-out infinite;
+    }
+    .orbit[data-active] g {
+      animation: reveal calc(2 * var(--cycle)) ease-out infinite;
+    }
+    .orbit[data-active] g + g {
+      animation-delay: calc(-1 * var(--cycle));
+    }
+    .orbit[data-active] .detail {
+      stroke-dasharray: 1;
+      animation: draw var(--cycle) ease-out infinite;
     }
   }
   @keyframes travel {
-    0% {
-      offset-distance: 0%;
-    }
-    18%,
-    38% {
-      offset-distance: 25%;
-    }
-    100% {
+    to {
       offset-distance: 100%;
     }
   }
-  @keyframes morph {
-    14%,
-    42% {
-      d: path(
-        "M16 10 L16 10 Q22 10 22 16 L22 16 Q22 22 16 22 L16 22 Q10 22 10 16 L10 16 Q10 10 16 10 Z"
-      );
-      fill-opacity: 1;
-      stroke-width: var(--dot-weight, 2);
+  @keyframes pop {
+    8%,
+    39% {
+      transform: scale(1);
     }
-    19%,
-    37% {
-      d: var(--shape);
-      fill-opacity: 0;
-      stroke-width: 2;
+    10%,
+    36% {
+      transform: scale(1.22);
+    }
+    13%,
+    33% {
+      transform: scale(0);
+    }
+  }
+  @keyframes burst {
+    0%,
+    10% {
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    12% {
+      opacity: 0.85;
+    }
+    17%,
+    100% {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
+  /* A group is visible only in the first half of its two-icon cycle. */
+  @keyframes reveal {
+    0%,
+    5%,
+    18%,
+    100% {
+      opacity: 0;
+      transform: scale(0.28);
+    }
+    7% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    8.5%,
+    15.5% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    16.5% {
+      opacity: 1;
+      transform: scale(1.05);
     }
   }
   @keyframes draw {
-    17%,
-    39% {
-      opacity: 0;
+    0%,
+    12%,
+    36%,
+    100% {
       stroke-dashoffset: 1;
     }
-    22%,
-    34% {
-      opacity: 1;
+    17%,
+    32% {
       stroke-dashoffset: 0;
     }
   }
