@@ -239,6 +239,21 @@ const jobs = [
     let selected: HTMLElement | null = null;
     let frame = 0;
 
+    function setOrbitSpeed(job: Element, focused: boolean) {
+      // Change speed without restarting the orbit or shifting its position.
+      const traveler = job.querySelector(".traveler");
+      traveler?.getAnimations().forEach((animation) => {
+        animation.updatePlaybackRate(focused ? 1 : 0.5);
+      });
+    }
+    function syncOrbitSpeeds() {
+      jobs.forEach((job) => setOrbitSpeed(job, job === active));
+    }
+    syncOrbitSpeeds();
+    window
+      .matchMedia("(prefers-reduced-motion: reduce)")
+      .addEventListener("change", syncOrbitSpeeds);
+
     function updateFocus() {
       frame = 0;
       const height = window.innerHeight;
@@ -259,8 +274,10 @@ const jobs = [
       }
       if (active === next) return;
       active?.querySelector(".orbit")?.removeAttribute("data-active");
+      if (active) setOrbitSpeed(active, false);
       active = next;
       active?.querySelector(".orbit")?.setAttribute("data-active", "");
+      if (active) setOrbitSpeed(active, true);
     }
     function scheduleFocus() {
       if (!frame) frame = requestAnimationFrame(updateFocus);

@@ -87,7 +87,13 @@ const description =
             </text>
           </svg>
         </a>
-        <Navigation home={home} lang={lang} landing={!project} />
+        <Navigation
+          home={home}
+          lang={lang}
+          landing={!project}
+          alternate={base + t("en/", "") + route}
+          cv={cv}
+        />
         {!project && (
           <div class="status">
             <div>
@@ -98,17 +104,6 @@ const description =
             </a>
           </div>
         )}
-        <div class="langs">
-          {["ES", "EN"].map((code, i) => (
-            <a
-              href={base + (i ? "en/" : "") + route}
-              lang={code.toLowerCase()}
-              aria-current={lang === i ? "page" : undefined}
-            >
-              {code}
-            </a>
-          ))}
-        </div>
       </div>
     </header>
     <main>
@@ -158,9 +153,8 @@ const description =
             </div>
             <div class="wrap">
               <h1>
-                {t("¡Hola! Soy", "Hi! I’m")}
-                <br />
-                Cristian Castillo
+                <span>{t("¡Hola! Soy", "Hi! I’m")}</span>
+                <span>Cristian Castillo</span>
               </h1>
               <p>
                 {t(
@@ -200,43 +194,6 @@ const description =
           </section>
           <Skills lang={lang} home={home} />
           <Experience lang={lang} />
-          <section id="curriculum">
-            <div class="wrap split">
-              <div>
-                <h2>
-                  {t("Descubre más sobre mí", "More about me")}
-                  <span>.</span>
-                </h2>
-                <div class="actions">
-                  {(lang ? ["EN", "ES"] : ["ES", "EN"]).map((code) => (
-                    <a class="btn" href={cv(code)} target="_blank">
-                      {t("Abrir CV", "View CV")} · {code}
-                      <ArrowUpRight size={17} />
-                    </a>
-                  ))}
-                </div>
-              </div>
-              <div class="papers">
-                {(lang ? ["ES", "EN"] : ["EN", "ES"]).map((code) => (
-                  <a
-                    href={cv(code)}
-                    target="_blank"
-                    hreflang={code.toLowerCase()}
-                  >
-                    {code === "ES" ? "Español" : "English"} · PDF{" "}
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                    <img
-                      src={base + "art/cv-" + code.toLowerCase() + ".jpg"}
-                      width="620"
-                      height="615"
-                      loading="lazy"
-                      alt=""
-                    />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
         </>
       )}
     </main>
@@ -270,6 +227,7 @@ const description =
     </footer>
     <script>
       import "../globe";
+      import "../entrance";
     </script>
   </body>
 </html>

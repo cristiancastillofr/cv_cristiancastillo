@@ -4,11 +4,13 @@ import {
   PanelsTopLeft,
   Shapes,
   BriefcaseBusiness,
-  FileText,
+  Globe,
+  Download,
+  ChevronDown,
   Mail,
   Menu,
 } from "lucide-astro";
-const { home, lang, landing } = Astro.props;
+const { home, lang, landing, alternate, cv } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const links = [
   { id: "inicio", label: t("Inicio", "Home"), Icon: House },
@@ -19,7 +21,6 @@ const links = [
     label: t("Experiencia", "Experience"),
     Icon: BriefcaseBusiness,
   },
-  { id: "curriculum", label: t("Currículum", "Résumé"), Icon: FileText },
   { id: "contacto", label: t("Contacto", "Contact"), Icon: Mail },
 ];
 ---
@@ -27,30 +28,53 @@ const links = [
 <nav
   class={landing ? "dock" : "project-nav"}
   id="nav"
-  aria-label={t("Secciones", "Sections")}
+  aria-label={t("Navegación principal", "Main navigation")}
 >
-  {links.map(({ id, label, Icon }) => (
-    <a
-      href={home + "#" + id}
-      aria-label={label}
-      aria-current={landing && id === "inicio" ? "location" : undefined}
-    >
-      <Icon size={18} stroke-width={1.8} aria-hidden="true" />
-      <span>{label}</span>
-      {id === "curriculum" && (
-        <span class="short" aria-hidden="true">
-          CV
-        </span>
-      )}
-    </a>
-  ))}
+  <div class="sections" id="sections">
+    {links.map(({ id, label, Icon }) => (
+      <a
+        href={home + "#" + id}
+        aria-label={label}
+        title={label}
+        aria-current={landing && id === "inicio" ? "location" : undefined}
+      >
+        <Icon size={18} stroke-width={1.8} aria-hidden="true" />
+        <span>{label}</span>
+      </a>
+    ))}
+  </div>
+  <a
+    class="language"
+    href={alternate}
+    hreflang={t("en", "es")}
+    aria-label={t("Cambiar a inglés", "Switch to Spanish")}
+    title={t("Cambiar a inglés", "Switch to Spanish")}
+  >
+    <Globe size={16} aria-hidden="true" />
+    {t("EN", "ES")}
+  </a>
+  <details class="downloads">
+    <summary aria-label={t("Descargar CV", "Download CV")}>
+      <span>{t("Descargar", "Download")} </span>CV
+      <ChevronDown size={15} aria-hidden="true" />
+    </summary>
+    <div class="cv-options">
+      {["ES", "EN"].map((code, i) => (
+        <a href={cv(code)} download hreflang={code.toLowerCase()}>
+          <span lang={code.toLowerCase()}>{i ? "English" : "Español"}</span>
+          <small>PDF</small>
+          <Download size={15} aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  </details>
 </nav>
 {!landing && (
   <button
     id="menu"
     aria-label={t("Menú", "Menu")}
     aria-expanded="false"
-    aria-controls="nav"
+    aria-controls="sections"
   >
     <Menu />
   </button>
@@ -58,38 +82,50 @@ const links = [
 <script>
   const menu = document.getElementById("menu");
   const nav = document.getElementById("nav")!;
-  const languages = document.querySelectorAll<HTMLAnchorElement>(".langs a");
-  if (menu) {
-    function toggle(open: boolean) {
-      menu!.setAttribute("aria-expanded", String(open));
-      nav.classList.toggle("open", open);
+  const language = nav.querySelector<HTMLAnchorElement>(".language")!;
+  const downloads = nav.querySelector<HTMLDetailsElement>(".downloads")!;
+  const sectionLinks = nav.querySelector<HTMLElement>(".sections")!;
+  function toggleMenu(open: boolean) {
+    menu?.setAttribute("aria-expanded", String(open));
+    sectionLinks.classList.toggle("open", open);
+  }
+  menu?.addEventListener("click", () => {
+    downloads.open = false;
+    toggleMenu(!sectionLinks.classList.contains("open"));
+    if (sectionLinks.classList.contains("open"))
+      sectionLinks.querySelector("a")?.focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (!menu?.contains(event.target)) toggleMenu(false);
+    if (!downloads.contains(event.target) || event.target.closest("a"))
+      downloads.open = false;
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!(event.target instanceof Node)) return;
+    if (!downloads.contains(event.target)) downloads.open = false;
+    if (!sectionLinks.contains(event.target) && !menu?.contains(event.target))
+      toggleMenu(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (downloads.open) {
+      downloads.open = false;
+      downloads.querySelector("summary")?.focus();
+    } else if (sectionLinks.classList.contains("open")) {
+      toggleMenu(false);
+      menu?.focus();
     }
-    menu.addEventListener("click", () =>
-      toggle(!nav.classList.contains("open")),
-    );
-    nav.addEventListener("click", () => toggle(false));
-    document.addEventListener("click", (event) => {
-      if (
-        event.target instanceof Node &&
-        !nav.contains(event.target) &&
-        !menu.contains(event.target)
-      )
-        toggle(false);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && nav.classList.contains("open")) {
-        toggle(false);
-        menu.focus();
-      }
-    });
-  } else {
-    const links = Array.from(nav.querySelectorAll("a"));
+  });
+  if (!menu) {
+    // Keep previously shared résumé links useful after retiring the section.
+    if (location.hash === "#curriculum") downloads.open = true;
+    const links = Array.from(sectionLinks.querySelectorAll("a"));
     const sections = links.map((link) =>
       document.getElementById(link.hash.slice(1))!,
     );
     let active = -1;
     function update() {
-      // On tall screens both the CV and contact section may fit at the end.
       const bottom =
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 2;
@@ -111,9 +147,7 @@ const links = [
       if (active !== index) {
         links[active]?.removeAttribute("aria-current");
         link.setAttribute("aria-current", "location");
-        languages.forEach(
-          (language) => (language.hash = index === 0 ? "" : link.hash),
-        );
+        language.hash = index === 0 ? "" : link.hash;
         active = index;
       }
       nav.style.setProperty("--left", link.offsetLeft + "px");
@@ -142,12 +176,14 @@ const links = [
   nav span {
     color: inherit;
   }
-  .short,
-  .project-nav svg {
+  .project-nav .sections svg {
     display: none;
   }
+  .sections {
+    display: contents;
+  }
   .project-nav {
-    gap: clamp(12px, 2vw, 34px);
+    gap: clamp(12px, 1.7vw, 28px);
   }
   .dock {
     display: flex;
@@ -168,7 +204,7 @@ const links = [
       0 9px 38px #0006,
       inset 0 1px #ffffff0c;
   }
-  .dock a {
+  .dock .sections a {
     position: relative;
     display: flex;
     align-items: center;
@@ -185,14 +221,14 @@ const links = [
       color 0.18s,
       transform 0.18s;
   }
-  .dock a:first-child {
+  .dock .sections a:first-child {
     width: 46px;
     padding: 0;
   }
-  .dock a:first-child span {
+  .dock .sections a:first-child span {
     display: none;
   }
-  .dock a[aria-current] {
+  .dock .sections a[aria-current] {
     color: var(--accent);
   }
   .dock.ready::before {
@@ -213,82 +249,232 @@ const links = [
       width 0.28s;
   }
   @media (hover: hover) {
-    .dock a:not([aria-current]):hover {
+    .dock .sections a:not([aria-current]):hover {
       background: #ffffff0c;
       color: #fff;
     }
-    .dock a:hover svg {
+    .dock .sections a:hover svg {
       transform: translateY(-2px);
     }
-    .dock svg {
+    .dock .sections svg {
       transition: transform 0.18s;
     }
   }
-  .dock a:active {
+  .dock .sections a:active {
     transform: scale(0.95);
   }
-  @media (max-width: 900px) {
-    .dock a {
-      padding: 0 10px;
+  .language,
+  .downloads summary,
+  .cv-options a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .language {
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 30px;
+  }
+  .language:hover {
+    color: var(--accent);
+    background: #ffffff0c;
+  }
+  .downloads {
+    position: relative;
+    padding: 0;
+    border: 0;
+  }
+  .downloads summary {
+    height: 44px;
+    padding: 0 15px;
+    border-radius: 30px;
+    background: #f5f7fc;
+    color: #0a0b0e;
+    transition:
+      background 0.18s,
+      transform 0.18s;
+  }
+  .downloads summary:hover,
+  .downloads[open] summary {
+    background: var(--accent);
+  }
+  .downloads summary:active {
+    transform: scale(0.96);
+  }
+  .downloads summary span {
+    margin-right: -3px;
+  }
+  .downloads summary::after,
+  .downloads summary::-webkit-details-marker {
+    display: none;
+  }
+  .downloads summary svg:last-child {
+    transition: transform 0.2s;
+  }
+  .dock .downloads:not([open]) summary svg:last-child,
+  .project-nav .downloads[open] summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  .cv-options {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 16px);
+    min-width: 196px;
+    padding: 6px;
+    background: #121622;
+    border: 1px solid #ffffff24;
+    border-radius: 19px;
+    box-shadow: 0 14px 36px #0008;
+    transform-origin: bottom right;
+    animation: show-options 0.2s ease-out;
+  }
+  @keyframes show-options {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  .cv-options a {
+    width: 100%;
+    padding: 14px 12px;
+    border-radius: 13px;
+    color: white;
+  }
+  .cv-options small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .cv-options a:is(:hover, :focus-visible) {
+    background: #62ead215;
+    color: var(--accent);
+  }
+  .project-nav .cv-options {
+    top: calc(100% + 10px);
+    bottom: auto;
+    transform-origin: top right;
+  }
+  @media (max-width: 950px) {
+    .dock .sections a {
+      padding: 0 9px;
       font-size: 13px;
-      gap: 6px;
+      gap: 5px;
+    }
+    .language {
+      padding: 0 9px;
+    }
+    .project-nav {
+      font-size: 13px;
+      gap: 12px;
     }
   }
   @media (max-width: 820px) {
-    #menu {
-      order: 2;
+    .project-nav {
+      margin-left: auto;
+      gap: 4px;
     }
-    .project-nav.open {
+    .project-nav .sections {
+      display: none;
+    }
+    .project-nav .sections.open {
+      display: grid;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
       background: #11182afc;
       grid-template-columns: repeat(2, 1fr);
-      gap: 0;
       box-shadow: 0 20px 50px #0007;
       border-bottom: 1px solid var(--line);
       padding: 14px 5%;
     }
-    .project-nav a {
+    .project-nav .sections a {
       display: flex;
       align-items: center;
       gap: 9px;
       padding: 12px 4px;
     }
-    .project-nav svg {
+    .project-nav .sections svg {
       display: block;
     }
-  }
-  @media (max-width: 730px) {
     .dock {
       display: grid;
-      width: min(calc(100% - 16px), 530px);
-      grid-template-columns: 0.78fr 1.22fr 1.4fr 1.4fr 0.78fr 1.12fr;
+      width: min(calc(100% - 16px), 580px);
+      grid-template-columns: 0.8fr 1.15fr 1.35fr 1.35fr 1.1fr 0.84fr 1fr;
       gap: 0;
       padding: 5px;
       bottom: calc(10px + env(safe-area-inset-bottom));
       border-radius: 24px;
     }
-    .dock a,
-    .dock a:first-child {
+    .dock .sections a,
+    .dock .sections a:first-child,
+    .dock .language {
       flex-direction: column;
-      gap: 4px;
-      font-size: clamp(9px, 2.65vw, 12px);
-      letter-spacing: -0.025em;
+      gap: 5px;
+      font-size: 11px;
+      letter-spacing: -0.02em;
       height: 52px;
       width: auto;
       padding: 0;
       line-height: 1.1;
       border-radius: 18px;
     }
-    .dock a:first-child span,
-    .dock .short {
+    .dock .sections a:first-child span {
       display: block;
-    }
-    .dock a:has(.short) span:not(.short) {
-      display: none;
     }
     .dock.ready::before {
       border-radius: 18px;
       top: 5px;
       bottom: 5px;
+    }
+    .dock .downloads summary {
+      border-radius: 17px;
+      gap: 3px;
+      padding: 0;
+      height: 48px;
+      font-size: 13px;
+    }
+    .dock .downloads summary span {
+      display: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .dock {
+      grid-template-columns: repeat(6, minmax(0, 1fr)) 1.28fr;
+      max-width: 432px;
+    }
+    .dock .sections a span,
+    .dock .sections a:first-child span {
+      display: none;
+    }
+    .dock .sections a,
+    .dock .sections a:first-child,
+    .dock .language {
+      height: 46px;
+    }
+    .dock .sections svg {
+      width: 20px;
+      height: 20px;
+    }
+    .dock .downloads summary {
+      height: 44px;
+    }
+    .dock .language {
+      font-size: 10px;
+      gap: 2px;
+    }
+  }
+  @media (max-width: 420px) {
+    .project-nav .downloads summary span {
+      display: none;
+    }
+    .project-nav .downloads summary {
+      height: 40px;
+      padding: 0 12px;
     }
   }
 </style>

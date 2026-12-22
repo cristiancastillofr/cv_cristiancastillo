@@ -48,7 +48,6 @@ header {
 }
 .bar,
 nav,
-.langs,
 .actions,
 .btn,
 .status,
@@ -73,19 +72,6 @@ nav {
   gap: clamp(20px, 3vw, 44px);
   font-size: 14px;
   color: #ced5e0;
-}
-.langs {
-  gap: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #a5aec1;
-}
-.langs a + a {
-  border-left: 1px solid #404854;
-  padding-left: 14px;
-}
-.langs [aria-current] {
-  color: var(--accent);
 }
 #menu {
   display: none;
@@ -409,16 +395,6 @@ select {
   .bar {
     height: 68px;
   }
-  nav {
-    display: none;
-  }
-  nav.open {
-    display: grid;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-  }
   #menu {
     display: flex;
     padding: 9px;
@@ -426,9 +402,6 @@ select {
     color: white;
     background: none;
     border: none;
-  }
-  .langs {
-    margin-left: auto;
   }
   section.wrap,
   footer {
