@@ -115,11 +115,11 @@ const keepCancelling = t("Continuar con la cancelación", "Continue with cancell
 ---
 
 <after-sales-demo class="post-sale" role="region" aria-labelledby="post-sale-title">
-  <div class="post-sale-bar">
-    <div>
-      <h2 id="post-sale-title">{t("Recorrido de postventa", "After-sales walkthrough")}</h2>
-      <p>{t("Simulación con datos ficticios", "Simulation with sample data")}</p>
-    </div>
+  <div class="post-sale-heading">
+    <h2 id="post-sale-title">{t("Recorrido de postventa", "After-sales walkthrough")}</h2>
+    <p>{t("Simulación con datos ficticios", "Simulation with sample data")}</p>
+  </div>
+  <div class="post-sale-navigation">
     <div class="post-sale-controls">
       <button data-prev type="button" disabled><ArrowLeft size={17} aria-hidden="true" /> {t("Anterior", "Previous")}</button>
       <div class="post-sale-next">
@@ -127,23 +127,23 @@ const keepCancelling = t("Continuar con la cancelación", "Continue with cancell
         <img class="post-sale-pointer" src={cursorHand} width="26" height="26" alt="" />
       </div>
     </div>
+    <ol class="post-sale-timeline" aria-label={t("Etapas del recorrido", "Walkthrough stages")}>
+      {chapters.map(({ id, icon: ChapterIcon, label }, index) => (
+        <li class="post-sale-kicker" data-chapter={id} aria-current={index === 0 ? "step" : undefined}>
+          <button class="post-sale-chapter-label" type="button" data-chapter-link={id === "alternatives" ? scenes[2].id : id}>
+            <ChapterIcon size={16} aria-hidden="true" /> {label}
+          </button>
+          {id === "alternatives" && (
+            <div class="post-sale-chapter-segments" role="group" aria-label={t("Ejemplos de alternativas", "Alternative examples")}>
+              {scenes.slice(2).map(({ id: sceneId, title }, exampleIndex) => (
+                <button type="button" data-chapter-example={sceneId} aria-label={t(`Ejemplo ${exampleIndex + 1} · ${title}`, `Example ${exampleIndex + 1} · ${title}`)} title={title}></button>
+              ))}
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
   </div>
-  <ol class="post-sale-timeline" aria-label={t("Etapas del recorrido", "Walkthrough stages")}>
-    {chapters.map(({ id, icon: ChapterIcon, label }, index) => (
-      <li class="post-sale-kicker" data-chapter={id} aria-current={index === 0 ? "step" : undefined}>
-        <button class="post-sale-chapter-label" type="button" data-chapter-link={id === "alternatives" ? scenes[2].id : id}>
-          <ChapterIcon size={16} aria-hidden="true" /> {label}
-        </button>
-        {id === "alternatives" && (
-          <div class="post-sale-chapter-segments" role="group" aria-label={t("Ejemplos de alternativas", "Alternative examples")}>
-            {scenes.slice(2).map(({ id: sceneId, title }, exampleIndex) => (
-              <button type="button" data-chapter-example={sceneId} aria-label={t(`Ejemplo ${exampleIndex + 1} · ${title}`, `Example ${exampleIndex + 1} · ${title}`)} title={title}></button>
-            ))}
-          </div>
-        )}
-      </li>
-    ))}
-  </ol>
   <div data-announcement class="post-sale-sr" role="status"></div>
 
   <div class="post-sale-deck">

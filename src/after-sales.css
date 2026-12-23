@@ -9,16 +9,14 @@
   color: #f5f7fc;
 }
 .post-sale [hidden] { display: none; }
-.post-sale-bar,
 .post-sale-controls,
 .post-sale-kicker,
 .post-sale-actions {
   display: flex;
   align-items: center;
 }
-.post-sale-bar { flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-.post-sale-bar h2 { font-size: clamp(22px, 3vw, 29px); }
-.post-sale-bar p { margin: 3px 0 0; color: #a9b8c8; font-size: 13px; }
+.post-sale-heading h2 { font-size: clamp(22px, 3vw, 29px); }
+.post-sale-heading p { margin: 3px 0 0; color: #a9b8c8; font-size: 13px; }
 .post-sale-controls { gap: 8px; }
 .post-sale-controls button {
   display: flex;
@@ -330,9 +328,28 @@
 }
 .post-sale-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+@media (min-width: 721px) {
+  .post-sale { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .post-sale-navigation { display: contents; }
+  .post-sale-timeline, .post-sale-deck { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .post-sale-navigation {
+    position: sticky;
+    z-index: 3;
+    top: env(safe-area-inset-top, 0px);
+    margin: 7px -5px 5px;
+    padding: 6px 5px;
+    border-radius: 8px;
+    background: #10171f;
+    box-shadow: 0 4px 8px #0003;
+  }
+  .post-sale-controls { justify-content: flex-end; }
+  .post-sale-timeline { margin: 7px 0 0; }
+}
 @container (max-width: 620px) {
-  .post-sale-deck { grid-template-rows: auto auto; }
-  .post-sale-slide { grid-area: 1 / 1 / span 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+  .post-sale-slide { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .post-sale-slide[inert] { display: none; }
   .post-sale-story { padding: 0; }
   .post-sale-story h3 { margin-block: 7px 5px; }
 }
