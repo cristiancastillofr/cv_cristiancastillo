@@ -73,7 +73,6 @@
   cursor: default;
 }
 .labtop,
-.product,
 .past,
 .tabs,
 .choices,
@@ -88,7 +87,6 @@
   margin-bottom: 13px;
 }
 .store,
-.service,
 .plots {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -125,13 +123,7 @@
 .black {
   background-position: left bottom;
 }
-.shirt {
-  background-position: right bottom;
-}
-.purchase,
-.request,
-.service aside,
-#done {
+.purchase {
   background: white;
   padding: clamp(14px, 2vw, 27px);
   border-radius: 10px;
@@ -370,19 +362,6 @@
 }
 .lab tr:nth-child(odd) {
   background: #f2f4f6;
-}
-.request {
-  margin-bottom: 12px;
-}
-.request p,
-.service aside p {
-  background: #fffae9;
-  padding: 10px;
-  border-radius: 5px;
-}
-.service {
-  grid-template-columns: 2fr 1fr;
-  align-items: start;
 }
 .reviews {
   background: white;
@@ -726,7 +705,6 @@
 }
 @media (max-width: 850px) {
   .store,
-  .service,
   .plots {
     grid-template-columns: 1fr;
   }

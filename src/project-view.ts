@@ -2,6 +2,7 @@ import setupReviews from "./reviews";
 import setupShop from "./shopping";
 import setupDashboard from "./simulate";
 import "./size-logic";
+import "./after-sales";
 
 function initDemo(root: HTMLElement, reset: () => void) {
   if (root.querySelector(".reviews")) setupReviews();

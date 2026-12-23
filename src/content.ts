@@ -45,8 +45,8 @@ export const projects = [
     ],
     tools: "Figma · UX / CX",
     intro: [
-      "Diseñé un flujo de cancelaciones y devoluciones que permite identificar el motivo de la solicitud y ofrecer alternativas antes de perder la venta.",
-      "I designed a cancellation and return flow that captures the reason for a request and offers alternatives before losing a sale.",
+      "Rediseñé el proceso de cancelación y devolución para entender qué necesita resolver el cliente y ofrecerle una alternativa según su compra. El flujo considera cómo y cuándo se entrega el pedido, reutiliza soluciones que ya estaban disponibles y registra el motivo real de cada solicitud.",
+      "I redesigned the cancellation and return process to understand what customers need and offer an alternative tailored to their order. The flow considers how and when the order is delivered, makes use of existing solutions, and records the actual reason for each request.",
     ],
     detail: [
       "El prototipo divide la decisión en pasos. Si el problema es la talla, el cliente puede elegir otra variante disponible y resolver el cambio en línea.",

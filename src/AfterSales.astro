@@ -1,0 +1,304 @@
+---
+import { ArrowLeft, ArrowRight, CalendarDays, ClipboardList, Lightbulb, MapPin, Package, QrCode, Repeat2, Route, Ticket, Truck } from "lucide-astro";
+import cursorHand from "./cursor-hand.svg?url";
+import "./after-sales.css";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const chapters = [
+  { id: "before", icon: ClipboardList, label: t("Antes", "Before") },
+  { id: "new", icon: Route, label: t("Propuesta", "Redesign") },
+  { id: "alternatives", icon: Lightbulb, label: t("Alternativas", "Alternatives") },
+];
+const scenes = [
+  {
+    id: "before", icon: ClipboardList,
+    title: t("Experiencia previa", "Previous experience"),
+    description: t("Una lista extensa mezcla causas generales con problemas concretos. Como la respuesta no cambia lo que sucede después, el cliente no tiene incentivos para marcar la opción que más se parece a su caso. Esto dificulta saber por qué quiso cancelar o devolver el producto.", "A long list mixes broad reasons with specific problems. Since the answer does not change what happens next, customers have little incentive to pick the option that best describes their case. That makes it harder to understand why they wanted to cancel or return the item."),
+  },
+  {
+    id: "new", icon: Route,
+    title: t("Nueva experiencia", "Redesigned experience"),
+    description: t("El flujo parte del tipo de entrega y del estado del pedido. Agrupa los motivos relevantes, pide el detalle y destaca una solución aplicable antes de confirmar la cancelación.", "The flow starts with the delivery method and order status. It groups relevant reasons, asks for details and highlights an applicable solution before confirming cancellation."),
+  },
+  {
+    id: "reschedule", icon: CalendarDays,
+    title: t("Reagendar entrega", "Reschedule delivery"),
+    description: t("Si la fecha ya no le acomoda al cliente y el pedido aún admite cambios, puede elegir otro día con cupos disponibles y conservar su compra.", "If the date no longer works and the order can still be changed, the customer can pick another available day and keep the order."),
+  },
+  {
+    id: "pickup", icon: QrCode,
+    title: t("Recuperar código QR", "Recover pickup QR code"),
+    description: t("Cuando el pedido ya está listo en tienda, el cliente puede recuperar el código y compartirlo con quien vaya a retirarlo.", "Once an order is ready in store, customers can recover the pickup code and share it with the person collecting it."),
+  },
+  {
+    id: "exchange", icon: Repeat2,
+    title: t("Cambio de producto online", "Exchange an item online"),
+    description: t("Si el producto ya se entregó, el flujo muestra los colores y tallas disponibles para generar el cambio dentro de la misma solicitud, evitando así una devolución y posterior reembolso.", "Once the item has been delivered, the flow shows which colors and sizes are available so the customer can exchange it within the same request and avoid a return and refund."),
+  },
+  {
+    id: "coupon", icon: Ticket,
+    title: t("Cupón para el próximo envío", "Voucher for the next delivery"),
+    description: t("Canalizar cupones existentes a través del flujo de cancelación para evitar la pérdida de la venta actual y dar al cliente un motivo para volver a comprar. Su costo se hace efectivo solo si se usa en un nuevo pedido, por lo que puede ser una alternativa rentable en casos elegibles.", "Offer existing vouchers through the cancellation flow to retain the current sale and give the customer a reason to shop again. The cost is incurred only when the voucher is used on a new order, so it can be a profitable alternative in eligible cases."),
+  },
+  {
+    id: "address", icon: MapPin,
+    title: t("Cambiar dirección de envío", "Change delivery address"),
+    description: t("Mientras el pedido esté en preparación, se puede corregir la dirección dentro de la zona de cobertura directamente para evitar cancelaciones que en muchos casos no generan una recompra posterior.", "While the order is being prepared, customers can correct the address directly within the delivery area. This helps prevent cancellations that often go without a replacement order."),
+  },
+];
+const oldReasons = [
+  t("Me equivoqué de tamaño, color o modelo", "I chose the wrong size, color or model"),
+  t("Encontré el producto más barato en otro lugar", "I found the item cheaper elsewhere"),
+  t("Ya no necesito el producto", "I no longer need the item"),
+  t("Las características no coinciden con la publicación", "The item does not match the listing"),
+  t("La entrega se atrasó y ya no necesito el producto", "The delivery was late and I no longer need the item"),
+  t("Me llegó un producto distinto al que compré", "I received a different item"),
+  t("El empaque original llegó dañado", "The original packaging arrived damaged"),
+  t("El producto está incompleto", "The item is missing parts"),
+  t("El producto llegó dañado o con un defecto estético", "The item arrived damaged or with a cosmetic defect"),
+  t("El producto tiene una falla de funcionamiento", "The item does not work properly"),
+  t("El producto no llegará a tiempo", "The item will not arrive in time"),
+  t("No me acomoda la fecha de entrega", "The delivery date does not work for me"),
+  t("No me acomoda la tienda de retiro", "The pickup store is inconvenient"),
+  t("No se aplicó el descuento", "The discount was not applied"),
+  t("Necesito cambiar la dirección de envío", "I need to change the delivery address"),
+  t("Necesito cambiar el método de pago", "I need to change the payment method"),
+  t("Necesito cambiar a la persona autorizada para retirar", "I need to change who can collect the order"),
+  t("Hay un error en mis cuotas de pago", "My payment installments are incorrect"),
+  t("Otro motivo", "Other"),
+];
+const contexts = [
+  {
+    label: t("Envío a domicilio · En preparación", "Home delivery · Being prepared"),
+    reason: t("Datos de envío", "Delivery details"),
+    detail: t("Ingresé una dirección incorrecta", "I entered the wrong address"),
+    message: t("Tu pedido aún no sale a reparto. Puedes corregir la dirección sin cancelar la compra.", "Your order has not gone out for delivery yet. You can correct the address and keep your order."),
+    solution: t("Editar dirección", "Edit address"),
+  },
+  {
+    label: t("Envío a domicilio · En camino", "Home delivery · In transit"),
+    reason: t("Estado del despacho", "Delivery status"),
+    detail: t("No sé a qué hora llegará mi pedido", "I don’t know when my order will arrive"),
+    message: t("Tu pedido va en camino. Revisa la hora estimada de llegada, entre las 15:00 y las 19:00.", "Your order is on its way. Check the estimated arrival time, between 3 p.m. and 7 p.m."),
+    solution: t("Ver seguimiento", "Track delivery"),
+  },
+  {
+    label: t("Envío a domicilio · Atrasado", "Home delivery · Delayed"),
+    reason: t("Fecha de entrega", "Delivery date"),
+    detail: t("La entrega se atrasó y la nueva fecha no me acomoda", "The delivery is late and the new date does not work for me"),
+    message: t("Sabemos que tu pedido se atrasó. Puedes escoger otra fecha entre las que tienen cupo.", "We know your order is late. You can choose another date from the available slots."),
+    solution: t("Reagendar entrega", "Reschedule delivery"),
+    delayed: true,
+  },
+  {
+    label: t("Retiro en tienda · Listo para retirar", "Store pickup · Ready to collect"),
+    reason: t("Código de retiro", "Pickup code"),
+    detail: t("No encuentro mi código QR", "I can’t find my QR code"),
+    message: t("Tu pedido ya está en tienda. Recupera el QR para retirarlo o compártelo con quien irá por ti.", "Your order is ready in store. Recover the QR code or share it with whoever will collect the order."),
+    solution: t("Recuperar código QR", "Recover pickup QR code"),
+  },
+];
+const days = [
+  [t("Mar", "Tue"), "19", t("19 de enero", "January 19")],
+  [t("Mié", "Wed"), "20", t("20 de enero", "January 20")],
+  [t("Jue", "Thu"), "21", t("21 de enero", "January 21")],
+];
+const colors = [
+  [t("Negro", "Black"), "black"],
+  [t("Beige", "Beige"), "beige"],
+  [t("Azul", "Blue"), "blue"],
+  [t("Blanco", "White"), "white"],
+];
+const sizes = ["XS", "S", "M", "L", "XL"];
+const keepCancelling = t("Continuar con la cancelación", "Continue with cancellation");
+---
+
+<after-sales-demo class="post-sale" role="region" aria-labelledby="post-sale-title">
+  <div class="post-sale-bar">
+    <div>
+      <h2 id="post-sale-title">{t("Recorrido de postventa", "After-sales walkthrough")}</h2>
+      <p>{t("Simulación con datos ficticios", "Simulation with sample data")}</p>
+    </div>
+    <div class="post-sale-controls">
+      <button data-prev type="button" disabled><ArrowLeft size={17} aria-hidden="true" /> {t("Anterior", "Previous")}</button>
+      <div class="post-sale-next">
+        <button data-next type="button">{t("Siguiente", "Next")} <ArrowRight size={17} aria-hidden="true" /></button>
+        <img class="post-sale-pointer" src={cursorHand} width="26" height="26" alt="" />
+      </div>
+    </div>
+  </div>
+  <ol class="post-sale-timeline" aria-label={t("Etapas del recorrido", "Walkthrough stages")}>
+    {chapters.map(({ id, icon: ChapterIcon, label }, index) => (
+      <li class="post-sale-kicker" data-chapter={id} aria-current={index === 0 ? "step" : undefined}>
+        <button class="post-sale-chapter-label" type="button" data-chapter-link={id === "alternatives" ? scenes[2].id : id}>
+          <ChapterIcon size={16} aria-hidden="true" /> {label}
+        </button>
+        {id === "alternatives" && (
+          <div class="post-sale-chapter-segments" role="group" aria-label={t("Ejemplos de alternativas", "Alternative examples")}>
+            {scenes.slice(2).map(({ id: sceneId, title }, exampleIndex) => (
+              <button type="button" data-chapter-example={sceneId} aria-label={t(`Ejemplo ${exampleIndex + 1} · ${title}`, `Example ${exampleIndex + 1} · ${title}`)} title={title}></button>
+            ))}
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+  <div data-announcement class="post-sale-sr" role="status"></div>
+
+  <div class="post-sale-deck">
+    {scenes.map(({ id, icon: Icon, title, description }, index) => (
+      <section class="post-sale-slide" data-scene={id} data-stage={chapters[Math.min(index, 2)].id} data-title={title} aria-labelledby={`post-sale-${id}`} inert={index > 0}>
+        <div class="post-sale-story">
+          {index >= 2 && <div class="post-sale-kicker post-sale-example"><Icon size={16} aria-hidden="true" /> {t(`Ejemplo ${index - 1} de ${scenes.length - 2}`, `Example ${index - 1} of ${scenes.length - 2}`)}</div>}
+          <h3 id={`post-sale-${id}`}>{title}</h3>
+          <p>{description}</p>
+        </div>
+        <div class="post-sale-screen" tabindex="-1">
+          {id === "before" ? (
+            <form data-feedback={t("La solicitud se registró sin ofrecer una alternativa.", "The request was recorded without offering an alternative.")}>
+              <h4>{t("Solicitud de cancelación", "Cancellation request")}</h4>
+              <fieldset>
+                <legend>{t("¿Por qué quieres cancelar tu compra?", "Why do you want to cancel your order?")}</legend>
+                <div class="post-sale-old" tabindex="0">
+                  {oldReasons.map((reason) => (
+                    <label><input type="radio" name="old-reason" value={reason} required /> {reason}</label>
+                  ))}
+                </div>
+                <p class="post-sale-note">{t(`${oldReasons.length} motivos disponibles`, `${oldReasons.length} available reasons`)}</p>
+              </fieldset>
+              <div class="post-sale-actions"><button class="post-sale-muted" type="submit">{t("Continuar", "Continue")}</button></div>
+              <p class="post-sale-feedback" role="status" hidden></p>
+            </form>
+          ) : id === "new" ? (
+            <div class="post-sale-redesign">
+              <ol class="post-sale-steps">
+                <li>
+                  <div>
+                    <b>{t("Estado del pedido", "Order status")}</b>
+                    <div class="post-sale-context post-sale-order-status">
+                      <Package size={16} aria-hidden="true" />
+                      <div class="post-sale-context-text">
+                        {contexts.map(({ label, delayed }, i) => <span data-context={i} data-delayed={delayed ? "" : undefined} inert={i > 0}>{label}</span>)}
+                      </div>
+                      <div class="post-sale-context-text post-sale-case-count">
+                        {contexts.map((_, i) => <small data-context={i} inert={i > 0}>{i + 1}/{contexts.length}</small>)}
+                      </div>
+                    </div>
+                    <button class="post-sale-context-next" type="button" data-context-next>{t("Ver siguiente caso", "Show next case")} <ArrowRight size={14} aria-hidden="true" /></button>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>{t("Motivo", "Reason")}</b>
+                    <div class="post-sale-choice post-sale-context-text">
+                      {contexts.map(({ reason }, i) => <span data-context={i} inert={i > 0}>{reason}</span>)}
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>{t("Detalle", "Details")}</b>
+                    <div class="post-sale-choice post-sale-context-text">
+                      {contexts.map(({ detail }, i) => <span data-context={i} inert={i > 0}>{detail}</span>)}
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>{t("Plantear solución", "Offer a solution")}</b>
+                    <div class="post-sale-context-text post-sale-case-message">
+                      {contexts.map(({ message }, i) => <p data-context={i} inert={i > 0}>{message}</p>)}
+                    </div>
+                    <div class="post-sale-actions">
+                      <span class="post-sale-primary">
+                        <span class="post-sale-context-text post-sale-case-action">
+                          {contexts.map(({ solution }, i) => <span data-context={i} inert={i > 0}>{solution}</span>)}
+                        </span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </span>
+                      <span class="post-sale-secondary">{keepCancelling}</span>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          ) : id === "reschedule" ? (
+            <form data-feedback={t("Nueva entrega programada para", "New delivery scheduled for")} data-include="date">
+              <div class="post-sale-context"><Truck size={16} aria-hidden="true" /> {t("Envío a domicilio · Programado", "Home delivery · Scheduled")}</div>
+              <h4>{t("Cambio de planes", "Change of plans")}</h4>
+              <fieldset>
+                <legend>{t("Elige una fecha disponible", "Choose an available date")}</legend>
+                <div class="post-sale-dates">
+                  {days.map(([day, date, value], i) => (
+                    <label class="post-sale-option"><input type="radio" name="date" value={value} checked={i === 0} /><small>{day}</small><b>{date}</b></label>
+                  ))}
+                </div>
+              </fieldset>
+              <p class="post-sale-note">{t("Enero · Entre las 11:00 y las 20:00", "January · Between 11 a.m. and 8 p.m.")}</p>
+              <div class="post-sale-actions"><button class="post-sale-primary" type="submit">{t("Confirmar nueva fecha", "Confirm new date")}</button></div>
+              <p class="post-sale-feedback" role="status" hidden></p>
+            </form>
+          ) : id === "pickup" ? (
+            <div>
+              <div class="post-sale-context"><Package size={16} aria-hidden="true" /> {t("Retiro en tienda · Listo para retirar", "Store pickup · Ready to collect")}</div>
+              <h4>{t("QR de retiro en tienda", "In-store pickup QR code")}</h4>
+              <div class="post-sale-code">
+                <QrCode size={76} aria-hidden="true" />
+                <div><b>{t("¡No es necesario cancelar!", "You can keep your order!")}</b><p>{t("Muestra este código QR desde tu celular. Si no puedes ir, compártelo con la persona que retirará el pedido por ti.", "Show this QR code on your phone. If you can’t go, share it with the person collecting the order for you.")}</p><small>RETIRO-DEMO-4812</small></div>
+              </div>
+              <div class="post-sale-actions"><button class="post-sale-primary" type="button" data-copy="RETIRO-DEMO-4812" data-message={t("Código de ejemplo copiado.", "Sample code copied.")}>{t("Copiar código", "Copy code")}</button></div>
+              <p class="post-sale-feedback" role="status" hidden></p>
+            </div>
+          ) : id === "exchange" ? (
+            <form class="post-sale-exchange" data-feedback={t("Cambio simulado confirmado.", "Simulated exchange confirmed.")} data-include="color size">
+              <div class="post-sale-context"><Package size={16} aria-hidden="true" /> {t("Pedido entregado · Cambio disponible", "Order delivered · Exchange available")}</div>
+              <h4><Repeat2 size={19} aria-hidden="true" /> {t("Cambia tu producto online", "Exchange your item online")}</h4>
+              <p>{t("Elige un color y una talla disponibles.", "Choose an available color and size.")}</p>
+              <fieldset>
+                <legend>{t("Color", "Color")} <span data-selected-color>Beige</span></legend>
+                <div class="post-sale-swatches">
+                  {colors.map(([color, value], i) => (
+                    <label class="post-sale-option"><input type="radio" name="color" value={color} checked={i === 1} /><span class={`post-sale-shirt post-sale-shirt--${value}`} aria-hidden="true"></span><span>{color}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{t("Talla disponible", "Available size")}</legend>
+                <div class="post-sale-sizes">
+                  {sizes.map((size, i) => (
+                    <label class="post-sale-option"><input type="radio" name="size" value={size} checked={i === 1} />{size}</label>
+                  ))}
+                </div>
+              </fieldset>
+              <div class="post-sale-actions"><button class="post-sale-primary" type="submit">{t("Confirmar cambio", "Confirm exchange")}</button></div>
+              <p class="post-sale-feedback" role="status" hidden></p>
+            </form>
+          ) : id === "coupon" ? (
+            <div>
+              <div class="post-sale-context"><Truck size={16} aria-hidden="true" /> {t("Demora confirmada · Cupón disponible", "Confirmed delay · Voucher available")}</div>
+              <h4>{t("Tu próximo envío va por nuestra cuenta", "Your next delivery is on us")}</h4>
+              <div class="post-sale-coupon"><Ticket size={31} aria-hidden="true" /><div><b>{t("Envío gratis", "Free delivery")}</b><p>{t("Conserva este pedido y usa el cupón en el envío estándar de tu próxima compra.", "Keep this order and use the voucher for standard delivery on your next purchase.")}</p></div></div>
+              <div class="post-sale-actions"><button class="post-sale-primary" type="button" data-message={t("Cupón guardado para tu próxima compra · ENVIO-DEMO", "Voucher saved for your next purchase · ENVIO-DEMO")}>{t("Conservar el pedido y guardar cupón", "Keep the order and save voucher")}</button></div>
+              <p class="post-sale-feedback" role="status" hidden></p>
+            </div>
+          ) : (
+            <form data-feedback={t("Dirección actualizada en la simulación.", "Delivery address updated in the simulation.")}>
+              <div class="post-sale-context"><MapPin size={16} aria-hidden="true" /> {t("Envío a domicilio · En preparación", "Home delivery · Being prepared")}</div>
+              <h4>{t("Edita tu dirección de envío", "Edit your delivery address")}</h4>
+              <div class="post-sale-address">
+                <label>{t("Calle", "Street")} <input type="text" value={t("Av. de Ejemplo", "Sample Avenue")} required /></label>
+                <label>{t("Número", "Number")} <input type="text" value="1240" required /></label>
+              </div>
+              <label class="post-sale-field">{t("Comuna con cobertura", "Delivery area")}
+                <select><option>Providencia</option><option>Ñuñoa</option><option>Las Condes</option></select>
+              </label>
+              <div class="post-sale-actions"><button class="post-sale-primary" type="submit">{t("Guardar dirección", "Save address")}</button></div>
+              <p class="post-sale-feedback" role="status" hidden></p>
+            </form>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+</after-sales-demo>

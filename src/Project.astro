@@ -4,14 +4,20 @@ import Demo from "./Demo.astro";
 import Shop from "./Shop.astro";
 import SizeLogic from "./SizeLogic.astro";
 import Reviews from "./Reviews.astro";
+import AfterSales from "./AfterSales.astro";
 const { project, lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const index = projects.findIndex((item) => item.slug === project.slug);
 const sizing = project.slug === "proyecto-sugerencia-tallas";
+const afterSales = project.slug === "proyecto-cx-postventa";
 const objectives = sizing ? [
   [t("Reducir devoluciones por talla", "Reduce size-related returns"), t("Estimar las medidas con prendas que ya le quedan bien al cliente, aunque sus tallas varíen entre marcas.", "Estimate measurements from items that already fit the customer, even when their sizes vary by brand.")],
   [t("Incentivar la venta", "Encourage purchases"), t("Reducir fricciones ayudando al cliente a elegir una talla con mayor confianza antes de comprar.", "Reduce friction by helping customers choose a size with greater confidence before buying.")],
   [t("Mejor experiencia de usuario", "Improve the user experience"), t("Recomendar talla con las compras anteriores, para que el cliente pueda elegir sin interpretar tablas complejas ni tomarse las medidas.", "Recommend a size based on past purchases so customers can choose without interpreting complex size charts or taking their measurements.")],
+] : afterSales ? [
+  [t("Reducir cancelaciones y devoluciones", "Reduce cancellations and returns"), t("Hacer el proceso más intuitivo y ofrecer alternativas que resuelvan el problema sin necesidad de cancelar o devolver el producto.", "Make the process easier to use and offer alternatives that resolve the issue without cancelling or returning the item.")],
+  [t("Mejorar la calidad de los datos", "Improve data quality"), t("Guiar al cliente hacia el motivo que realmente explica su solicitud, para reducir las selecciones hechas al azar.", "Guide customers to the reason that best explains their request, reducing arbitrary selections.")],
+  [t("Aprovechar las capacidades existentes", "Use existing capabilities"), t("Usar soluciones que ya están disponibles para evitar pérdidas de venta.", "Use solutions that are already available to prevent lost sales.")],
 ] : project.slug === "proyecto-reviews-llm" ? [
   [t("Identificar problemas específicos", "Identify specific issues"), t("Detectar temas recurrentes por producto, como problemas de precio, errores en la ficha o fallas de calidad.", "Detect recurring issues by product, such as pricing concerns, listing errors, or quality problems.")],
   [t("Automatizar el análisis de reseñas", "Automate review analysis"), t("Aprovechar información que ya existe sin revisar manualmente grandes volúmenes de comentarios.", "Use existing feedback without manually reading large volumes of reviews.")],
@@ -41,13 +47,13 @@ const objectives = sizing ? [
   )}
   {project.slug === "proyecto-reviews-llm" ? (
     <Reviews lang={lang} />
-  ) : ["proyecto-sugerencia-tallas", "proyecto-cx-postventa"].includes(
-      project.slug,
-    ) ? (
+  ) : sizing ? (
     <>
-      <Shop lang={lang} sizing={sizing} />
-      {sizing && <SizeLogic lang={lang} />}
+      <Shop lang={lang} />
+      <SizeLogic lang={lang} />
     </>
+  ) : afterSales ? (
+    <AfterSales lang={lang} />
   ) : (
     <Demo slug={project.slug} lang={lang} />
   )}
