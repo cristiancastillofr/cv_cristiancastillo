@@ -57,9 +57,33 @@ const objectives = sizing ? [
   ) : (
     <Demo slug={project.slug} lang={lang} />
   )}
+  <aside class="project-disclaimer" aria-label={t("Descargo de responsabilidad", "Disclaimer")}>
+    <p>
+      <strong>{t("Descargo de responsabilidad:", "Disclaimer:")}</strong>{" "}
+      {t(
+        "Los datos presentados corresponden a datos simulados generados de manera aleatoria o a datos obtenidos de fuentes públicas. Bajo ninguna circunstancia se incluye información que pueda ser clasificada como sensible o confidencial. Debido a la naturaleza ficticia de algunos datos, estos pueden no tener sentido práctico y son utilizados únicamente con fines ilustrativos. Cualquier semejanza con valores reales es pura coincidencia. Las metodologías y conocimientos compartidos reflejan exclusivamente mi trabajo y experiencia profesional.",
+        "The data shown are either randomly generated simulations or data obtained from public sources. No information that could be classified as sensitive or confidential is included under any circumstances. Because some of the data are fictional, they may not make sense in practice and are used for illustrative purposes only. Any resemblance to actual values is purely coincidental. The methods and knowledge shared reflect only my own work and professional experience.",
+      )}
+    </p>
+  </aside>
 </article>
 <style>
   .project-intro { max-width: none; }
+  .project-disclaimer {
+    margin-top: 28px;
+    padding: clamp(12px, 2.5vw, 20px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #10171f;
+  }
+  .project-disclaimer p {
+    max-width: none;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .project-disclaimer strong { color: #f5f7fc; }
   .project-objectives { margin-block: 28px 36px; }
   .project-objectives h2 { font-size: clamp(21px, 2.4vw, 28px); }
   .project-objectives ul {

@@ -369,13 +369,7 @@
 .reviews > h3 {
   font-weight: 800;
   font-size: clamp(21px, 3vw, 34px);
-}
-.reviews .notice {
-  max-width: none;
-  background: #eaf5fb;
-  border-radius: 8px;
-  font-size: 13px;
-  padding: 12px;
+  margin-bottom: 16px;
 }
 .fields {
   flex-wrap: wrap;
