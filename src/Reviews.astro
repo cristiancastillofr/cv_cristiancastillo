@@ -1,5 +1,6 @@
 ---
 import "./lab.css";
+import { Download, Search, Sparkles } from "lucide-astro";
 const { lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const datasetEnd = "2025-12-31";
@@ -57,12 +58,23 @@ const datasetStart = "2025-01-01";
         💬 Chat
       </button>
     </div>
-    <div id="topics"></div>
-    <section id="ask" hidden>
-      <h4>{t("Conversación de ejemplo", "Example conversation")}</h4>
-      <p>{t("Las respuestas usan las reseñas y los indicadores simulados del SKU y las fechas seleccionadas.", "The answers use simulated reviews and metrics for the selected SKU and dates.")}</p>
-      <div id="answers"></div>
-    </section>
+    <div class="review-tab-panels">
+      <div id="topics"></div>
+      <section id="ask" hidden aria-labelledby="chat-heading">
+        <h4 id="chat-heading">{t("Conversación de ejemplo", "Example conversation")}</h4>
+        <template id="review-sparkles"><Sparkles size={15} aria-hidden="true" /></template>
+        <div id="answers" tabindex="0" role="region" aria-labelledby="chat-heading"></div>
+        <div class="review-chat-compose">
+          <input
+            type="text"
+            aria-label={t("Mensaje de chat", "Chat message")}
+            placeholder={t("Escribe tu pregunta…", "Type your question…")}
+            disabled
+          />
+          <button class="primary" type="button" disabled>{t("Enviar", "Send")}</button>
+        </div>
+      </section>
+    </div>
     </section>
     <h4 class="review-metrics-title">{t("Indicadores de postventa", "After-sales metrics")}</h4>
     <div class="review-panel" id="rates"></div>
@@ -72,12 +84,20 @@ const datasetStart = "2025-01-01";
     </div>
     <details>
       <summary>{t("Detalle de reseñas", "Review details")}</summary>
-      <div class="fields">
-        <label>
-          {t("Buscar", "Search")}
-          <input type="search" id="filter" />
+      <div class="review-table-tools">
+        <label class="review-table-search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            type="search"
+            id="filter"
+            aria-label={t("Buscar en las reseñas", "Search reviews")}
+            placeholder={t("Buscar en las reseñas…", "Search reviews…")}
+          />
         </label>
-        <button id="csv">↓ CSV</button>
+        <button id="csv" type="button" aria-label={t("Descargar CSV", "Download CSV")}>
+          <Download size={17} aria-hidden="true" />
+          <span class="csv-action">{t("Descargar", "Download")}</span> CSV
+        </button>
       </div>
       <div class="rows">
         <table>

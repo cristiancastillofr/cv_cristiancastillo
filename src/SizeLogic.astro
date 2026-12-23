@@ -1,0 +1,199 @@
+---
+import { ArrowRight, Check } from "lucide-astro";
+import { averageMeasurements, estimateSize, pastPurchases, sizeChart } from "./size-data";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const purchases = [
+  ...pastPurchases.slice(0, 2),
+  { name: "Mossimo", label: 42, waist: 73, hip: 103 },
+];
+const profile = averageMeasurements(purchases);
+const { size, index } = estimateSize(profile);
+const nearbySizes = sizeChart.slice(index - 1, index + 2);
+const sizeLabel = t("Talla", "Size");
+const waistLabel = t("Cintura", "Waist");
+const hipLabel = t("Cadera", "Hips");
+---
+<size-calculation class="size-logic" role="region" aria-labelledby="size-logic-title">
+  <h2 id="size-logic-title">{t("Cómo se calcula la talla", "How the size is calculated")}</h2>
+  <ol class="logic-flow">
+    <li class="logic-stage">
+      <div class="logic-stage-heading"><span aria-hidden="true">1</span><h3>{t("Compras anteriores", "Past purchases")}</h3></div>
+      <p>{t("Consultamos la tabla de cada prenda que ya te queda bien.", "We look up the size chart for each item that already fits you.")}</p>
+      <table aria-label={t("Medidas según cada marca", "Measurements by brand")}>
+        <thead><tr><th scope="col">{t("Marca", "Brand")}</th><th scope="col">{sizeLabel}</th><th scope="col">{waistLabel}</th><th scope="col">{hipLabel}</th></tr></thead>
+        <tbody>
+          {purchases.map((item) => (
+            <tr><th scope="row">{item.name}</th><td>{item.label}</td><td>{item.waist} cm</td><td>{item.hip} cm</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <ArrowRight class="logic-arrow" size={17} aria-hidden="true" />
+    </li>
+    <li class="logic-stage">
+      <div class="logic-stage-heading"><span aria-hidden="true">2</span><h3>{t("Medidas de referencia", "Reference measurements")}</h3></div>
+      <p>{t("Las tallas son distintas, pero las medidas coinciden. Promediamos cada medida para obtener una referencia.", "The sizes differ, but the measurements match. We average each measurement to get a reference.")}</p>
+      <dl class="logic-profile">
+        <div><dt>{waistLabel}</dt><dd>{profile.waist} <small>cm</small></dd></div>
+        <div><dt>{hipLabel}</dt><dd>{profile.hip} <small>cm</small></dd></div>
+      </dl>
+      <ArrowRight class="logic-arrow" size={17} aria-hidden="true" />
+    </li>
+    <li class="logic-stage">
+      <div class="logic-stage-heading"><span aria-hidden="true">3</span><h3>{t("Tabla de la marca", "Brand size chart")}</h3></div>
+      <p>{t("Buscamos la talla del producto actual que más se acerca a esas medidas.", "We find the size of the current item that is closest to those measurements.")}</p>
+      <table aria-label={t("Tallas cercanas del producto actual", "Closest sizes for the current item")}>
+        <thead><tr><th scope="col">{sizeLabel}</th><th scope="col">{waistLabel}</th><th scope="col">{hipLabel}</th></tr></thead>
+        <tbody>
+          {nearbySizes.map((row) => (
+            <tr class:list={{ "logic-match": row.label === size.label }}>
+              <th scope="row">{row.label}</th><td>{row.waist} cm</td><td>{row.hip} cm</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="logic-result"><Check size={16} aria-hidden="true" /> {t(`Talla recomendada: ${size.label}`, `Recommended size: ${size.label}`)}</div>
+    </li>
+  </ol>
+</size-calculation>
+
+<style>
+  .size-logic {
+    display: block;
+    container-type: inline-size;
+    padding: clamp(12px, 2.5vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #0e1117;
+  }
+  h2 { margin-bottom: 16px; font-size: clamp(22px, 3vw, 30px); }
+  .logic-flow {
+    display: grid;
+    grid-template-columns: 1.18fr .9fr 1fr;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .logic-stage {
+    position: relative;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #303845;
+    border-radius: 12px;
+    background: #151a22;
+    --delay: 0s;
+  }
+  .logic-stage:nth-child(2) { --delay: 4.4s; }
+  .logic-stage:nth-child(3) { --delay: 8.8s; }
+  .logic-stage-heading { display: flex; align-items: center; gap: 8px; }
+  .logic-stage-heading span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 7px;
+    background: #213433;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  h3 { font-size: 16px; letter-spacing: -.025em; }
+  .logic-stage p { margin: 10px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  table {
+    width: 100%;
+    border-spacing: 0;
+    border: 1px solid #303845;
+    border-radius: 7px;
+    overflow: hidden;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td { padding: 5px 4px; text-align: center; }
+  th:first-child { padding-inline-start: 7px; text-align: start; }
+  td { white-space: nowrap; }
+  thead { color: var(--muted); background: #1a222e; }
+  tbody td, tbody th { border-top: 1px solid #303845; }
+  tbody th { font-weight: 550; }
+  .logic-match { background: #1e3736; color: #acf5e8; }
+  .logic-profile { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 0; }
+  .logic-profile div { padding: 8px; border: 1px solid #37474c; border-radius: 8px; background: #19282b; }
+  .logic-profile dt { color: var(--muted); font-size: 12px; }
+  .logic-profile dd { margin: 0; color: #acf5e8; font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .logic-profile small { font-size: 12px; font-weight: 500; }
+  .logic-result { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #acf5e8; font-size: 13px; font-weight: 650; }
+  .logic-arrow { position: absolute; top: 50%; left: calc(100% + 3px); translate: 0 -50%; color: #8193a7; }
+  @container (max-width: 750px) {
+    .logic-flow { grid-template-columns: minmax(0, 1fr); }
+    .logic-arrow { top: calc(100% + 3px); left: 50%; translate: -50% 0; rotate: 90deg; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ready] { --playback: paused; }
+    [data-visible] { --playback: running; }
+    [data-ready] .logic-stage {
+      animation: logic-stage 13.2s var(--delay) infinite both;
+      animation-play-state: var(--playback);
+    }
+    [data-ready] .logic-stage::after {
+      position: absolute;
+      content: "";
+      inset: auto 9px 3px;
+      height: 2px;
+      border-radius: 3px;
+      background: var(--accent);
+      transform-origin: left;
+      animation: logic-progress 13.2s var(--delay) infinite both;
+      animation-play-state: var(--playback);
+    }
+    [data-ready] .logic-arrow {
+      animation: logic-transfer 13.2s var(--delay) infinite both;
+      animation-play-state: var(--playback);
+    }
+    [data-ready] .logic-stage:first-child tr > :nth-child(2) {
+      animation: logic-size-label 13.2s infinite both;
+      animation-play-state: var(--playback);
+    }
+    [data-ready] .logic-stage:first-child tr > :nth-child(n + 3) {
+      animation: logic-reference 13.2s infinite both;
+      animation-play-state: var(--playback);
+    }
+    [data-ready] .logic-profile div {
+      animation: logic-profile 13.2s var(--delay) infinite both;
+      animation-play-state: var(--playback);
+    }
+    [data-ready] .logic-match {
+      animation: logic-match 13.2s 8.8s infinite both;
+      animation-play-state: var(--playback);
+    }
+  }
+  @keyframes logic-stage {
+    0%, 35%, 100% { border-color: #303845; background: #151a22; }
+    3%, 31% { border-color: #56b5a6; background: #18282d; }
+  }
+  @keyframes logic-progress {
+    0% { transform: scaleX(0); opacity: 1; animation-timing-function: linear; }
+    32% { transform: scaleX(1); opacity: 1; }
+    35%, 100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes logic-transfer {
+    0%, 22%, 36%, 100% { color: #8193a7; transform: translateX(0); }
+    30% { color: var(--accent); transform: translateX(3px); }
+  }
+  @keyframes logic-size-label {
+    0%, 15%, 100% { background: transparent; color: inherit; }
+    4%, 12% { background: #502e37; color: #ffc0ca; }
+  }
+  @keyframes logic-reference {
+    0%, 15%, 35%, 100% { background: transparent; color: inherit; }
+    19%, 30% { background: #244642; color: #acf5e8; }
+  }
+  @keyframes logic-profile {
+    0%, 5%, 35%, 100% { border-color: #37474c; translate: 0 0; }
+    13%, 29% { border-color: #56b5a6; translate: 0 -2px; }
+  }
+  @keyframes logic-match {
+    0%, 6%, 35%, 100% { background: #1e3736; }
+    12%, 31% { background: #285c54; }
+  }
+</style>

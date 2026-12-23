@@ -2,10 +2,22 @@
 import { projects } from "./content";
 import Demo from "./Demo.astro";
 import Shop from "./Shop.astro";
+import SizeLogic from "./SizeLogic.astro";
 import Reviews from "./Reviews.astro";
 const { project, lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const index = projects.findIndex((item) => item.slug === project.slug);
+const sizing = project.slug === "proyecto-sugerencia-tallas";
+const objectives = sizing ? [
+  [t("Reducir devoluciones por talla", "Reduce size-related returns"), t("Estimar las medidas con prendas que ya le quedan bien al cliente, aunque sus tallas varíen entre marcas.", "Estimate measurements from items that already fit the customer, even when their sizes vary by brand.")],
+  [t("Incentivar la venta", "Encourage purchases"), t("Reducir fricciones ayudando al cliente a elegir una talla con mayor confianza antes de comprar.", "Reduce friction by helping customers choose a size with greater confidence before buying.")],
+  [t("Mejor experiencia de usuario", "Improve the user experience"), t("Recomendar talla con las compras anteriores, para que el cliente pueda elegir sin interpretar tablas complejas ni tomarse las medidas.", "Recommend a size based on past purchases so customers can choose without interpreting complex size charts or taking their measurements.")],
+] : project.slug === "proyecto-reviews-llm" ? [
+  [t("Identificar problemas específicos", "Identify specific issues"), t("Detectar temas recurrentes por producto, como problemas de precio, errores en la ficha o fallas de calidad.", "Detect recurring issues by product, such as pricing concerns, listing errors, or quality problems.")],
+  [t("Automatizar el análisis de reseñas", "Automate review analysis"), t("Aprovechar información que ya existe sin revisar manualmente grandes volúmenes de comentarios.", "Use existing feedback without manually reading large volumes of reviews.")],
+  [t("Mejorar la experiencia del cliente", "Improve the customer experience"), t("Usar los hallazgos para gestionar cambios con proveedores, corregir fichas, modificar precios, etc.", "Use the findings to coordinate changes with suppliers, correct product listings, adjust prices, and more.")],
+] : [];
+
 ---
 
 <article class="wrap">
@@ -17,13 +29,13 @@ const index = projects.findIndex((item) => item.slug === project.slug);
     {project.title[lang]}
   </h1>
   <p class="project-intro">{project.intro[lang]}</p>
-  {project.slug === "proyecto-reviews-llm" && (
-    <section class="review-objectives" aria-labelledby="review-objectives-title">
-      <h2 id="review-objectives-title">{t("Objetivos del proyecto", "Project objectives")}</h2>
+  {objectives.length > 0 && (
+    <section class="project-objectives" aria-labelledby="project-objectives-title">
+      <h2 id="project-objectives-title">{t("Objetivos del proyecto", "Project objectives")}</h2>
       <ul>
-        <li><strong><span aria-hidden="true">🎯</span> {t("Automatizar el análisis de reseñas", "Automate review analysis")}</strong>{t("Aprovechar información que ya existe sin revisar manualmente grandes volúmenes de comentarios.", "Use existing feedback without manually reading large volumes of reviews.")}</li>
-        <li><strong><span aria-hidden="true">🎯</span> {t("Identificar problemas específicos", "Identify specific issues")}</strong>{t("Detectar temas recurrentes por producto, como problemas de precio, errores en la ficha o fallas de calidad.", "Detect recurring issues by product, such as pricing concerns, listing errors, or quality problems.")}</li>
-        <li><strong><span aria-hidden="true">🎯</span> {t("Mejorar la experiencia del cliente", "Improve the customer experience")}</strong>{t("Usar los hallazgos para mejorar los productos y el servicio ofrecido.", "Use the findings to improve products and customer service.")}</li>
+        {objectives.map(([title, description]) => (
+          <li><strong><span aria-hidden="true">🎯</span> {title}</strong>{description}</li>
+        ))}
       </ul>
     </section>
   )}
@@ -32,16 +44,19 @@ const index = projects.findIndex((item) => item.slug === project.slug);
   ) : ["proyecto-sugerencia-tallas", "proyecto-cx-postventa"].includes(
       project.slug,
     ) ? (
-    <Shop lang={lang} sizing={project.slug === "proyecto-sugerencia-tallas"} />
+    <>
+      <Shop lang={lang} sizing={sizing} />
+      {sizing && <SizeLogic lang={lang} />}
+    </>
   ) : (
     <Demo slug={project.slug} lang={lang} />
   )}
 </article>
 <style>
   .project-intro { max-width: none; }
-  .review-objectives { margin-block: 28px 36px; }
-  .review-objectives h2 { font-size: clamp(21px, 2.4vw, 28px); }
-  .review-objectives ul {
+  .project-objectives { margin-block: 28px 36px; }
+  .project-objectives h2 { font-size: clamp(21px, 2.4vw, 28px); }
+  .project-objectives ul {
     list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
@@ -49,12 +64,12 @@ const index = projects.findIndex((item) => item.slug === project.slug);
     padding: 0;
     margin: 16px 0 0;
   }
-  .review-objectives li {
+  .project-objectives li {
     padding: 16px 18px;
     border: 1px solid var(--line);
     border-radius: 12px;
     color: var(--muted);
     font-size: 14px;
   }
-  .review-objectives strong { display: block; color: #f5f7fc; margin-bottom: 5px; }
+  .project-objectives strong { display: block; color: #f5f7fc; margin-bottom: 5px; }
 </style>

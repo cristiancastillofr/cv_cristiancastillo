@@ -3,11 +3,6 @@ export default function init() {
     document.documentElement.lang === "en" ? en : es;
   const get = <T extends HTMLElement = HTMLElement>(id: string) =>
     document.getElementById(id) as T;
-  const names = [
-    t("Tamaño / Talla", "Size"),
-    t("Calidad", "Quality"),
-    t("Precio", "Price"),
-  ];
   const products = [
     {
       sku: "10297526",
@@ -17,28 +12,40 @@ export default function init() {
       subcategory: t("Tapicería", "Upholstery"),
       monthly: [16, 18, 21, 17, 24, 27, 19, 23, 26, 22, 29, 32],
       scoreBiasByTopic: [1, -1, 0],
-      comments: [
-        [
-          t("El ancho queda perfecto en mi living.", "The width is perfect for my living room."),
-          t("El asiento es muy profundo para apoyar bien los pies.", "The seat is too deep for me to rest my feet comfortably on the floor."),
-        ],
-        [
-          t(
-            "El asiento es firme y cómodo.",
-            "The seat is firm and comfortable.",
-          ),
-          t(
-            "El tapizado se desgastó muy rápido.",
-            "The upholstery wore out too quickly.",
-          ),
-        ],
-        [
-          t("El descuento de la oferta se aplicó tal como aparecía en la ficha.", "The sale discount matched what was shown on the product page."),
-          t(
-            "El costo del despacho apareció recién al pagar y encareció la compra.",
-            "The delivery fee only appeared at checkout and made the purchase more expensive.",
-          ),
-        ],
+      themes: [
+        {
+          positive: {
+            label: t("Precio", "Price"),
+            quote: t("Por el precio, me pareció una buena compra para un sofá de tres cuerpos.", "For the price, it was a good buy for a three-seater sofa."),
+          },
+          negative: {
+            label: t("Instructivo en otro idioma", "Instructions in another language"),
+            quote: t("El instructivo venía solo en portugués y me costó entender cómo se fijaban las patas.", "The instructions were only in Portuguese, and I had trouble figuring out how to attach the legs."),
+            action: t("Pide al proveedor un instructivo en español y súbelo a la ficha del producto.", "Ask the supplier for Spanish instructions and add them to the product listing."),
+          },
+        },
+        {
+          positive: {
+            label: t("Calidad del tapizado", "Upholstery quality"),
+            quote: t("La tela se siente gruesa y las costuras del tapizado están bien rematadas.", "The fabric feels thick and the upholstery seams are neatly finished."),
+          },
+          negative: {
+            label: t("Medidas que no coinciden", "Measurements do not match"),
+            quote: t("Medí el sofá de brazo a brazo y era más ancho de lo que indicaba la ficha.", "I measured it from arm to arm and it was wider than the listing said."),
+            action: t("Solicita al proveedor que mida una unidad armada de brazo a brazo y corrige las dimensiones publicadas si hay diferencias.", "Ask the supplier to measure an assembled unit from arm to arm and correct the listed dimensions if they differ."),
+          },
+        },
+        {
+          positive: {
+            label: t("Color fiel a las fotos", "Color matches the photos"),
+            quote: t("El tono del tapizado es tal como se veía en las fotos de la ficha.", "The upholstery shade matches the listing photos."),
+          },
+          negative: {
+            label: t("Incomodidad al sentarse", "Uncomfortable seating"),
+            quote: t("Al sentarme en el centro se siente una viga debajo del cojín.", "When I sit in the middle, I can feel a support beam beneath the cushion."),
+            action: t("Pide a calidad que revise el travesaño central y el acolchado del asiento con el proveedor.", "Ask the quality team to inspect the center support beam and seat padding with the supplier."),
+          },
+        },
       ],
     },
     {
@@ -49,26 +56,44 @@ export default function init() {
       subcategory: t("Hombre", "Men"),
       monthly: [22, 24, 19, 27, 25, 31, 34, 26, 29, 33, 38, 42],
       scoreBiasByTopic: [0, 2, 2],
-      comments: [
-        [
-          t("Los centímetros de la guía coinciden con el largo de la plantilla.", "The size guide matches the actual insole length."),
-          t("La punta es estrecha y me aprieta los dedos.", "The toe box is narrow and squeezes my toes."),
-        ],
-        [
-          t("La suela amortigua muy bien.", "The sole has great cushioning."),
-          t("La costura se soltó pronto.", "The stitching came loose quickly."),
-        ],
-        [
-          t("Pude pagar en cuotas sin interés y el total quedó claro.", "I could pay in interest-free installments and the total was clear."),
-          t(
-            "El mismo modelo en otro color costaba más y la ficha no explicaba la diferencia.",
-            "The same model in another color cost more, and the listing did not explain the difference.",
-          ),
-        ],
+      themes: [
+        {
+          positive: {
+            label: t("Precio", "Price"),
+            quote: t("Me pareció un buen precio para un zapato urbano de uso diario.", "It felt like a fair price for an everyday shoe."),
+          },
+          negative: {
+            label: t("Talla pequeña", "Runs small"),
+            quote: t("Pedí mi 42 habitual y el zapato me quedó corto de largo.", "I ordered my usual size 42, but the shoe was too short."),
+            action: t("Solicita al proveedor que contraste el largo de la plantilla con la guía por talla y corrige la ficha si las medidas no coinciden.", "Ask the supplier to compare the insole length against the size chart and correct the listing if the measurements differ."),
+          },
+        },
+        {
+          positive: {
+            label: t("Agarre de la suela", "Outsole grip"),
+            quote: t("La suela tiene buen agarre en baldosas lisas.", "The outsole grips well on smooth tile."),
+          },
+          negative: {
+            label: t("Horma estrecha", "Narrow toe box"),
+            quote: t("De largo me queda bien, pero la punta me aprieta los dedos.", "The length is right, but the toe box squeezes my toes."),
+            action: t("Valida el ancho de la puntera y señala en la ficha si la horma es angosta.", "Check the toe box width and note in the listing if the shoe has a narrow fit."),
+          },
+        },
+        {
+          positive: {
+            label: t("Diseño y acabado", "Design and finish"),
+            quote: t("El acabado negro mate combina bien con jeans y pantalones de vestir.", "The matte black finish goes well with jeans and dress pants."),
+          },
+          negative: {
+            label: t("Costura del empeine", "Vamp seam"),
+            quote: t("Se abrió la costura que une el empeine con el lateral, cerca de los cordones.", "The seam where the vamp meets the side panel opened near the laces."),
+            action: t("Envía al proveedor fotos y números de lote para que revise esa unión.", "Send the supplier photos and batch numbers so they can inspect that seam."),
+          },
+        },
       ],
     },
   ];
-  type Review = { date: string; score: number; topic: number; text: string };
+  type Review = { date: string; score: number; topic: number; label: string; text: string };
   let rows: Review[] = [];
   let visible: Review[] = [];
   function el(tag: string, text: string) {
@@ -81,11 +106,6 @@ export default function init() {
     box.append(el("strong", value));
     return box;
   }
-  const actions = [
-    t("Revisa las medidas y la guía de tallas en la ficha.", "Check the measurements and size guidance on the product page."),
-    t("Contrasta los problemas mencionados con el equipo de calidad.", "Check the reported issues with the quality team."),
-    t("Revisa cómo se muestran los precios por variante y los costos adicionales antes del pago.", "Check how variant prices and additional costs are shown before checkout."),
-  ];
   function table() {
     const filter = get<HTMLInputElement>("filter").value.toLowerCase();
     visible = rows.filter((row) => row.text.toLowerCase().includes(filter));
@@ -106,7 +126,7 @@ export default function init() {
     const content = [
       t("Fecha,Estrellas,Tema,Reseña", "Date,Stars,Topic,Review"),
       ...visible.map((r) =>
-        [r.date, r.score, names[r.topic], '"' + r.text + '"'].join(","),
+        [r.date, r.score, r.label, '"' + r.text + '"'].join(","),
       ),
     ].join("\r\n");
     const link = document.createElement("a");
@@ -125,12 +145,9 @@ export default function init() {
   }
   get("chat").onclick = () => switchTab(true);
   get("insights").onclick = () => switchTab(false);
-  const reasonLabels = [
-    t("Talla o medidas", "Size or measurements"),
-    t("Defecto de fabricación", "Manufacturing defect"),
+  const otherReasons = [
     t("Producto distinto al solicitado", "Wrong item received"),
     t("Daño durante la entrega", "Damage in transit"),
-    t("Diferencia con la publicación", "Listing discrepancy"),
     t("Cambio de opinión", "Change of mind"),
   ];
 
@@ -177,10 +194,13 @@ export default function init() {
     turn.className = "review-chat-turn";
     const prompt = el("p", "");
     prompt.className = "review-chat-question";
-    prompt.append(el("b", t("Equipo comercial", "Sales team")), document.createTextNode(question));
+    prompt.append(el("b", t("Usuario", "User")), document.createTextNode(question));
     const answer = el("div", "");
     answer.className = "review-chat-answer";
-    answer.append(el("b", t("Asistente", "Assistant")), ...paragraphs.map((text) => el("p", text)));
+    const assistant = el("b", t("Asistente", "Assistant"));
+    assistant.className = "review-assistant-name";
+    assistant.prepend(get<HTMLTemplateElement>("review-sparkles").content.cloneNode(true));
+    answer.append(assistant, ...paragraphs.map((text) => el("p", text)));
     turn.append(prompt, answer);
     return turn;
   }
@@ -244,11 +264,12 @@ export default function init() {
       return Array.from({ length: count }, (_, i): Review => {
         const date = new Date(Date.UTC(2025, month, 1 + Math.floor(i * days / count)))
           .toISOString().slice(0, 10);
-        const topic = (i + month) % names.length;
+        const topic = (i + month) % product.themes.length;
         const variation = (i * 13 + month * 7 + Math.floor(i / 4)) % 11;
         const baseScore = 1 + Math.floor(variation / 2.3);
         const score = Math.min(5, Math.max(1, baseScore + product.scoreBiasByTopic[topic]));
-        return { date, topic, score, text: product.comments[topic][score >= 4 ? 0 : 1] };
+        const feedback = score >= 4 ? product.themes[topic].positive : product.themes[topic].negative;
+        return { date, topic, score, label: feedback.label, text: feedback.quote };
       });
     }).filter((row) => inRange(row.date));
     if (!rows.length) {
@@ -270,35 +291,34 @@ export default function init() {
       stat(t("Subcategoría", "Subcategory"), product.subcategory),
       stat(t("Marca", "Brand"), product.brand),
     );
-    const themes = names.map((name, index) => {
+    const themes = product.themes.map((theme, index) => {
       const matches = rows.filter((row) => row.topic === index);
       return {
-        name,
-        action: actions[index],
+        ...theme,
         strengths: matches.filter((row) => row.score >= 4),
         concerns: matches.filter((row) => row.score <= 3),
       };
     });
-    const positive = themes.reduce((sum, theme) => sum + theme.strengths.length, 0);
     const ranked = (key: "strengths" | "concerns") =>
       themes.filter((theme) => theme[key].length).sort((a, b) => b[key].length - a[key].length);
     const priorities = ranked("concerns");
     const priority = priorities[0];
     const breakdown = el("div", "");
     breakdown.className = "review-findings";
-    for (const [key, heading] of [
-      ["strengths", t("Lo que valoran los clientes", "What customers value")],
-      ["concerns", t("Qué conviene revisar", "What to investigate")],
+    for (const [key, sentiment, heading] of [
+      ["concerns", "negative", t("Qué conviene revisar", "What to investigate")],
+      ["strengths", "positive", t("Lo que valoran los clientes", "What customers value")],
     ] as const) {
       const panel = el("div", "");
       panel.className = "review-finding";
+      if (sentiment === "negative") panel.classList.add("review-finding-concerns");
       panel.append(el("h4", heading));
       const list = el("ol", "");
       for (const theme of ranked(key)) {
         const entries = theme[key];
         const item = el("li", "");
         item.append(
-          el("strong", theme.name + " · " + entries.length),
+          el("strong", theme[sentiment].label + " · " + entries.length),
           el("span", t(`«${entries[0].text}»`, `“${entries[0].text}”`)),
         );
         list.append(item);
@@ -311,31 +331,18 @@ export default function init() {
     const topics = get("topics");
     topics.replaceChildren(
       el("h4", t("Hallazgos del período", "Findings for this period")),
-      el("p", t(
-        `${positive} de ${rows.length} reseñas tienen 4 o 5 estrellas. Cada reseña se asigna a un tema principal.`,
-        `${positive} of ${rows.length} reviews have 4 or 5 stars. Each review is assigned to one main topic.`,
-      )),
       breakdown,
     );
     if (priority) {
       const nextAction = el("p", t(
-        `Primera acción sugerida · ${priority.name} reúne ${priority.concerns.length} reseñas de 1 a 3 estrellas. ${priority.action}`,
-        `Suggested first action · ${priority.name} has ${priority.concerns.length} reviews rated 1 to 3 stars. ${priority.action}`,
+        `Primera acción sugerida · ${priority.negative.label} reúne ${priority.concerns.length} reseñas de 1 a 3 estrellas. ${priority.negative.action}`,
+        `Suggested first action · ${priority.negative.label} has ${priority.concerns.length} reviews rated 1 to 3 stars. ${priority.negative.action}`,
       ));
       nextAction.className = "review-priority";
       topics.append(nextAction);
     }
-    for (const theme of themes) {
-      const detail = el("details", "");
-      detail.append(el("summary", theme.name), el("p", t(
-        `${theme.strengths.length} reseñas de 4 o 5 estrellas y ${theme.concerns.length} de 1 a 3 estrellas.`,
-        `${theme.strengths.length} reviews rated 4 or 5 stars and ${theme.concerns.length} rated 1 to 3 stars.`,
-      )));
-      if (theme.concerns.length) detail.append(el("p", theme.action));
-      topics.append(detail);
-    }
-
     // Generate a separate set of orders. Each returned order has exactly one reason.
+    const reasonLabels = [...product.themes.map((theme) => theme.negative.label), ...otherReasons];
     const reasons = reasonLabels.map(() => 0);
     const reasonMix = sofa ? [0, 1, 1, 2, 3, 3, 4, 5, 4, 0] : [0, 0, 0, 1, 2, 3, 4, 5, 1, 4];
     let orderSerial = 0;
@@ -362,13 +369,13 @@ export default function init() {
     const conversation = get("answers");
     conversation.replaceChildren();
     if (priority) conversation.append(exchange(
-      t("¿Qué debería revisar primero el equipo comercial?", "What should the sales team investigate first?"),
+      t("¿Qué debería revisar primero?", "What should I check first?"),
       [
         t(
-          `Empezaría por ${priority.name.toLowerCase()}. Aparece en ${priority.concerns.length} reseñas de 1 a 3 estrellas del período. Por ejemplo, «${priority.concerns[0].text}».`,
-          `I would start with ${priority.name.toLowerCase()}. It appears in ${priority.concerns.length} reviews rated 1 to 3 stars in this period. For example, “${priority.concerns[0].text}”`,
+          `Empezaría por este hallazgo: ${priority.negative.label}. Aparece en ${priority.concerns.length} reseñas de 1 a 3 estrellas del período. Una de ellas dice: «${priority.concerns[0].text}»`,
+          `I would start with this finding: ${priority.negative.label}. It appears in ${priority.concerns.length} reviews rated 1 to 3 stars this period. One customer wrote: “${priority.concerns[0].text}”`,
         ),
-        priority.action,
+        priority.negative.action,
       ],
     ));
     conversation.append(
@@ -379,14 +386,12 @@ export default function init() {
           `The ${orders} simulated orders include ${returns} returns and ${cancelled} cancellations. Among the returns, “${reasonLabels[topReason]}” had ${reasons[topReason]} cases, the highest count in this period.`,
         ) : t("No se registraron devoluciones simuladas en este período.", "There were no simulated returns in this period.")],
       ),
-      exchange(
-        t("¿Sabemos si las quejas en reseñas provocaron las devoluciones?", "Do we know if complaints in reviews led to returns?"),
-        [t(
-          "El análisis muestra los temas de las reseñas y los motivos registrados en las órdenes. Para evaluar esa relación habría que vincular cada reseña con la orden correspondiente y verificar el motivo de devolución.",
-          "The analysis shows review themes and reasons recorded on orders. To assess that relationship, link each review to its order and verify the recorded return reason.",
-        )],
-      ),
     );
+    const followUp = priorities.slice(1);
+    if (followUp.length) conversation.append(exchange(
+      t("¿Qué otras mejoras podemos gestionar?", "What other improvements can we make?"),
+      followUp.map(({ negative }) => negative.label + " · " + negative.action),
+    ));
     switchTab(false);
     distribution(
       "scores",

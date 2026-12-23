@@ -1,0 +1,96 @@
+---
+import { ClipboardList, Ruler, X } from "lucide-astro";
+import { pastPurchases, sizeChart } from "./size-data";
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const dateFormat = new Intl.DateTimeFormat(t("es-CL", "en-US"), { dateStyle: "medium", timeZone: "UTC" });
+---
+
+<dialog class="size-guide" aria-label={t("Guía de tallas", "Size guide")}>
+  <div class="size-guide-header">
+    <h3>{t("Encuentra tu talla", "Find your size")}</h3>
+    <form method="dialog">
+      <button aria-label={t("Cerrar", "Close")}><X size={20} aria-hidden="true" /></button>
+    </form>
+  </div>
+  <div class="tabs" role="group" aria-label={t("Vista de tallas", "Size guide view")}>
+    <button type="button" id="history" aria-controls="fit">{t("Sugerencia de talla", "Size recommendation")}</button>
+    <button type="button" id="table" aria-controls="measure">{t("Tabla de tallas", "Size chart")}</button>
+  </div>
+  <form id="fit">
+    <div id="fit-inputs">
+    <div class="size-methods" role="group" aria-label={t("Referencia para el cálculo", "Sizing reference")}>
+      <button type="button" id="use-history" aria-pressed="true"><ClipboardList size={16} aria-hidden="true" />{t("Compras anteriores", "Past purchases")}</button>
+      <button type="button" id="use-manual" aria-pressed="false"><Ruler size={16} aria-hidden="true" />{t("Mis medidas", "My measurements")}</button>
+    </div>
+    <fieldset id="purchases">
+      <legend class="size-sr-only">{t("Prendas de referencia", "Reference items")}</legend>
+      <p>{t("Selecciona las prendas que te quedan bien. Usaremos sus medidas como referencia.", "Select items that fit you well. We’ll use their measurements as a reference.")}</p>
+      <div class="size-purchases">
+        {pastPurchases.map((item, index) => (
+          <label class="past">
+            <input type="checkbox" value={index} />
+            <span class:list={["photo", "past-photo", item.photo]} aria-hidden="true"></span>
+            <span class="past-copy">
+              <strong>{item.fit[lang ? 1 : 0]} {item.name} · {t("Talla", "Size")} {item.label}</strong>
+              <small>{t("Comprado en", "Purchased at")} {item.shop}</small>
+              <small><time datetime={item.date}>{dateFormat.format(new Date(item.date))}</time> · {t("Vendido por", "Sold by")} {item.seller}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset id="manual" hidden disabled>
+      <legend class="size-sr-only">{t("Medidas en centímetros", "Measurements in centimeters")}</legend>
+      <p>{t("Mide la cintura en su parte más estrecha y la cadera en la más ancha.", "Measure the narrowest part of your waist and the widest part of your hips.")}</p>
+      <div class="fields">
+        <label>{t("Cintura", "Waist")} (cm)
+          <input id="waist" type="number" min="64" max="90" step="0.1" placeholder="73" inputmode="decimal" required />
+        </label>
+        <label>{t("Cadera", "Hips")} (cm)
+          <input id="hip" type="number" min="94" max="120" step="0.1" placeholder="103" inputmode="decimal" required />
+        </label>
+      </div>
+    </fieldset>
+    <label>
+      {t("¿Cómo te gusta el calce?", "Preferred fit")}
+      <select id="ease">
+        <option value="0">{t("Regular", "Regular")}</option>
+        <option value="2">{t("Holgado", "Relaxed")}</option>
+        <option value="-2">{t("Ajustado", "Snug")}</option>
+      </select>
+    </label>
+    <button class="primary" type="submit" id="estimate">{t("Calcular mi talla", "Estimate my size")}</button>
+    <p id="recommend" role="status"></p>
+    </div>
+    <section id="fit-result" hidden aria-labelledby="fit-result-title">
+      <div class="size-result-heading">
+        <div>
+          <h4 id="fit-result-title">{t("Para este producto, te recomendamos", "Recommended for this product")}</h4>
+          <small id="fit-reference"></small>
+        </div>
+        <strong id="fit-size"></strong>
+      </div>
+      <div class="size-fit-scale" aria-hidden="true">
+        <div class="size-fit-labels"><small>← {t("Ajustado", "Snug")}</small><small>{t("Holgado", "Relaxed")} →</small></div>
+        <div class="size-track"><span id="fit-marker"><span class="fit-marker-label">{t("Tú", "You")}</span></span></div>
+        <div id="fit-labels"></div>
+      </div>
+      <button type="button" class="primary" id="apply-size">{t("Usar talla sugerida", "Use suggested size")}</button>
+      <button type="button" id="edit-fit">{t("Editar selección o medidas", "Edit selection or measurements")}</button>
+    </section>
+  </form>
+  <div id="measure" hidden>
+    <table>
+      <caption>{t("Tabla Basement · medidas en cm", "Basement size chart · measurements in cm")}</caption>
+      <thead>
+        <tr><th scope="col">{t("Talla", "Size")}</th><th scope="col">{t("Cintura", "Waist")}</th><th scope="col">{t("Cadera", "Hips")}</th></tr>
+      </thead>
+      <tbody>
+        {sizeChart.map(({ label, waist, hip }) => (
+          <tr><th scope="row">{label}</th><td>{waist - 1}–{waist + 1}</td><td>{hip - 1}–{hip + 1}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</dialog>

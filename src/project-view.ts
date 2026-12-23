@@ -1,6 +1,7 @@
 import setupReviews from "./reviews";
 import setupShop from "./shopping";
 import setupDashboard from "./simulate";
+import "./size-logic";
 
 function initDemo(root: HTMLElement, reset: () => void) {
   if (root.querySelector(".reviews")) setupReviews();
@@ -11,6 +12,7 @@ function initDemo(root: HTMLElement, reset: () => void) {
 const sheet = document.querySelector<HTMLDialogElement>("#project-view");
 if (sheet) {
   const content = sheet.querySelector<HTMLElement>(".project-content")!;
+  const navigation = sheet.querySelector<HTMLElement>(".project-nav")!;
   const title = document.title;
   const back = sheet.querySelector<HTMLAnchorElement>(".back-projects")!;
   const steps = [...sheet.querySelectorAll<HTMLAnchorElement>("[data-project-step]")];
@@ -25,6 +27,9 @@ if (sheet) {
     templates.set(card.href, template);
   }
   let source: HTMLAnchorElement | null = null;
+  let changingProject = false;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const easeOut = "cubic-bezier(.22, 1, .36, 1)";
 
   function openProject(template: HTMLTemplateElement) {
     const slug = template.dataset.project!;
@@ -38,7 +43,13 @@ if (sheet) {
     const current = cards.findIndex((card) => card.id === "card-" + slug);
     for (const step of steps) {
       const direction = step.dataset.projectStep === "previous" ? -1 : 1;
-      const target = cards[(current + direction + cards.length) % cards.length];
+      const target = cards[current + direction];
+      step.hidden = !target;
+      if (!target) {
+        step.removeAttribute("href");
+        step.removeAttribute("title");
+        continue;
+      }
       step.href = target.href;
       step.title = target.querySelector("h3")!.textContent!.trim();
     }
@@ -72,14 +83,55 @@ if (sheet) {
   });
 
   for (const step of steps) {
-    step.addEventListener("click", (event) => {
+    step.addEventListener("click", async (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const template = templates.get(step.href);
       if (!template) return;
       event.preventDefault();
-      // Keep one history entry for the project view so Back returns to the grid.
-      history.replaceState({ project: true }, "", step.href);
-      openProject(template);
+      if (changingProject) return;
+
+      const destination = step.href;
+      const currentUrl = location.href;
+      const direction = step.dataset.projectStep === "previous" ? -1 : 1;
+      const animate = !reducedMotion.matches;
+      changingProject = true;
+      try {
+        if (animate) {
+          step.animate(
+            [{ backgroundColor: "#62ead23d", scale: .95 }, { backgroundColor: "#62ead200", scale: 1 }],
+            { duration: 340, easing: easeOut },
+          );
+          const departure = content.animate(
+            [{ opacity: 1, translate: "0" }, { opacity: .45, translate: `${-direction * 14}px` }],
+            { duration: 105, easing: "ease-in", fill: "forwards" },
+          );
+          await departure.finished.catch(() => {});
+          departure.cancel();
+        }
+        if (!sheet.open || location.href !== currentUrl) return;
+
+        const previousWidth = navigation.getBoundingClientRect().width;
+        // Keep one history entry so Back returns to the grid.
+        history.replaceState({ project: true }, "", destination);
+        openProject(template);
+
+        if (animate) {
+          const nextWidth = navigation.getBoundingClientRect().width;
+          if (Math.abs(previousWidth - nextWidth) > 1) {
+            navigation.animate(
+              [{ width: `${previousWidth}px` }, { width: `${nextWidth}px` }],
+              { duration: 280, easing: easeOut },
+            );
+          }
+          const arrival = content.animate(
+            [{ opacity: .45, translate: `${direction * 18}px` }, { opacity: 1, translate: "0" }],
+            { duration: 280, easing: easeOut },
+          );
+          await arrival.finished.catch(() => {});
+        }
+      } finally {
+        changingProject = false;
+      }
     });
   }
   back.addEventListener("click", (event) => {

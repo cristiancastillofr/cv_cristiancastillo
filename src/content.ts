@@ -9,8 +9,8 @@ export const projects = [
     ],
     tools: "Python · Streamlit · Gemini",
     intro: [
-      "La aplicación convierte las reseñas de clientes en acciones concretas para los equipos comerciales. Resume los hallazgos por producto y ayuda a priorizar los casos críticos con información clara.",
-      "The app turns customer reviews into concrete actions for sales teams. It summarizes findings by product and gives teams the information they need to prioritize critical issues.",
+      "Esta herramienta ayuda a los equipos comerciales a identificar qué problemas afectan a cada publicación a partir de las reseñas que dejan los clientes. Así, la información que antes quedaba sin aprovechar se transforma en accionables concretos que el equipo puede usar para priorizar y gestionar mejoras en sus productos.",
+      "This tool helps sales teams use customer reviews to identify issues affecting each product listing. It turns previously untapped feedback into concrete actions teams can use to prioritize and implement product improvements.",
     ],
     detail: [
       "Desarrollé una aplicación que consulta las reseñas por SKU. Gemini resume los comentarios por tema y permite profundizar con preguntas. Aquí puedes comparar dos productos y explorar resúmenes preparados para cada tema.",
@@ -27,8 +27,8 @@ export const projects = [
     ],
     tools: "Figma · UX · Data modeling",
     intro: [
-      "Una tabla de medidas deja al cliente la tarea de decidir qué talla comprar. Diseñé una recomendación personalizada para reducir esa incertidumbre.",
-      "Size charts leave customers to figure out which size to buy. I designed a personalized recommendation to make the choice easier.",
+      "La herramienta recomienda una talla al comparar las medidas de prendas que ya le quedan bien al cliente con la tabla del producto que quiere comprar. También permite ingresar sus propias medidas y ajustar la recomendación según el calce que prefiere.",
+      "The tool recommends a size by comparing measurements from past purchases that fit well with the new product’s size chart. Customers can also enter their own measurements and adjust the recommendation to their preferred fit.",
     ],
     detail: [
       "Diseñé la interfaz y el modelo de datos para cruzar medidas de prendas, compras anteriores y preferencias. La simulación estima la talla de jeans más cercana usando las prendas seleccionadas o las medidas de cintura y cadera.",

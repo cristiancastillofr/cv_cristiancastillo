@@ -1,3 +1,5 @@
+import setupSizeGuide from "./size-guide";
+
 export default function init(reset: () => void) {
   const t = (es: string, en: string) =>
     document.documentElement.lang === "en" ? en : es;
@@ -32,68 +34,25 @@ export default function init(reset: () => void) {
             t("Talla seleccionada · ", "Selected size · ") + button.textContent;
         }),
     );
-    function view(chart: boolean) {
-      get("fit").hidden = chart;
-      get("measure").hidden = !chart;
-      get("history").setAttribute("aria-pressed", String(!chart));
-      get("table").setAttribute("aria-pressed", String(chart));
-      if (!dialog!.open) dialog!.showModal();
-      dialog!.scrollTop = 0;
-    }
-    get("history").onclick = get("suggest").onclick = () => view(false);
-    get("table").onclick = get("guide").onclick = () => view(true);
-    const output = get("recommend");
-    get("fit").oninput = () => output.replaceChildren();
-    get("manual").ontoggle = () => output.replaceChildren();
-    get("estimate").onclick = () => {
-      const checks = Array.from(
-        document.querySelectorAll<HTMLInputElement>(".past input:checked"),
-        (input) => Number(input.value),
-      );
-      let size = 0;
-      if (get<HTMLDetailsElement>("manual").open) {
-        const [waist, hip] = Array.from(
-          document.querySelectorAll<HTMLInputElement>("#manual input"),
-          (field) => field.valueAsNumber,
-        );
-        if (!(waist >= 64 && waist <= 90 && hip >= 94 && hip <= 120)) {
-          output.textContent = t(
-            "Medidas fuera del rango de la tabla. Revisa ambas medidas.",
-            "Outside the size chart. Check both measurements.",
-          );
-          return;
-        }
-        size = 36 + Math.max(waist - 65, hip - 95) / 2;
-      } else if (checks.length) {
-        size = checks.reduce((sum, n) => sum + n, 0) / checks.length;
-      } else {
-        output.textContent = t(
-          "Elige al menos una prenda o ingresa tus medidas.",
-          "Choose an item or enter your measurements.",
-        );
-        return;
-      }
-      const index = Math.max(
-        0,
-        Math.min(
-          6,
-          Math.round(
-            (size - 36 + Number(get<HTMLSelectElement>("ease").value)) / 2,
-          ),
-        ),
-      );
-      const use = document.createElement("button");
-      use.className = "primary";
-      use.textContent =
-        t("Usar talla sugerida · ", "Use suggested size · ") +
-        sizes[index].textContent;
-      use.onclick = () => {
-        sizes[index].click();
-        dialog.close();
-      };
-      output.replaceChildren(use);
-      use.focus();
+    const guide = setupSizeGuide(dialog, (index) => sizes[index].click());
+    const suggest = get<HTMLButtonElement>("suggest");
+    const callout = suggest.closest<HTMLElement>(".size-cta")!;
+    const observer = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? new IntersectionObserver(([entry], observer) => {
+          if (!suggest.isConnected) {
+            observer.disconnect();
+            return;
+          }
+          callout.classList.toggle("size-callout", entry.intersectionRatio >= 0.8);
+        }, { threshold: 0.8 })
+      : undefined;
+    observer?.observe(suggest);
+    suggest.onclick = () => {
+      observer?.disconnect();
+      callout.classList.remove("size-callout");
+      guide.show(false);
     };
+    get("guide").onclick = () => guide.show(true);
   } else {
     const reason = get<HTMLSelectElement>("reason");
     const subs = Array.from(document.querySelectorAll<HTMLElement>(".sub"));

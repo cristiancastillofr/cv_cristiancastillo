@@ -1,14 +1,10 @@
 ---
 import "./lab.css";
+import cursorHand from "./cursor-hand.svg?url";
+import SizeGuide from "./SizeGuide.astro";
+import { sizeChart } from "./size-data";
 const { lang, sizing } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
-const sizes = [36, 38, 40, 42, 44, 46, 48];
-const history = [
-  "Americanino · 38",
-  "Levi’s 511 · 44",
-  "Mango Matilda · 40",
-  "Sybilla Skinny · 38",
-];
 const reasons = [
   [
     t("Problemas con la fecha de entrega", "Delivery date issues"),
@@ -67,125 +63,23 @@ const reasons = [
           </div>
           <b>{t("Talla", "Size")}</b>
           <div class="choices">
-            {sizes.map((n) => (
+            {sizeChart.map(({ label }) => (
               <button class="size" aria-pressed="false">
-                {n}
+                {label}
               </button>
             ))}
           </div>
           <button id="guide">{t("Tabla de tallas", "Size chart")}</button>
-          <button class="primary" id="suggest">
-            {t("Encuentra tu talla", "Find your size")}
-          </button>
+          <div class="size-cta">
+            <button class="primary" id="suggest">
+              {t("Encuentra tu talla", "Find your size")}
+            </button>
+            <img class="size-cta-pointer" src={cursorHand} width="30" height="30" alt="" />
+          </div>
           <div id="chosen" aria-live="polite"></div>
         </div>
       </div>
-      <dialog aria-label={t("Guía de tallas", "Size guide")}>
-        <form method="dialog">
-          <button style="float:right" aria-label={t("Cerrar", "Close")}>
-            ✕
-          </button>
-        </form>
-        <div class="tabs">
-          <button id="history">
-            {t("Sugerencia de talla", "Size recommendation")}
-          </button>
-          <button id="table">{t("Tabla de tallas", "Size chart")}</button>
-        </div>
-        <div id="fit">
-          <p>
-            {t(
-              "Selecciona los jeans que te quedan bien. Usaremos sus medidas como referencia.",
-              "Select jeans that fit you well. We’ll use their measurements as a reference.",
-            )}
-          </p>
-          {history.map((name, i) => (
-            <label class="past">
-              <input type="checkbox" value={[38, 44, 40, 38][i]} />
-              <div class:list={["photo", { black: i === 0 }]}></div>
-              <div>
-                {name}
-                <br />
-                <small>
-                  {["Parque Arauco", "Online", "Online", "Plaza Egaña"][i]}
-                </small>
-              </div>
-            </label>
-          ))}
-          <details id="manual">
-            <summary>
-              {t(
-                "Prefiero ingresar mis medidas",
-                "Enter my measurements instead",
-              )}
-            </summary>
-            <div class="fields">
-              {[t("Cintura", "Waist"), t("Cadera", "Hips")].map((label, i) => (
-                <label>
-                  {label} (cm)
-                  <input
-                    type="number"
-                    min="50"
-                    max="160"
-                    value={i ? 103 : 73}
-                  />
-                </label>
-              ))}
-            </div>
-          </details>
-          <label>
-            {t("¿Cómo te gusta el calce?", "Preferred fit")}
-            <select id="ease">
-              <option value="0">{t("Regular", "Regular")}</option>
-              <option value="2">{t("Holgado", "Relaxed")}</option>
-              <option value="-2">{t("Ajustado", "Snug")}</option>
-            </select>
-          </label>
-          <button class="primary" id="estimate">
-            {t("Calcular mi talla", "Estimate my size")}
-          </button>
-          <div id="recommend" role="status"></div>
-        </div>
-        <div id="measure" hidden>
-          <h3>BASEMENT</h3>
-          <table>
-            <thead>
-              <tr>
-                {[
-                  t("Talla", "Size"),
-                  t("Cintura", "Waist"),
-                  t("Cadera", "Hips"),
-                  t("Muslo", "Thigh"),
-                ].map((h) => (
-                  <th>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sizes.map((n, i) => (
-                <tr>
-                  <td>{n}</td>
-                  <td>
-                    {64 + i * 4}–{66 + i * 4}
-                  </td>
-                  <td>
-                    {94 + i * 4}–{96 + i * 4}
-                  </td>
-                  <td>
-                    {55 + i * 2}–{56 + i * 2}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>
-            {t(
-              "Medidas de referencia en cm. Mide la cintura en su parte más estrecha y la cadera en la más ancha.",
-              "Sample measurements in cm. Measure the narrowest part of your waist and the widest part of your hips.",
-            )}
-          </p>
-        </div>
-      </dialog>
+      <SizeGuide lang={lang} />
     </>
   ) : (
     <>

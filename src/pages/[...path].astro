@@ -52,6 +52,11 @@ const description =
 <!doctype html>
 <html lang={t("es", "en")}>
   <head>
+    {project && (
+      <style is:inline media="(prefers-reduced-motion: no-preference)">
+        @view-transition { navigation: auto; }
+      </style>
+    )}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>

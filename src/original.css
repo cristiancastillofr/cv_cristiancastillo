@@ -174,7 +174,7 @@ time {
   .hero-actions,
   .bar .logo,
   .status,
-  .dock {
+  .dock:not(.project-nav) {
     animation: arrive 850ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .hero h1 span:nth-child(2) {
@@ -186,7 +186,7 @@ time {
   .hero-actions {
     animation-delay: 260ms;
   }
-  .dock {
+  .dock:not(.project-nav) {
     animation-delay: 320ms;
   }
 }
@@ -326,8 +326,19 @@ html:has(#project-view[open]) {
   #project-view[open] .project-content {
     animation: arrive 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  .project-nav.dock {
-    animation: arrive 0.32s ease-out backwards;
+  body:not(.landing) .project-nav {
+    view-transition-name: project-navigation;
+  }
+  ::view-transition-group(project-navigation) {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+  ::view-transition-new(project-navigation),
+  ::view-transition-old(project-navigation) {
+    animation: none;
+  }
+  ::view-transition-old(project-navigation) {
+    opacity: 0;
   }
 }
 body:not(.landing),
