@@ -100,24 +100,6 @@ export default function init() {
           );
           break;
         }
-        case "postventa": {
-          const [gross, cancel, returns] = index ? [80, 5, 2] : [120, 6, 12];
-          add(
-            "h3",
-            t("Venta neta", "Net sales") +
-              " · CLP " +
-              (gross - cancel - returns) +
-              " M",
-          );
-          chart(
-            t(
-              "Venta bruta,Cancelaciones,Devoluciones",
-              "Gross sales,Cancellations,Returns",
-            ).split(","),
-            [gross, cancel, returns],
-            " M",
-          );
-        }
       }
     }
     demo.addEventListener("input", render);

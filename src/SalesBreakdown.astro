@@ -1,0 +1,64 @@
+---
+interface Props {
+  lang: number;
+  category: {
+    name: string;
+    loss: number;
+    avoidable: number;
+    groups: { name: string; loss: number; avoidable: number }[];
+  };
+  amount: (value: number) => string;
+}
+const { lang, category, amount } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const height = 180;
+const scale = 88 / category.loss;
+const sources = [
+  { label: t("Evitable", "Preventable"), value: category.avoidable, center: 48, tone: "net" },
+  { label: t("Resto", "Other"), value: category.loss - category.avoidable, center: 132, tone: "other" },
+];
+const sourceOffsets = sources.map(({ center, value }) => center - value * scale / 2);
+const flows = category.groups.map((group, i) => {
+  const center = (i + .5) * height / category.groups.length;
+  let targetTop = center - group.loss * scale / 2;
+  const ribbons = [group.avoidable, group.loss - group.avoidable].map((value, j) => {
+    const thickness = value * scale;
+    const from = sourceOffsets[j];
+    const to = targetTop;
+    sourceOffsets[j] += thickness;
+    targetTop += thickness;
+    return {
+      ...sources[j],
+      value,
+      path: `M 4 ${from} C 71 ${from}, 109 ${to}, 176 ${to} V ${to + thickness} C 109 ${to + thickness}, 71 ${from + thickness}, 4 ${from + thickness} Z`,
+    };
+  });
+  return { ...group, center, ribbons };
+});
+const position = (center: number) => `--node-top:${center / height * 100}%`;
+---
+
+<div class="sales-flow-heading"><strong>{category.name}</strong><b>{amount(category.loss)}</b></div>
+<div class="sales-flow">
+  <div class="sales-flow-labels sales-flow-sources">
+    {sources.map(({ label, value, center, tone }) => (
+      <div class={`sales-flow-node sales-${tone}`} style={position(center)}><span>{label}</span><b>{amount(value)}</b></div>
+    ))}
+  </div>
+  <svg class="sales-flow-ribbons" viewBox={`0 0 180 ${height}`} preserveAspectRatio="none" aria-hidden="true">
+    {flows.map(({ name, ribbons }) => (
+      <g>
+        {ribbons.map(({ label, tone, path, value }) => (
+          <path class={`sales-${tone}`} d={path}><title>{`${name} · ${label} ${amount(value)}`}</title></path>
+        ))}
+      </g>
+    ))}
+  </svg>
+  <ul class="sales-flow-labels sales-flow-targets">
+    {flows.map(({ name, loss, avoidable, center }) => (
+      <li class="sales-flow-node" style={position(center)}>
+        <span>{name}</span><b>{amount(loss)}</b><small>{amount(avoidable)} {t("evitables", "preventable")}</small>
+      </li>
+    ))}
+  </ul>
+</div>

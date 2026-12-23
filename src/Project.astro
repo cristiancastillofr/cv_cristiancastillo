@@ -5,11 +5,13 @@ import Shop from "./Shop.astro";
 import SizeLogic from "./SizeLogic.astro";
 import Reviews from "./Reviews.astro";
 import AfterSales from "./AfterSales.astro";
+import Sales from "./Sales.astro";
 const { project, lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const index = projects.findIndex((item) => item.slug === project.slug);
 const sizing = project.slug === "proyecto-sugerencia-tallas";
 const afterSales = project.slug === "proyecto-cx-postventa";
+const sales = project.slug === "postventa";
 const objectives = sizing ? [
   [t("Reducir devoluciones por talla", "Reduce size-related returns"), t("Estimar las medidas con prendas que ya le quedan bien al cliente, aunque sus tallas varíen entre marcas.", "Estimate measurements from items that already fit the customer, even when their sizes vary by brand.")],
   [t("Incentivar la venta", "Encourage purchases"), t("Reducir fricciones ayudando al cliente a elegir una talla con mayor confianza antes de comprar.", "Reduce friction by helping customers choose a size with greater confidence before buying.")],
@@ -18,6 +20,10 @@ const objectives = sizing ? [
   [t("Reducir cancelaciones y devoluciones", "Reduce cancellations and returns"), t("Hacer el proceso más intuitivo y ofrecer alternativas que resuelvan el problema sin necesidad de cancelar o devolver el producto.", "Make the process easier to use and offer alternatives that resolve the issue without cancelling or returning the item.")],
   [t("Mejorar la calidad de los datos", "Improve data quality"), t("Guiar al cliente hacia el motivo que realmente explica su solicitud, para reducir las selecciones hechas al azar.", "Guide customers to the reason that best explains their request, reducing arbitrary selections.")],
   [t("Aprovechar las capacidades existentes", "Use existing capabilities"), t("Usar soluciones que ya están disponibles para evitar pérdidas de venta.", "Use solutions that are already available to prevent lost sales.")],
+] : sales ? [
+  [t("Unificar la vista comercial", "Unify sales reporting"), t("Reunir venta bruta, venta neta, cancelaciones y devoluciones para entender cómo se compone el resultado.", "Bring gross sales, net sales, cancellations and returns together to explain how the overall result is calculated.")],
+  [t("Detectar cambios en el tiempo", "Track changes over time"), t("Seguir la evolución mensual y distinguir si una caída en la venta neta viene de cancelaciones, devoluciones o menor venta bruta.", "Track monthly trends and distinguish whether a drop in net sales comes from cancellations, returns or lower gross sales.")],
+  [t("Priorizar oportunidades de mejora", "Prioritize improvements"), t("Desglosar la pérdida por categoría y motivo para focalizar el trabajo con los equipos comerciales y operativos.", "Break down sales losses by category and reason to focus work with sales and operations teams.")],
 ] : project.slug === "proyecto-reviews-llm" ? [
   [t("Identificar problemas específicos", "Identify specific issues"), t("Detectar temas recurrentes por producto, como problemas de precio, errores en la ficha o fallas de calidad.", "Detect recurring issues by product, such as pricing concerns, listing errors, or quality problems.")],
   [t("Automatizar el análisis de reseñas", "Automate review analysis"), t("Aprovechar información que ya existe sin revisar manualmente grandes volúmenes de comentarios.", "Use existing feedback without manually reading large volumes of reviews.")],
@@ -54,6 +60,8 @@ const objectives = sizing ? [
     </>
   ) : afterSales ? (
     <AfterSales lang={lang} />
+  ) : sales ? (
+    <Sales lang={lang} />
   ) : (
     <Demo slug={project.slug} lang={lang} />
   )}

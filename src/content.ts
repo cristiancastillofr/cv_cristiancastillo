@@ -63,8 +63,8 @@ export const projects = [
     ],
     tools: "Looker Studio · SQL",
     intro: [
-      "Preparé reportes para que los equipos comerciales pudieran explicar la diferencia entre la venta bruta y la venta neta.",
-      "I built reports to help commercial teams explain the gap between gross and net sales.",
+      "Diseñé un tablero para que los equipos comerciales puedan seguir la evolución de la venta bruta y neta, y entender cuánto de la diferencia se explica por cancelaciones y devoluciones. La vista por categoría permite identificar pérdidas evitables y decidir dónde actuar primero.",
+      "I designed a dashboard so sales teams can track gross and net sales over time and understand how much of the gap comes from cancellations and returns. A breakdown by category helps identify preventable losses and decide where to act first.",
     ],
     detail: [
       "Separé cancelaciones y devoluciones por departamento comercial. Compara las categorías y revisa qué parte de la venta se pierde por cada motivo. Cifras en millones de pesos chilenos.",

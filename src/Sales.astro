@@ -1,0 +1,254 @@
+---
+import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Boxes, Focus, LampDesk, Layers3, Minus, PackageCheck, PackageX, Pause, Play, Ruler, Shirt, Sparkles, TrendingUp, Truck } from "lucide-astro";
+import SalesBreakdown from "./SalesBreakdown.astro";
+import SalesTrend from "./SalesTrend.astro";
+import "./sales.css";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const locale = lang ? "en-US" : "es-CL";
+const number = new Intl.NumberFormat(locale).format;
+const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format;
+const signedPercent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }).format;
+const signedNumber = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" }).format;
+const amount = (value: number) => `$${number(value)} M`;
+const labels = {
+  gross: t("Venta bruta", "Gross sales"),
+  net: t("Venta neta", "Net sales"),
+  loss: t("Gap de venta neta", "Net sales gap"),
+  cancel: t("Cancelaciones", "Cancellations"),
+  returns: t("Devoluciones", "Returns"),
+};
+// Each row is [gross sales, cancellations, returns, preventable losses] in CLP millions.
+const categories = [
+  {
+    name: t("Muebles dormitorio", "Bedroom furniture"),
+    rows: [[120, 6, 9, 10], [128, 7, 10, 11], [142, 8, 11, 13], [136, 16, 13, 21], [160, 11, 14, 17], [174, 8, 11, 12]],
+    subcategories: [[t("Camas y colchones", "Beds and mattresses"), 69, 47], [t("Clósets", "Wardrobes"), 33, 22], [t("Cómodas y veladores", "Dressers and nightstands")]],
+    causes: [[t("Daño en despacho", "Delivery damage"), 53], [t("Demora de entrega", "Delivery delays"), 31]],
+    icon: PackageX,
+    action: t("Revisar embalajes por proveedor y contrastar los reclamos con las rutas de entrega.", "Review packaging by supplier and compare damage reports across delivery routes."),
+  },
+  {
+    name: t("Calzado", "Footwear"),
+    rows: [[156, 5, 10, 9], [143, 4, 11, 8], [170, 6, 13, 11], [155, 5, 14, 11], [184, 6, 15, 13], [196, 6, 12, 10]],
+    subcategories: [[t("Zapatillas", "Sneakers"), 51, 31], [t("Calzado casual", "Casual shoes"), 35, 20], [t("Botas y botines", "Boots and ankle boots")]],
+    causes: [[t("Talla incorrecta", "Incorrect size"), 45], [t("Ficha imprecisa", "Inaccurate listing"), 17]],
+    icon: Ruler,
+    action: t("Validar las medidas de las tallas con más devoluciones y corregir las fichas que presentan diferencias.", "Validate measurements for the most returned sizes and correct listings with discrepancies."),
+  },
+  {
+    name: t("Tecnología", "Technology"),
+    rows: [[180, 7, 4, 6], [192, 7, 5, 7], [190, 6, 5, 7], [203, 14, 6, 13], [229, 9, 6, 9], [235, 7, 5, 6]],
+    subcategories: [[t("Computación", "Computing"), 36, 23], [t("Telefonía", "Mobile phones"), 30, 17], [t("Accesorios", "Accessories")]],
+    causes: [[t("Quiebre de stock", "Stockouts"), 34], [t("Ficha imprecisa", "Inaccurate listing"), 14]],
+    icon: Boxes,
+    action: t("Cruzar las cancelaciones con el inventario disponible y ajustar las alertas de stock en los SKU más afectados.", "Compare cancellations against available inventory and adjust stock alerts for the most affected SKUs."),
+  },
+  {
+    name: t("Línea blanca", "Major appliances"),
+    rows: [[112, 4, 3, 4], [118, 5, 3, 5], [124, 6, 4, 6], [132, 8, 5, 9], [147, 7, 4, 7], [156, 6, 4, 6]],
+    subcategories: [[t("Refrigeración", "Refrigeration"), 29, 19], [t("Lavado", "Laundry"), 21, 13], [t("Cocina", "Cooking")]],
+    causes: [[t("Demora de entrega", "Delivery delays"), 26], [t("Daño en despacho", "Delivery damage"), 11]],
+    icon: Truck,
+    action: t("Revisar la promesa por zona y ajustar los cupos donde se repiten las cancelaciones por atraso.", "Review delivery promises by area and adjust capacity where delays repeatedly cause cancellations."),
+  },
+  {
+    name: t("Vestuario", "Apparel"),
+    rows: [[126, 5, 10, 8], [140, 6, 9, 9], [148, 5, 11, 10], [152, 8, 13, 13], [166, 6, 14, 13], [175, 7, 13, 12]],
+    subcategories: [[t("Vestuario mujer", "Womenswear"), 48, 31], [t("Vestuario hombre", "Menswear"), 34, 21], [t("Vestuario infantil", "Kidswear")]],
+    causes: [[t("Talla incorrecta", "Incorrect size"), 41], [t("Ficha imprecisa", "Inaccurate listing"), 24]],
+    icon: Shirt,
+    action: t("Comparar el calce declarado por marca con las devoluciones por talla y priorizar la corrección de las fichas con más casos.", "Compare each brand’s stated fit with size-related returns and prioritize corrections to the listings with the most cases."),
+  },
+  {
+    name: t("Deportes", "Sporting goods"),
+    rows: [[84, 3, 5, 5], [92, 4, 5, 5], [101, 4, 6, 6], [105, 7, 7, 9], [115, 5, 7, 8], [122, 4, 6, 6]],
+    subcategories: [[t("Fitness", "Fitness"), 28, 18], [t("Aire libre", "Outdoor"), 20, 12], [t("Ciclismo", "Cycling")]],
+    causes: [[t("Quiebre de stock", "Stockouts"), 24], [t("Demora de entrega", "Delivery delays"), 15]],
+    icon: PackageCheck,
+    action: t("Cruzar el inventario publicado con el disponible para despacho en los productos de mayor rotación.", "Compare listed inventory with stock available to ship for the fastest-selling items."),
+  },
+  {
+    name: t("Belleza", "Beauty"),
+    rows: [[61, 2, 3, 3], [65, 2, 4, 3], [75, 3, 5, 5], [77, 3, 5, 5], [88, 4, 6, 6], [94, 3, 5, 5]],
+    subcategories: [[t("Cuidado facial", "Skin care"), 22, 14], [t("Fragancias", "Fragrances"), 15, 8], [t("Maquillaje", "Makeup")]],
+    causes: [[t("Daño en despacho", "Delivery damage"), 17], [t("Ficha imprecisa", "Inaccurate listing"), 10]],
+    icon: Sparkles,
+    action: t("Probar protección adicional para envases frágiles y revisar la tasa de daño por tipo de embalaje.", "Test extra protection for fragile containers and track the damage rate by packaging type."),
+  },
+  {
+    name: t("Decoración y hogar", "Home decor"),
+    rows: [[59, 2, 4, 4], [63, 3, 3, 4], [64, 2, 4, 4], [68, 4, 5, 7], [74, 3, 4, 5], [78, 2, 4, 4]],
+    subcategories: [[t("Textiles", "Home textiles"), 19, 13], [t("Objetos decorativos", "Decorative objects"), 12, 9], [t("Iluminación", "Lighting")]],
+    causes: [[t("Ficha imprecisa", "Inaccurate listing"), 17], [t("Daño en despacho", "Delivery damage"), 11]],
+    icon: LampDesk,
+    action: t("Verificar las dimensiones, el material y el color de los productos con más devoluciones y actualizar sus fichas.", "Verify the dimensions, materials and colors of the most returned items and update their listings."),
+  },
+].map(({ rows, subcategories, causes, ...category }) => {
+  const [gross, cancel, returns, avoidable] = rows[0].map((_, column) => rows.reduce((sum, row) => sum + row[column], 0));
+  const loss = cancel + returns;
+  const groups = subcategories.map(([name, lost, preventable]) => ({
+    name: String(name),
+    loss: typeof lost === "number" ? lost : loss - subcategories.reduce((sum, entry) => sum + Number(entry[1] ?? 0), 0),
+    avoidable: typeof preventable === "number" ? preventable : avoidable - subcategories.reduce((sum, entry) => sum + Number(entry[2] ?? 0), 0),
+  }));
+  const drivers = causes.map(([label, value]) => ({ label: String(label), value: Number(value) }));
+  return { ...category, rows, gross, cancel, returns, avoidable, loss, groups, drivers };
+}).sort((a, b) => b.avoidable - a.avoidable);
+const months = categories[0].rows.map((_, i) => {
+  const [gross, cancel, returns, avoidable] = [0, 1, 2, 3].map((column) => categories.reduce((sum, category) => sum + category.rows[i][column], 0));
+  const date = new Date(Date.UTC(2025, i, 1));
+  const label = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(date).replace(".", "");
+  const fullLabel = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(date);
+  return { label, fullLabel, gross, cancel, returns, avoidable, loss: cancel + returns, net: gross - cancel - returns };
+});
+const [gross, cancel, returns] = (["gross", "cancel", "returns"] as const).map((key) => months.reduce((sum, month) => sum + month[key], 0));
+const loss = cancel + returns;
+const net = gross - loss;
+const maxCategoryLoss = Math.max(...categories.map((category) => category.loss));
+const avoidable = categories.reduce((sum, category) => sum + category.avoidable, 0);
+const [previous, latest] = months.slice(-2);
+const comparison = `${latest.label} / ${previous.label}`;
+const monthChange = (value: number, percentagePoints = false) => ({
+  label: `${percentagePoints ? `${signedNumber(value * 100)} pp` : signedPercent(value)} MoM · ${comparison}`,
+  tone: value < 0 ? "down" : value > 0 ? "up" : "flat",
+  icon: value < 0 ? ArrowDown : value > 0 ? ArrowUp : Minus,
+});
+const delta = (current: number, prior: number) => monthChange(current / prior - 1);
+const peak = months.reduce((best, month, i) => month.loss > months[best].loss ? i : best, 0);
+const mainDrivers = categories.map(({ drivers }) => drivers[0]);
+const topDriver = Math.max(...mainDrivers.map(({ value }) => value));
+const topThree = categories.slice(0, 3).reduce((sum, category) => sum + category.avoidable, 0);
+const views = [
+  { label: t("Gap de venta neta", "Net sales gap"), icon: TrendingUp },
+  { label: t("Categorías comerciales", "Sales categories"), icon: Layers3 },
+  { label: t("Oportunidades de mejora", "Improvement opportunities"), icon: Focus },
+];
+type Kpi = [label: string, value: string, tone: string, detail?: string, change?: ReturnType<typeof monthChange>];
+const kpis: Kpi[][] = [
+  [
+    [labels.gross, amount(gross), "gross"],
+    [labels.net, amount(net), "net"],
+    [labels.loss, amount(loss), "loss", t(`${percent(loss / gross)} de la venta bruta`, `${percent(loss / gross)} of gross sales`), delta(latest.loss, previous.loss)],
+  ],
+  [
+    [t("Pérdida evitable", "Preventable loss"), amount(avoidable), "net", undefined, delta(latest.avoidable, previous.avoidable)],
+    [t("Resto de la pérdida", "Other lost sales"), amount(loss - avoidable), "loss", undefined, delta(latest.loss - latest.avoidable, previous.loss - previous.avoidable)],
+    [t("Pérdida evitable sobre venta bruta", "Preventable loss as share of gross sales"), percent(avoidable / gross), "gross", undefined, monthChange(latest.avoidable / latest.gross - previous.avoidable / previous.gross, true)],
+  ],
+  [
+    [t("Pérdida evitable en el top 3", "Preventable loss in top 3 categories"), amount(topThree), "gross", t(`${percent(topThree / avoidable)} del total evitable`, `${percent(topThree / avoidable)} of preventable losses`)],
+    [t("Mayor oportunidad", "Largest opportunity"), amount(topDriver), "net", mainDrivers.find(({ value }) => value === topDriver)?.label],
+    [t("Peso de los motivos principales", "Share from leading reasons"), percent(mainDrivers.reduce((sum, driver) => sum + driver.value, 0) / avoidable), "loss", t("Sobre la pérdida evitable", "Of preventable loss")],
+  ],
+];
+const preventable = t("Pérdida evitable", "Preventable loss");
+const other = t("Resto de la pérdida", "Other lost sales");
+---
+
+<sales-dashboard class="sales-dashboard" role="region" aria-labelledby="sales-dashboard-title">
+  <div class="sales-dashboard-heading">
+    <div>
+      <h2 id="sales-dashboard-title">{t("Panel de ventas y postventa", "Sales and after-sales dashboard")}</h2>
+      <p>{t("Simulación · Enero a junio de 2025 · Cifras en millones de CLP", "Simulation · January to June 2025 · Figures in CLP millions")}</p>
+    </div>
+    <button class="sales-playback" type="button" data-sales-play aria-pressed="false" aria-label={t("Reproducción automática", "Autoplay")}>
+      <Play size={16} class="sales-play-icon" aria-hidden="true" />
+      <Pause size={16} class="sales-pause-icon" aria-hidden="true" />
+    </button>
+  </div>
+  <div class="sales-tabs" role="group" aria-label={t("Vistas del tablero", "Dashboard views")}>
+    {views.map(({ label, icon: Icon }, i) => (
+      <button type="button" data-sales-tab={i} aria-current={i === 0 ? "true" : undefined}>
+        <Icon size={16} aria-hidden="true" /> {label}<span class="sales-tab-progress" aria-hidden="true"></span>
+      </button>
+    ))}
+  </div>
+  <div class="sales-kpi-deck">
+    {kpis.map((metrics, i) => (
+      <dl class="sales-kpis" data-sales-kpis inert={i > 0}>
+        {metrics.map(([label, value, tone, detail, change]) => (
+          <div class={`sales-kpi sales-kpi-${tone}`}>
+            <dt>{label}</dt>
+            <dd>
+              <div class:list={["sales-kpi-reading", { "sales-kpi-reading-inline": i === 0 && tone === "loss" }]}>
+                <span>{value}</span>{detail && <small>{detail}</small>}
+              </div>
+              {change && <small class={`sales-kpi-change sales-kpi-change-${change.tone}`}><change.icon size={13} aria-hidden="true" />{change.label}</small>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    ))}
+  </div>
+  <div class="sales-deck">
+    <section class="sales-view" data-sales-view inert={false} aria-labelledby="sales-view-trend">
+      <div class="sales-card">
+        <h3 id="sales-view-trend">{t("De la venta bruta a la venta neta", "From gross to net sales")}</h3>
+        <SalesTrend {lang} {months} {labels} {amount} initial={peak} />
+      </div>
+    </section>
+    <section class="sales-view" data-sales-view inert aria-labelledby="sales-view-categories" data-sales-chart="category">
+      <div class="sales-card">
+        <h3 id="sales-view-categories">{t("Pérdida por categoría", "Lost sales by category")}</h3>
+        <div class="sales-legend"><span><i class="sales-key sales-net"></i>{preventable}</span><span><i class="sales-key sales-other"></i>{other}</span></div>
+        <div class="sales-category-layout">
+          <div class="sales-categories">
+            {categories.map(({ name, loss: lost, avoidable }, i) => (
+              <button type="button" data-sales-mark={i} aria-pressed={i === 0} style={`--chart-delay:${i * 55}ms`} aria-label={`${name} · ${preventable} ${amount(avoidable)} · ${other} ${amount(lost - avoidable)}`}>
+                <span>{name}</span><strong>{amount(lost)}</strong>
+                <span class="sales-category-track" aria-hidden="true">
+                  <i style={`--category-width:${lost / maxCategoryLoss * 100}%; --avoidable:${avoidable / lost * 100}%`}></i>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div class="sales-category-breakdown">
+            <h4>{t("Cómo se distribuye la pérdida", "How losses break down")}</h4>
+            <div class="sales-readout">
+              {categories.map((category, i) => (
+                <div data-sales-reading={i} inert={i > 0}>
+                  <SalesBreakdown {lang} {category} {amount} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="sales-view sales-view-split" data-sales-view inert aria-labelledby="sales-view-opportunities" data-sales-chart="category">
+      <div class="sales-card">
+        <h3 id="sales-view-opportunities">{t("Motivo principal por categoría", "Leading reason by category")}</h3>
+        <div class="sales-driver-list">
+          {categories.map(({ name, drivers, icon: Icon }, i) => (
+            <button class={`sales-driver sales-driver-${i % 3}`} type="button" data-sales-mark={i} aria-pressed={i === 0} style={`--chart-delay:${i * 45}ms`}>
+              <span class="sales-driver-heading"><Icon size={15} aria-hidden="true" />{name}</span>
+              <strong>{drivers[0].label}</strong>
+              <span class="sales-driver-value">
+                <b>{amount(drivers[0].value)}</b>
+                <span class="sales-driver-meter" aria-hidden="true"><i style={`--driver-width:${drivers[0].value / topDriver * 100}%`}></i></span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="sales-card sales-category-detail">
+        <h4>{t("Oportunidad detectada", "Opportunity identified")}</h4>
+        <div class="sales-readout">
+          {categories.map((category, i) => (
+            <div data-sales-reading={i} inert={i > 0}>
+              <strong>{category.name}</strong>
+              <p><ArrowDownRight size={15} aria-hidden="true" /> {amount(category.avoidable)} {t("en pérdida evitable", "in preventable losses")} · {percent(category.avoidable / category.gross)} {t("de la venta bruta", "of gross sales")}</p>
+              <ul class="sales-reasons">
+                {category.drivers.map(({ label, value }) => <li><span>{label}</span><b>{amount(value)}</b></li>)}
+              </ul>
+              <div class="sales-opportunity"><b>{t("Acción sugerida", "Suggested action")}</b><p>{category.action}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</sales-dashboard>
