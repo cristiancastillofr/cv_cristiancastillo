@@ -198,10 +198,11 @@ time {
 }
 .hero p {
   color: #fff;
-  max-width: 53ch;
-  margin: 30px auto 0;
-  font-size: clamp(18px, 1.55vw, 23px);
+  max-width: 86ch;
+  margin: 26px auto 0;
+  font-size: clamp(16px, 1.45vw, 21px);
   font-weight: 520;
+  line-height: 1.45;
   text-wrap: balance;
 }
 .sky {
@@ -409,9 +410,6 @@ article .approach {
   footer {
     padding: 64px 0;
   }
-  .hero p {
-    max-width: 35ch;
-  }
 }
 @media (max-width: 650px) {
   .status div {
@@ -430,9 +428,8 @@ article .approach {
     font-size: 11vw;
   }
   .hero p {
-    margin-top: 22px;
-    font-size: 16px;
-    max-width: 30ch;
+    margin-top: 20px;
+    max-width: 48ch;
   }
   .hero {
     min-height: max(540px, 100svh);
