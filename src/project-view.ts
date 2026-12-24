@@ -1,14 +1,14 @@
 import setupReviews from "./reviews";
 import setupShop from "./shopping";
-import setupDashboard from "./simulate";
 import "./size-logic";
 import "./after-sales";
 import "./sales";
+import "./operations";
+import "./fraud-returns";
 
 function initDemo(root: HTMLElement, reset: () => void) {
   if (root.querySelector(".reviews")) setupReviews();
   else if (root.querySelector(".lab")) setupShop(reset);
-  else setupDashboard();
 }
 
 const sheet = document.querySelector<HTMLDialogElement>("#project-view");

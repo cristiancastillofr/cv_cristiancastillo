@@ -1,5 +1,6 @@
 ---
 import "./lab.css";
+import cursorHand from "./cursor-hand.svg?url";
 import { Download, Search, Sparkles } from "lucide-astro";
 const { lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
@@ -9,14 +10,17 @@ const datasetStart = "2025-01-01";
 
 <section class="lab reviews">
   <h3>{t("Análisis de reseñas", "Review analysis")} ✨</h3>
-  <form id="search">
+  <form id="search" data-review-cue="example">
     <div class="fields">
       <div class="sku-field">
         <div class="sku-heading">
           <label for="sku">SKU</label>
           <div class="examples">
             {t("Prueba", "Try")} <button type="button">10297526</button> ·{" "}
-            <button type="button">882740512</button>
+            <span class="review-cue">
+              <button type="button" data-review-example>882740512</button>
+              <img src={cursorHand} class="review-cue-pointer" width="26" height="26" alt="" />
+            </span>
           </div>
         </div>
         <input id="sku" list="products" value="10297526" required />
@@ -33,7 +37,10 @@ const datasetStart = "2025-01-01";
         {t("Hasta", "To")}
         <input id="to" type="date" min={datasetStart} max={datasetEnd} value={datasetEnd} />
       </label>
-      <button class="primary">{t("Analizar", "Analyze")}</button>
+      <span class="review-cue review-analyze">
+        <button class="primary" type="submit">{t("Analizar", "Analyze")}</button>
+        <img src={cursorHand} class="review-cue-pointer" width="29" height="29" alt="" />
+      </span>
     </div>
   </form>
   <div id="warning" role="status"></div>

@@ -1,0 +1,70 @@
+---
+interface Props {
+  lang: number;
+  chart: { name: string; short: string; value: number; change: boolean; severity?: string }[];
+  number: (value: number) => string;
+  amount: (value: number) => string;
+  fullAmount: (value: number) => string;
+  priorityStage: number;
+}
+const { lang, chart, number, amount, fullAmount, priorityStage } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const compactLabels = lang ? ["In", "Stock", "Rcpt", "Pick", "Ship", "Drop", "Done"] : ["Ing.", "Stock", "Bol.", "Prep.", "Desp.", "Ent.", "Total"];
+const tick = 250_000_000;
+const max = Math.ceil(chart[0].value / tick) * tick;
+const min = Math.floor(chart[chart.length - 1].value / tick) * tick - tick;
+const ticks = Array.from({ length: (max - min) / tick + 1 }, (_, i) => max - i * tick);
+const height = 198;
+const step = 82;
+const halfBar = 24;
+const width = step * chart.length;
+const x = (index: number) => step * (index + .5);
+const y = (value: number) => height - (value - min) / (max - min) * height;
+let remaining = chart[0].value;
+const bars = chart.map(({ change, value, ...stage }, i) => {
+  const upper = change ? remaining : value;
+  const lower = change ? remaining - value : min;
+  if (change) remaining = lower;
+  return { ...stage, value, upper, lower, after: change ? lower : upper, change, x: x(i) };
+});
+---
+
+<div class="ops-waterfall" data-ops-chart>
+  <div class="sales-legend">
+    <span><i class="sales-key sales-gross"></i>{t("Monto ingresado", "Received value")}</span>
+    <span><i class="sales-key sales-cancel"></i>{t("Impacto por incidencia", "Incident impact")}</span>
+    <span><i class="sales-key sales-net"></i>{t("Monto entregado", "Delivered value")}</span>
+    <span class="ops-scale-label">{t("Millones de CLP", "CLP millions")}</span>
+  </div>
+  <div class="ops-chart-grid">
+    <div class="ops-axis" aria-hidden="true">{ticks.map((value) => <span>{number(value / 1_000_000)}</span>)}</div>
+    <div class="ops-plot">
+      <svg class="ops-plot-graphics" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+        {ticks.map((value) => <line class="sales-gridline" x1="0" x2={width} y1={y(value)} y2={y(value)} vector-effect="non-scaling-stroke" />)}
+        {bars.slice(0, -1).map((bar, i) => (
+          <line class="ops-waterfall-connector" x1={bar.x + halfBar} x2={bars[i + 1].x - halfBar} y1={y(bar.after)} y2={y(bar.after)} vector-effect="non-scaling-stroke" />
+        ))}
+        {bars.map(({ x: center, upper, lower, change, severity }, i) => (
+          <rect
+            data-ops-shape={i}
+            data-ops-severity={severity}
+            class:list={["ops-waterfall-bar", change ? "ops-bar-impact" : i === 0 ? "ops-bar-intake" : "ops-bar-delivered", { "is-active": i === priorityStage }]}
+            style={`--ops-delay:${i * 65}ms`}
+            x={center - halfBar} y={y(upper)} width={halfBar * 2} height={y(lower) - y(upper)}
+            rx="2"
+            vector-effect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      <div class="ops-waterfall-picks">
+        {bars.map(({ name, short, value, change }, i) => (
+          <button type="button" data-ops-stage={i} aria-pressed={i === priorityStage} aria-label={`${name} · ${change ? "−" : ""}${fullAmount(value)}`}>
+            <span class="ops-pick-full">{short}</span><b class="ops-pick-full">{change ? "−" : ""}{amount(value)}</b>
+            <span class="ops-pick-compact">{compactLabels[i]}</span><b class="ops-pick-compact">{change ? "−" : ""}{number(Math.round(value / 1_000_000))}</b>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+  <p class="ops-axis-note">{t(`Eje acotado desde ${amount(min)} para apreciar las variaciones.`, `Axis starts at ${amount(min)} to show the variations.`)}</p>
+</div>

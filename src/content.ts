@@ -18,6 +18,20 @@ export const projects = [
     ],
   },
   {
+    slug: "proyecto-deteccion-fraudes",
+    preview: 3,
+    title: ["Detección de fraudes con IA", "AI fraud detection"],
+    summary: [
+      "Flujo de devoluciones para clientes con patrones de fraude identificados con modelo de Machine Learning",
+      "A returns flow for customers whose activity matches fraud patterns identified by a machine learning model.",
+    ],
+    tools: "Machine Learning · UX / CX",
+    intro: [
+      "El proyecto usa un modelo de machine learning de alta sensibilidad para detectar solicitudes de devolución que requieren revisión. Cuando se combinan señales de riesgo, el cliente puede devolver el producto en una tienda Falabella, donde el equipo verifica que el contenido coincida con la compra antes de autorizar el reembolso. Las demás solicitudes mantienen los puntos de devolución habituales.",
+      "The project uses a high-sensitivity machine learning model to identify return requests that need review. When multiple risk signals are present, the customer can return the item at a Falabella store, where staff check that the contents match the purchase before approving a refund. Other requests keep their usual drop-off options.",
+    ],
+  },
+  {
     slug: "proyecto-sugerencia-tallas",
     preview: 2,
     title: ["Sugerencia predictiva de tallas", "Predictive size recommendations"],
@@ -63,8 +77,8 @@ export const projects = [
     ],
     tools: "Looker Studio · SQL",
     intro: [
-      "Diseñé un tablero para que los equipos comerciales puedan seguir la evolución de la venta bruta y neta, y entender cuánto de la diferencia se explica por cancelaciones y devoluciones. La vista por categoría permite identificar pérdidas evitables y decidir dónde actuar primero.",
-      "I designed a dashboard so sales teams can track gross and net sales over time and understand how much of the gap comes from cancellations and returns. A breakdown by category helps identify preventable losses and decide where to act first.",
+      "Diseñé un panel para que, en conjunto con los equipos comerciales y de estrategia, sea posible seguir la evolución de la venta bruta y neta, y entender cuánto de la diferencia se explica por cancelaciones y devoluciones. La vista por categoría permite identificar pérdidas evitables y decidir dónde actuar primero.",
+      "I designed a dashboard to work with sales and strategy teams to track gross and net sales over time and understand how much of the gap comes from cancellations and returns. A breakdown by category helps identify preventable losses and decide where to act first.",
     ],
     detail: [
       "Separé cancelaciones y devoluciones por departamento comercial. Compara las categorías y revisa qué parte de la venta se pierde por cada motivo. Cifras en millones de pesos chilenos.",
@@ -81,30 +95,12 @@ export const projects = [
     ],
     tools: "Looker Studio · BigQuery",
     intro: [
-      "Diseñé tableros para seguir las órdenes de compra desde su registro hasta la entrega y detectar dónde se acumulan los pedidos.",
-      "I designed dashboards to follow orders from placement to delivery and identify where orders pile up.",
+      "Diseñé un panel que conecta los hitos sistémicos y operativos de cada pedido, desde su ingreso hasta la entrega. Permite ubicar dónde se interrumpe el flujo, medir qué pedidos y montos están comprometidos y priorizar la resolución según los criterios del negocio.",
+      "I designed a dashboard that connects each order’s system and operational milestones from placement to delivery. It pinpoints where the flow breaks, measures which orders and amounts are affected, and helps teams prioritize resolution based on business criteria.",
     ],
     detail: [
       "Consolidé fuentes de datos y automaticé la actualización de indicadores. Cambia el canal para comparar cuántas órdenes de una misma cohorte llegaron a cada etapa.",
       "I consolidated data sources and automated metric updates. Switch channels to compare how many orders in a cohort reached each stage.",
-    ],
-  },
-  {
-    slug: "proyecto-webapp-datos",
-    preview: 3,
-    title: ["Carga de datos por web y API", "Web and API data uploads"],
-    summary: [
-      "Simplificar y automatizar la carga de datos.",
-      "Simplify and automate data uploads.",
-    ],
-    tools: "Python · Flask · REST API",
-    intro: [
-      "Para evitar errores al cargar planillas de Excel, desarrollé una interfaz web y una API que validan los datos antes de procesarlos.",
-      "To prevent spreadsheet import errors, I built a web interface and an API that validate data before processing it.",
-    ],
-    detail: [
-      "La aplicación registra quién realizó cada carga y controla el acceso por perfil. Prueba la validación de órdenes con una planilla de ejemplo y corrige los registros rechazados.",
-      "The app tracks uploads by user and controls access by role. Validate a sample order sheet and correct rejected records.",
     ],
   },
 ];

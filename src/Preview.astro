@@ -2,7 +2,8 @@
 import {
   Star,
   Shirt,
-  FileSpreadsheet,
+  ShieldCheck,
+  Store,
   Repeat2,
   Workflow,
   TriangleAlert,
@@ -15,12 +16,13 @@ import {
   History,
   Calculator,
 } from "lucide-astro";
+import FraudNetwork from "./FraudNetwork.astro";
 const { index, lang } = Astro.props;
 const Icon = [
   Sparkles,
   Workflow,
   Shirt,
-  FileSpreadsheet,
+  ShieldCheck,
   Repeat2,
   ChartNoAxesCombined,
 ][index];
@@ -29,7 +31,7 @@ const labels = lang
       "Review insights",
       "Order flow",
       "Find your size",
-      "orders.xlsx",
+      "Return review",
       null,
       "Net sales",
     ]
@@ -37,7 +39,7 @@ const labels = lang
       "Reseñas",
       "Flujo de órdenes",
       "Encuentra tu talla",
-      "orders.xlsx",
+      "Revisión de devolución",
       null,
       "Venta neta",
     ];
@@ -45,7 +47,7 @@ const labels = lang
 
 <div
   class={"art art" + index}
-  data-preview-duration={[2100, 1750, 2800, undefined, 5700, 3300][index]}
+  data-preview-duration={[4200, 1750, 2800, 3300, 5700, 3300][index]}
   aria-hidden="true"
 >
   <div class="window">
@@ -56,18 +58,34 @@ const labels = lang
     </div>}
     {index === 0 ? (
       <div class="review-processing">
-        <div class="stars">
-          4.2{" "}
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Star size={15} fill={n === 5 ? "none" : "currentColor"} />
+        <div class="preview-base">
+          <div class="stars">
+            4.2{" "}
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Star size={15} fill={n === 5 ? "none" : "currentColor"} />
+            ))}
+          </div>
+          {[88, 64, 35, 19, 9].map((w, i) => (
+            <div class="rating">
+              {5 - i}
+              <div style={"width:" + w + "%"}></div>
+            </div>
           ))}
         </div>
-        {[88, 64, 35, 19, 9].map((w, i) => (
-          <div class="rating">
-            {5 - i}
-            <div style={"width:" + w + "%"}></div>
+        <div class="preview-scene review-classifier">
+          <div class="review-scan">
+            <Sparkles size={14} />
+            <span>
+              {lang ? <>“Good <mark>price</mark>, but the <mark>instructions</mark> were in Portuguese.”</>
+                : <>«Buen <mark>precio</mark>, pero el <mark>instructivo</mark> venía en portugués.»</>}
+            </span>
+            <i></i>
           </div>
-        ))}
+          <div class="review-categories">
+            <span><Check size={11} />{lang ? "Price" : "Precio"}</span>
+            <span><Check size={11} />{lang ? "Instructions" : "Instructivo"}</span>
+          </div>
+        </div>
       </div>
     ) : index === 1 ? (
       <ol class="preview-flow">
@@ -103,13 +121,14 @@ const labels = lang
         </div>
       </div>
     ) : index === 3 ? (
-      <div class="sheet">
-        {["#1040", "#1041", "#1042"].map((n) => (
-          <div>
-            {n}
-            <b>✓</b>
-          </div>
-        ))}
+      <div class="preview-scenes preview-fraud">
+        <div class="preview-base preview-return">
+          <div><Store size={20} /><span>{lang ? "Return in store" : "Devolución en tienda"}<b>Falabella</b></span></div>
+          <small><ShieldCheck size={14} />{lang ? "In-person inspection" : "Revisión presencial"}</small>
+        </div>
+        <div class="preview-scene preview-training">
+          <FraudNetwork compact />
+        </div>
       </div>
     ) : index === 4 ? (
       <div class="preview-scenes preview-exchange">
@@ -251,6 +270,33 @@ const labels = lang
 </script>
 
 <style>
+  .art3 .window { padding-bottom: 20px; }
+  .preview-fraud { display: grid; align-items: center; min-height: 96px; margin-top: 9px; }
+  .preview-return {
+    display: grid;
+    gap: 8px;
+    font-size: 10px;
+  }
+  .preview-return > div, .preview-return small {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #acdfaf50;
+    border-radius: 7px;
+    padding: 7px 9px;
+    color: #def3e6;
+    background: #21342f;
+  }
+  .preview-return svg { flex-shrink: 0; color: #b7df7c; }
+  .preview-return b { display: block; font-size: 13px; }
+  .preview-return small { color: #ffe1b1; background: #3c2b25; border-color: #ffc77564; }
+  .preview-return small svg { color: #ffc775; }
+  .preview-scene.preview-training {
+    display: grid;
+    place-items: center;
+    color: #eafff2;
+    pointer-events: none;
+  }
   .preview-flow {
     display: grid;
     gap: 9px;
@@ -348,6 +394,47 @@ const labels = lang
     font-size: 12px;
     line-height: 1.25;
   }
+  .review-classifier {
+    display: grid;
+    align-content: center;
+    gap: 7px;
+    color: #ede6fa;
+  }
+  .review-scan {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    overflow: hidden;
+    padding: 8px;
+    border: 1px solid #ad8dff70;
+    border-radius: 7px;
+    background: #211a35;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .review-scan svg { flex: none; color: var(--tone); }
+  .review-scan mark { color: inherit; background: transparent; border-radius: 2px; }
+  .review-scan i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 25%;
+    opacity: 0;
+    border-right: 1px solid #e7d9ff;
+    background: linear-gradient(90deg, transparent, #bd9bff40);
+  }
+  .review-categories { display: flex; flex-wrap: wrap; gap: 4px; }
+  .review-categories span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    border: 1px solid #ad8dff70;
+    border-radius: 5px;
+    background: #2d2147;
+    color: #ede6fa;
+    font-size: 10px;
+  }
   .pickup-code, .sales-mix {
     display: flex;
     align-items: center;
@@ -416,26 +503,45 @@ const labels = lang
     box-shadow: 0 0 8px #9fc3ff;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .art0.is-playing .preview-icon { animation: sparkle 700ms ease-in-out 3; }
-    .art0.is-playing .rating div { animation: reading 1s ease-in-out 2; }
-    .art0.is-playing .rating:nth-last-child(2n) div { animation-delay: .1s; }
+    .art0.is-playing .preview-icon { animation: sparkle 700ms .65s ease-in-out 3; }
+    .art0.is-playing .preview-base { animation: preview-base-swap 4.2s both; }
+    .art0.is-playing .review-classifier { animation: show-scene 3.25s .55s both; }
+    .art0.is-playing .review-scan i { animation: review-scan 1s .95s ease-in-out both; }
+    .art0.is-playing .review-scan mark { animation: review-highlight .34s 1.35s ease-out both; }
+    .art0.is-playing .review-categories span { animation: review-tag .34s 1.55s ease-out both; }
+    .art0.is-playing .review-scan mark + mark { animation-delay: 1.67s; }
+    .art0.is-playing .review-categories span + span { animation-delay: 1.87s; }
     .art1.is-playing .preview-alert { animation: warning 850ms ease-in-out 2; }
     .art2.is-playing .size-estimate { animation: estimate 2.8s ease-in-out both; }
     .art2.is-playing .size-estimate i { animation: scan-size 2.8s ease-in-out both; }
     .art2.is-playing .size-result { animation: select-size 2.8s ease-in-out both; }
     .art2.is-playing .size-calculation { animation: calculate-size 2.8s ease-in-out both; }
     .art2.is-playing .size-calculator { animation: reading .55s ease-in-out 4; }
+    .art3.is-playing .preview-base { animation: preview-base-swap 3.3s both; }
+    .art3.is-playing .preview-training { animation: show-scene 2.65s .35s both; }
     .art4.is-playing .preview-base { animation: exchange-base 5.7s both; }
     .art4.is-playing .pickup-qr { animation: show-scene 1.8s 1.35s both; }
     .art4.is-playing .exchange-options { animation: show-scene 2.35s 3.05s both; }
-    .art5.is-playing .preview-base { animation: sales-base 3.3s both; }
+    .art5.is-playing .preview-base { animation: preview-base-swap 3.3s both; }
     .art5.is-playing .sales-mix { animation: show-scene 2.65s .35s both; }
-    .art.is-paused :is(.preview-icon, .rating div, .preview-alert, .size-estimate, .size-estimate i, .size-result, .size-calculation, .size-calculator, .preview-base, .preview-scene) {
+    .art.is-paused :is(.preview-icon, .preview-alert, .size-estimate, .size-estimate i, .size-result, .size-calculation, .size-calculator, .preview-base, .preview-scene, .review-scan i, .review-scan mark, .review-categories span) {
       animation-play-state: paused;
     }
   }
   @keyframes sparkle {
     50% { transform: scale(1.28) rotate(11deg); filter: drop-shadow(0 0 5px var(--tone)); }
+  }
+  @keyframes review-scan {
+    from { transform: translateX(-100%); opacity: 0; }
+    17%, 79% { opacity: .9; }
+    to { transform: translateX(400%); opacity: 0; }
+  }
+  @keyframes review-highlight {
+    to { color: #f5eaff; background: #6a4898; }
+  }
+  @keyframes review-tag {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   @keyframes reading {
     50% { opacity: .48; }
@@ -470,7 +576,7 @@ const labels = lang
     0%, 21%, 100% { opacity: 1; }
     28%, 92% { opacity: 0; }
   }
-  @keyframes sales-base {
+  @keyframes preview-base-swap {
     0%, 6%, 94%, 100% { opacity: 1; }
     22%, 84% { opacity: 0; }
   }

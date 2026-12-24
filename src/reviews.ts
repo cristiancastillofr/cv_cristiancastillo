@@ -418,14 +418,21 @@ export default function init() {
     get<HTMLInputElement>("filter").value = "";
     table();
   }
-  get("search").onsubmit = (e) => {
+  const search = get<HTMLFormElement>("search");
+  search.onsubmit = (e) => {
     e.preventDefault();
+    delete search.dataset.reviewCue;
     analyze();
   };
   document.querySelectorAll<HTMLButtonElement>(".examples button").forEach(
     (button) =>
       (button.onclick = () => {
         get<HTMLInputElement>("sku").value = button.textContent!;
+        if (button.hasAttribute("data-review-example")) {
+          search.dataset.reviewCue = "analyze";
+          return;
+        }
+        delete search.dataset.reviewCue;
         analyze();
       }),
   );

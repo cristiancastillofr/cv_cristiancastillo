@@ -1,0 +1,23 @@
+:where(.lab, .post-sale, .sales-dashboard, .fraud-dashboard) {
+  --demo-bg: #f1f2f3;
+  --demo-surface: #fff;
+  --demo-soft: #f6f7f5;
+  --demo-border: #d5dad2;
+  --demo-ink: #303b43;
+  --demo-muted: #53605a;
+  --demo-green: #43691f;
+  --demo-lime: #a7d329;
+  --demo-green-soft: #edf5db;
+  --demo-green-border: #91ad62;
+  --demo-amber: #8a520f;
+  --demo-amber-soft: #fff3d9;
+  --demo-purple: #674987;
+  --demo-purple-soft: #f3eef9;
+}
+
+:where(.lab, .post-sale, .sales-dashboard) :focus-visible {
+  outline-color: var(--demo-green);
+}
+:is(.post-sale, .sales-dashboard, .reviews, .fraud-dashboard) :where(span:not([class])) {
+  color: inherit;
+}

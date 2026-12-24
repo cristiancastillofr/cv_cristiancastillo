@@ -159,8 +159,11 @@ const description =
                   <Preview index={item.preview} lang={lang} />
                   <div class="caption">
                     <h3>{item.title[lang]}</h3>
-                    <ArrowUpRight size={21} />
                     <p>{item.summary[lang]}</p>
+                    <span class="card-cta">
+                      {t("Ver más", "View more")}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </span>
                   </div>
                 </a>
               ))}

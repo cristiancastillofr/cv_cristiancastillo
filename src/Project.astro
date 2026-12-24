@@ -1,17 +1,22 @@
 ---
 import { projects } from "./content";
-import Demo from "./Demo.astro";
+import FraudReturns from "./FraudReturns.astro";
+import FraudModel from "./FraudModel.astro";
 import Shop from "./Shop.astro";
 import SizeLogic from "./SizeLogic.astro";
 import Reviews from "./Reviews.astro";
 import AfterSales from "./AfterSales.astro";
 import Sales from "./Sales.astro";
+import Operations from "./Operations.astro";
+import "./demo-theme.css";
 const { project, lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
 const index = projects.findIndex((item) => item.slug === project.slug);
 const sizing = project.slug === "proyecto-sugerencia-tallas";
 const afterSales = project.slug === "proyecto-cx-postventa";
 const sales = project.slug === "postventa";
+const operations = project.slug === "operaciones";
+const fraud = project.slug === "proyecto-deteccion-fraudes";
 const objectives = sizing ? [
   [t("Reducir devoluciones por talla", "Reduce size-related returns"), t("Estimar las medidas con prendas que ya le quedan bien al cliente, aunque sus tallas varíen entre marcas.", "Estimate measurements from items that already fit the customer, even when their sizes vary by brand.")],
   [t("Incentivar la venta", "Encourage purchases"), t("Reducir fricciones ayudando al cliente a elegir una talla con mayor confianza antes de comprar.", "Reduce friction by helping customers choose a size with greater confidence before buying.")],
@@ -24,6 +29,14 @@ const objectives = sizing ? [
   [t("Unificar la vista comercial", "Unify sales reporting"), t("Reunir venta bruta, venta neta, cancelaciones y devoluciones para entender cómo se compone el resultado.", "Bring gross sales, net sales, cancellations and returns together to explain how the overall result is calculated.")],
   [t("Detectar cambios en el tiempo", "Track changes over time"), t("Seguir la evolución mensual y distinguir si una caída en la venta neta viene de cancelaciones, devoluciones o menor venta bruta.", "Track monthly trends and distinguish whether a drop in net sales comes from cancellations, returns or lower gross sales.")],
   [t("Priorizar oportunidades de mejora", "Prioritize improvements"), t("Desglosar la pérdida por categoría y motivo para focalizar el trabajo con los equipos comerciales y operativos.", "Break down sales losses by category and reason to focus work with sales and operations teams.")],
+] : operations ? [
+  [t("Unificar el seguimiento de órdenes", "Unify order tracking"), t("Conectar los hitos sistémicos y operativos, desde el ingreso de la orden hasta flujos de postventa.", "Connect system and operational milestones from order intake through after-sales workflows.")],
+  [t("Localizar incidencias temprano", "Locate incidents early"), t("Detectar la etapa y el sistema donde se detienen las órdenes para intervenir antes de afectar la experiencia del cliente.", "Identify the stage and system where orders are blocked so teams can intervene before the customer experience is affected.")],
+  [t("Cuantificar y priorizar el impacto", "Quantify and prioritize impact"), t("Medir universos afectados, volúmenes comprometidos y la urgencia de cada caso para orientar la resolución.", "Measure which groups are affected, the volumes at risk and the urgency of each case to guide the response.")],
+] : fraud ? [
+  [t("Detectar solicitudes de riesgo", "Detect high-risk requests"), t("Aprender de casos históricos confirmados y cruzar señales de cuentas, compras y devoluciones para identificar solicitudes que requieren revisión.", "Learn from confirmed historical cases and combine account, purchase and return signals to identify requests that need review.")],
+  [t("Reducir pérdidas por fraude", "Reduce fraud losses"), t("Derivar a tienda las devoluciones de mayor riesgo para verificar que la caja contenga el producto y los accesorios correspondientes antes de reembolsar.", "Route higher-risk returns to a store so staff can verify that the box contains the correct product and accessories before issuing a refund.")],
+  [t("Mantener la conveniencia de devolver", "Keep returns convenient"), t("Conservar los puntos habituales para la mayoría y mantener la devolución en tienda como alternativa cuando una solicitud legítima activa la revisión.", "Keep the usual drop-off options for most customers and preserve in-store returns when a legitimate request triggers a review.")],
 ] : project.slug === "proyecto-reviews-llm" ? [
   [t("Identificar problemas específicos", "Identify specific issues"), t("Detectar temas recurrentes por producto, como problemas de precio, errores en la ficha o fallas de calidad.", "Detect recurring issues by product, such as pricing concerns, listing errors, or quality problems.")],
   [t("Automatizar el análisis de reseñas", "Automate review analysis"), t("Aprovechar información que ya existe sin revisar manualmente grandes volúmenes de comentarios.", "Use existing feedback without manually reading large volumes of reviews.")],
@@ -62,9 +75,14 @@ const objectives = sizing ? [
     <AfterSales lang={lang} />
   ) : sales ? (
     <Sales lang={lang} />
-  ) : (
-    <Demo slug={project.slug} lang={lang} />
-  )}
+  ) : operations ? (
+    <Operations lang={lang} />
+  ) : fraud ? (
+    <>
+      <FraudReturns lang={lang} />
+      <FraudModel lang={lang} />
+    </>
+  ) : null}
   <aside class="project-disclaimer" aria-label={t("Descargo de responsabilidad", "Disclaimer")}>
     <p>
       <strong>{t("Descargo de responsabilidad:", "Disclaimer:")}</strong>{" "}

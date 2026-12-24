@@ -1,0 +1,88 @@
+---
+import { ArrowRight, Box, Check, ClipboardCheck, ShieldCheck, Store, TriangleAlert } from "lucide-astro";
+import cursorHand from "./cursor-hand.svg?url";
+import "./fraud-returns.css";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const locations = [
+  { name: "Falabella", type: t("Tienda", "Store"), mark: "F", tone: "falabella" },
+  { name: "Sodimac", type: t("Tienda", "Store"), mark: "S", tone: "sodimac" },
+  { name: "Tottus", type: t("Supermercado", "Supermarket"), mark: "T", tone: "tottus" },
+  { name: "Mallplaza", type: t("Centro comercial", "Shopping centre"), mark: "M", tone: "mallplaza" },
+  { name: "Chilexpress", type: t("Sucursal", "Branch"), mark: "C", tone: "chilexpress" },
+];
+const checks = [
+  t("Abrir el paquete y comprobar que contiene el producto y sus accesorios.", "Open the package and check that it contains the product and its accessories."),
+  t("Cotejar el modelo y el SKU con la orden. Si aplica, verificar también el número de serie.", "Match the model and SKU to the order. Verify the serial number where applicable."),
+];
+---
+
+<fraud-returns class="fraud-dashboard" role="region" aria-labelledby="fraud-demo-title">
+  <header class="fraud-header">
+    <div>
+      <h2 id="fraud-demo-title">{t("Simulador de devoluciones", "Returns simulator")}</h2>
+      <p>{t("Compara los puntos que ve el cliente y las instrucciones que recibe el equipo de recepción.", "Compare the drop-off options customers see and the instructions staff receive.")}</p>
+    </div>
+    <div class="fraud-scenarios" role="group" aria-label={t("Escenario simulado", "Simulated scenario")}>
+      <button type="button" data-fraud-case="standard" aria-pressed="true">{t("Flujo habitual", "Standard flow")}</button>
+      <button type="button" data-fraud-case="review" aria-pressed="false">
+        {t("Cliente fraudulento", "Fraudulent customer")}
+        <img class="fraud-hand" src={cursorHand} alt="" aria-hidden="true" width="30" height="30" />
+      </button>
+    </div>
+  </header>
+
+  <div class="fraud-grid">
+    <section class="fraud-panel" aria-labelledby="fraud-customer">
+      <div class="fraud-view"><Store size={16} aria-hidden="true" /><h3 id="fraud-customer">{t("Vista del cliente", "Customer view")}</h3></div>
+      <div class="fraud-order">
+        <Box size={21} aria-hidden="true" />
+        <div><strong>{t("Audífonos inalámbricos", "Wireless headphones")}</strong><span>{t("Pedido de ejemplo", "Sample order")} · #10428</span></div>
+      </div>
+      <form data-fraud-form>
+        <fieldset>
+          <legend>{t("Elige dónde quieres devolver el producto", "Choose where to return your item")}</legend>
+          <div class="fraud-locations">
+            {locations.map((location, index) => (
+              <label class="fraud-option" data-fraud-partner={index > 0 ? "" : undefined}>
+                <input type="radio" name="location" value={location.name} required />
+                <span class:list={["fraud-mark", location.tone]} aria-hidden="true">{location.mark}</span>
+                <span class="fraud-location-name">{location.name}</span>
+                <small>{location.type}</small>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="fraud-submit">
+          <p role="status"><span class="fraud-ticket" data-fraud-ticket hidden>{t("Solicitud creada.", "Request created.")}</span></p>
+          <button class="fraud-primary" type="submit" disabled>{t("Continuar", "Continue")} <ArrowRight size={16} aria-hidden="true" /></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="fraud-panel fraud-staff" aria-labelledby="fraud-staff">
+      <div class="fraud-view"><ClipboardCheck size={16} aria-hidden="true" /><h3 id="fraud-staff">{t("Vista interna · Recepción", "Staff view · Returns desk")}</h3></div>
+      <div class="fraud-policy" data-fraud-standard>
+        <div class="fraud-policy-title"><ShieldCheck size={20} aria-hidden="true" /><h4>{t("Recepción estándar", "Standard intake")}</h4></div>
+        <p>{t("Recibe el paquete en el punto elegido y registra la entrega con el número de devolución.", "Accept the package at the selected drop-off point and record it against the return number.")}</p>
+      </div>
+      <div class="fraud-policy fraud-policy-review" data-fraud-review hidden>
+        <div class="fraud-policy-title"><TriangleAlert size={20} aria-hidden="true" /><h4>{t("Revisión exhaustiva en tienda", "Enhanced in-store inspection")}</h4></div>
+        <p>{t("Verifica el contenido en el mesón antes de autorizar el reembolso.", "Check the contents at the counter before approving a refund.")}</p>
+        <ul>{checks.map((check) => <li><Check size={15} aria-hidden="true" />{check}</li>)}</ul>
+      </div>
+      <div class="fraud-actions" data-fraud-actions hidden>
+        <button type="button" data-fraud-outcome="match" data-message={t("El producto coincide. La solicitud puede avanzar a reembolso.", "The product matches. The request can proceed to a refund.")} aria-pressed="false">{t("El producto coincide", "Product matches")}</button>
+        <button type="button" data-fraud-outcome="review" data-message={t("Derivada a revisión manual. El reembolso queda pendiente.", "Referred for manual review. The refund is pending.")} aria-pressed="false">{t("Registrar discrepancia", "Record a discrepancy")}</button>
+      </div>
+      <p class="fraud-status" data-fraud-status role="status"
+        data-pending={t("Confirma un punto en la vista del cliente para simular la recepción.", "Confirm a location in the customer view to simulate intake.")}
+        data-accepted={t("DV-10428 · Solicitud disponible para recepción en", "DV-10428 · Return request available for intake at")}
+        data-inspect={t("DV-10428 · Registra el resultado de la inspección.", "DV-10428 · Record the inspection result.")}>
+        {t("Confirma un punto en la vista del cliente para simular la recepción.", "Confirm a location in the customer view to simulate intake.")}
+      </p>
+    </section>
+  </div>
+
+</fraud-returns>

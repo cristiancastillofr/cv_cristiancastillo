@@ -1,0 +1,204 @@
+---
+import { CircleCheck, Clock3, Inbox, Package, ReceiptText, Repeat2, ScanLine, TriangleAlert, Truck, X } from "lucide-astro";
+import OperationsWaterfall from "./OperationsWaterfall.astro";
+import "./sales.css";
+import "./operations.css";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const locale = lang ? "en-US" : "es-CL";
+const number = new Intl.NumberFormat(locale).format;
+const decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format;
+const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format;
+const amount = (value: number) => `$${decimals(value / 1_000_000)} M`;
+const fullAmount = (value: number) => `$${number(value)} CLP`;
+const intake = { name: t("Ingreso del pedido", "Order intake"), short: t("Ingreso", "Intake"), system: "E-commerce", icon: Inbox };
+const incidents = [
+  {
+    name: t("Reserva de stock", "Stock reservation"), short: "Stock", system: "OMS", icon: ScanLine,
+    issue: t("Descuadre en la reserva de inventario", "Inventory reservation mismatch"),
+    scope: t("Órdenes con confirmación de compra y saldo insuficiente en la ubicación asignada.", "Confirmed orders with insufficient stock at the assigned location."),
+    action: t("Conciliar el saldo del OMS con el inventario disponible y reasignar las órdenes con stock en otra ubicación.", "Reconcile OMS stock with available inventory and reassign orders that can be fulfilled from another location."),
+  },
+  {
+    name: t("Boleta electrónica", "Electronic receipt"), short: t("Boleta", "Receipt"), system: "OMS → DTE", icon: ReceiptText,
+    issue: t("Error en emisión de boleta electrónica", "Electronic receipt issuance error"),
+    scope: t("Pedidos pagados cuya solicitud de emisión agotó el tiempo de espera en el integrador de documentos tributarios (DTE).", "Paid orders whose receipt requests timed out in the tax document integration (DTE)."),
+    action: t("Comprobar qué boletas ya se emitieron y reprocesar solo las pendientes, empezando por las entregas más próximas.", "Check which receipts already exist and retry only pending ones, starting with the orders closest to their delivery deadline."),
+  },
+  {
+    name: t("Preparación", "Picking and packing"), short: t("Prep.", "Picking"), system: "WMS", icon: Package,
+    issue: t("Órdenes sin ola de preparación", "Orders missing a picking wave"),
+    scope: t("Órdenes con boleta emitida que no quedaron asignadas a una ola de picking.", "Orders with a receipt that were not assigned to a picking wave."),
+    action: t("Reasignar las órdenes a la próxima ola y validar que el WMS confirme su incorporación.", "Assign the orders to the next picking wave and confirm that the WMS accepted them."),
+  },
+  {
+    name: t("Despacho", "Dispatch"), short: t("Desp.", "Dispatch"), system: "TMS", icon: Truck,
+    issue: t("Bultos pendientes de manifiesto", "Parcels missing a manifest"),
+    scope: t("Pedidos preparados cuyo manifiesto aún no fue aceptado por el transportista.", "Packed orders whose manifest has not yet been accepted by the carrier."),
+    action: t("Corregir los datos rechazados, reenviar el manifiesto y reservar capacidad antes del corte de despacho.", "Correct the rejected fields, resend the manifest and reserve capacity before the dispatch cutoff."),
+  },
+  {
+    name: t("Entrega", "Delivery"), short: t("Entrega", "Delivery"), system: t("Última milla", "Last mile"), icon: CircleCheck,
+    issue: t("Primer intento de entrega fallido", "Failed first delivery attempt"),
+    scope: t("Pedidos con un primer intento fallido que aún pueden reprogramarse.", "Orders with a failed first attempt that can still be rescheduled."),
+    action: t("Validar la dirección y coordinar un nuevo intento con el transportista antes de que venza la promesa.", "Validate the address and coordinate a new attempt with the carrier before the delivery promise expires."),
+  },
+];
+const priorityStage = 2;
+// Each first-blocker record is [orders, order value in CLP, orders with an urgent delivery promise].
+const blockers = [
+  [1_126, 91_200_000, 380], [2_365, 247_600_000, 960], [764, 68_400_000, 288],
+  [612, 55_300_000, 224], [408, 36_800_000, 192],
+];
+const orders = 68_420;
+const value = 5_860_000_000;
+let deliveredOrders = orders;
+let deliveredValue = value;
+const steps = incidents.map((incident, index) => {
+  const [blocked, amountAtRisk, urgent] = blockers[index];
+  deliveredOrders -= blocked;
+  deliveredValue -= amountAtRisk;
+  const severity = blocked >= 2_000 ? "critical" : blocked >= 1_000 ? "high" : "medium";
+  return { ...incident, blocked, amountAtRisk, urgent, remainingOrders: deliveredOrders, severity };
+});
+const severityLabels = {
+  critical: t("Crítica", "Critical"),
+  high: t("Alta", "High"),
+  medium: t("Media", "Medium"),
+};
+const afterSales = {
+  name: t("Postventa", "After-sales"), system: "CRM", icon: Repeat2,
+  exchanges: 1_030, returns: 810,
+};
+const afterSalesOrders = afterSales.exchanges + afterSales.returns;
+const delivered = t("Entregados", "Delivered");
+const chart = [
+  { name: intake.name, short: intake.short, value, change: false },
+  ...steps.map(({ name, short, amountAtRisk, severity }) => ({ name, short, value: amountAtRisk, change: true, severity })),
+  { name: delivered, short: delivered, value: deliveredValue, change: false },
+];
+const blocked = orders - deliveredOrders;
+const amountAtRisk = value - deliveredValue;
+const urgent = steps.reduce((sum, step) => sum + step.urgent, 0);
+---
+
+<operations-dashboard class="sales-dashboard ops-dashboard" role="region" aria-labelledby="ops-dashboard-title">
+  <div class="sales-dashboard-heading">
+    <div>
+      <h2 id="ops-dashboard-title">{t("Monitor de pedidos", "Order monitoring dashboard")}</h2>
+      <p>{t("Cohorte simulada · 18 jun 2025 · Corte 14:00", "Simulated cohort · Jun 18, 2025 · Snapshot at 2 p.m.")}</p>
+    </div>
+  </div>
+  <dl class="sales-kpis ops-kpis">
+    <div class="sales-kpi sales-kpi-gross"><dt>{t("Órdenes ingresadas", "Orders received")}</dt><dd>{number(orders)}</dd></div>
+    <div class="sales-kpi sales-kpi-loss"><dt>{t("Órdenes con incidencia", "Affected orders")}</dt><dd>{number(blocked)}<small>{percent(blocked / orders)} {t("de la cohorte", "of the cohort")}</small></dd></div>
+    <div class="sales-kpi sales-kpi-net"><dt>{t("Monto comprometido", "Order value at risk")}</dt><dd title={fullAmount(amountAtRisk)}>{amount(amountAtRisk)}<small>{number(urgent)} {t("órdenes urgentes", "urgent orders")}</small></dd></div>
+  </dl>
+  <div class="ops-sr" role="status" data-ops-announcement></div>
+  <section class="sales-card ops-visual" data-ops-panel="flow" aria-labelledby="ops-flow-title">
+    <h3 id="ops-flow-title">{t("Flujo operativo", "Operations flow")}</h3>
+    <div class="sales-legend ops-flow-legend">
+      <span><i class="ops-key ops-key-normal"></i>{t("Flujo normal", "Happy path")}</span>
+      <span><i class="ops-key ops-key-alert"></i>{t("Desvío por incidencia", "Incident branch")}</span>
+      <span><i class="ops-key ops-key-followup"></i>{t("Seguimiento postventa", "After-sales follow-up")}</span>
+    </div>
+    <ol class="ops-flow" role="list">
+      {[intake, ...steps, afterSales].map(({ name, system, icon: Icon }, i) => {
+        const incident = steps[i - 1];
+        const isAfterSales = i === steps.length + 1;
+        const isDelivery = i === steps.length;
+        const isCheckpoint = i === 1 || i === 2;
+        const Node = isAfterSales ? "div" : "button";
+        const stage = isDelivery ? steps.length + 1 : i;
+        return (
+          <li style={`--ops-delay:${i * 65}ms`}>
+            <Node
+              type={isAfterSales ? undefined : "button"}
+              data-ops-stage={isAfterSales ? undefined : stage}
+              data-ops-node={isAfterSales ? undefined : i}
+              aria-pressed={isAfterSales ? undefined : i === priorityStage}
+              class:list={["ops-node", {
+              "ops-node-followup": isAfterSales,
+              "ops-node-terminal": i === 0 || isDelivery,
+              "ops-node-checkpoint": isCheckpoint,
+              "is-active": i === priorityStage,
+            }]}>
+              <span class="ops-node-system"><Icon size={16} aria-hidden="true" />{system}</span>
+              <strong>{name}</strong>
+              <span class="ops-node-volume">{number(isAfterSales ? afterSalesOrders : incident?.remainingOrders ?? orders)} {isAfterSales ? t("solicitudes", "requests") : isDelivery ? t("entregadas", "delivered") : i === 0 ? t("ingresadas", "received") : t("avanzaron", "progressed")}</span>
+            </Node>
+            {!isAfterSales && <span class:list={["ops-connector", "ops-flow-arrow", { "ops-followup-arrow": isDelivery }]} aria-hidden="true"></span>}
+            {(incident || isAfterSales) && <span class:list={["ops-connector", "ops-branch-arrow", { "ops-followup-arrow": isAfterSales }]} aria-hidden="true"></span>}
+            {incident && (
+              <button class:list={["ops-branch", { "is-active": i === priorityStage }]} type="button" data-ops-incident={i} data-ops-severity={incident.severity} aria-haspopup="dialog">
+                <span><TriangleAlert size={15} aria-hidden="true" /><b>{severityLabels[incident.severity]}</b></span>
+                <strong>{number(incident.blocked)} <small>{t("afectadas", "affected")}</small></strong>
+              </button>
+            )}
+            {isAfterSales && (
+              <button class="ops-branch ops-branch-followup" type="button" data-ops-incident="after-sales" aria-haspopup="dialog">
+                <span><Repeat2 size={15} aria-hidden="true" />{t("Cambios", "Exchanges")} <b>{number(afterSales.exchanges)}</b></span>
+                <span>{t("Devoluciones", "Returns")} <b>{number(afterSales.returns)}</b></span>
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+  <section class="sales-card ops-visual" data-ops-panel="waterfall" aria-labelledby="ops-waterfall-title">
+    <h3 id="ops-waterfall-title">{t("Waterfall de impacto", "Impact waterfall")}</h3>
+    <p class="ops-caption">{t("Del monto ingresado al entregado. Cada descenso corresponde a la primera incidencia de un grupo de órdenes.", "From received to delivered order value. Each drop represents the first incident for a group of orders.")}</p>
+    <OperationsWaterfall {lang} {chart} {number} {amount} {fullAmount} {priorityStage} />
+    <div class="ops-inline-detail" aria-label={t("Detalle del impacto", "Impact details")}>
+      <article class="ops-detail" data-ops-detail="0" hidden>
+        <div><div class="ops-detail-tag"><Inbox size={15} aria-hidden="true" />E-commerce</div><h4>{intake.name}</h4></div>
+        <dl class="ops-detail-metrics">
+          <div><dt>{t("Órdenes ingresadas", "Orders received")}</dt><dd>{number(orders)}</dd></div>
+          <div><dt>{t("Monto de órdenes", "Order value")}</dt><dd title={fullAmount(value)}>{amount(value)}</dd></div>
+        </dl>
+        <p>{t("La cohorte completa antes de separar las órdenes con incidencias.", "The full cohort before affected orders are set aside.")}</p>
+      </article>
+      {steps.map((step, i) => (
+        <article class="ops-detail" data-ops-detail={i + 1} data-ops-severity={step.severity} hidden={i + 1 !== priorityStage}>
+          <div>
+            <div class="ops-detail-tag ops-detail-alert"><TriangleAlert size={15} aria-hidden="true" />{step.system} · {severityLabels[step.severity]}</div>
+            <h4>{step.issue}</h4>
+            <div class="ops-urgent"><Clock3 size={15} aria-hidden="true" /><span>{t(`${number(step.urgent)} con promesa vencida o por vencer en 2 h`, `${number(step.urgent)} due within 2 hours or overdue`)}</span></div>
+          </div>
+          <dl class="ops-detail-metrics">
+            <div><dt>{t("Órdenes afectadas", "Affected orders")}</dt><dd>{number(step.blocked)}</dd></div>
+            <div><dt>{t("Monto comprometido", "Order value at risk")}</dt><dd title={fullAmount(step.amountAtRisk)}>{amount(step.amountAtRisk)}</dd></div>
+          </dl>
+          <div class="ops-detail-note">
+            <p>{step.scope}</p>
+            <div class="ops-action"><b>{t("Acción sugerida", "Suggested action")}</b><p>{step.action}</p></div>
+          </div>
+        </article>
+      ))}
+      <article class="ops-detail" data-ops-detail={steps.length + 1} hidden>
+        <div><div class="ops-detail-tag"><CircleCheck size={15} aria-hidden="true" />{t("Entrega confirmada", "Delivery confirmed")}</div><h4>{delivered}</h4></div>
+        <dl class="ops-detail-metrics">
+          <div><dt>{t("Órdenes entregadas", "Delivered orders")}</dt><dd>{number(deliveredOrders)}</dd></div>
+          <div><dt>{t("Monto entregado", "Delivered order value")}</dt><dd title={fullAmount(deliveredValue)}>{amount(deliveredValue)}</dd></div>
+        </dl>
+        <p>{percent(deliveredOrders / orders)} {t("de la cohorte completó el flujo de entrega al corte.", "of the cohort completed delivery by the snapshot.")}</p>
+      </article>
+    </div>
+  </section>
+  <template data-ops-after-sales>
+    <article class="ops-detail">
+      <div><div class="ops-detail-tag ops-tag-followup"><Repeat2 size={15} aria-hidden="true" />CRM</div><h4>{t("Seguimiento postventa", "After-sales follow-up")}</h4></div>
+      <dl class="ops-detail-metrics">
+        <div><dt>{t("Cambios solicitados", "Exchange requests")}</dt><dd>{number(afterSales.exchanges)}</dd></div>
+        <div><dt>{t("Devoluciones solicitadas", "Return requests")}</dt><dd>{number(afterSales.returns)}</dd></div>
+      </dl>
+      <p>{t("Estas solicitudes corresponden a órdenes ya entregadas. Se gestionan como un flujo posterior a la entrega.", "These requests come from orders already delivered. They are tracked in a separate post-delivery workflow.")}</p>
+    </article>
+  </template>
+  <dialog class="ops-dialog" aria-labelledby="ops-dialog-title">
+    <button class="ops-dialog-close" type="button" data-ops-close aria-label={t("Cerrar detalle", "Close details")}><X size={18} aria-hidden="true" /></button>
+    <div data-ops-dialog-content></div>
+  </dialog>
+</operations-dashboard>

@@ -1,0 +1,83 @@
+---
+import { ArrowRight, Database, GitBranch, ScanLine } from "lucide-astro";
+import FraudNetwork from "./FraudNetwork.astro";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const signals = [
+  t("Direcciones compartidas entre cuentas", "Delivery addresses shared across accounts"),
+  t("Medios de pago compartidos entre cuentas", "Payment methods shared across accounts"),
+  t("Historial de solicitudes y discrepancias", "History of requests and discrepancies"),
+];
+---
+
+<section class="fraud-model" aria-labelledby="fraud-model-title">
+  <h2 id="fraud-model-title">{t("Cómo se identifica el riesgo de fraude", "How fraud risk is identified")}</h2>
+  <ol class="model-flow">
+    <li class="model-stage">
+      <div class="model-stage-title"><Database size={18} aria-hidden="true" /><h3>{t("Historial etiquetado", "Labelled history")}</h3></div>
+      <p>{t("El entrenamiento parte de casos históricos de clientes que ya fueron revisados.", "Training starts with historical customer cases that have already been reviewed.")}</p>
+      <div class="model-tags">
+        <span><b>1</b> {t("Fraude confirmado", "Confirmed fraud")}</span>
+        <span><b>0</b> {t("Caso legítimo", "Legitimate case")}</span>
+      </div>
+      <ul class="model-signals">
+        {signals.map((signal) => <li>{signal}</li>)}
+      </ul>
+      <ArrowRight class="model-arrow" size={18} aria-hidden="true" />
+    </li>
+    <li class="model-stage model-training">
+      <div class="model-stage-title"><ScanLine size={18} aria-hidden="true" /><h3>{t("Entrenamiento del modelo", "Model training")}</h3></div>
+      <p>{t("El modelo aprende qué combinaciones de señales aparecen con mayor frecuencia en los casos de fraude confirmado.", "The model learns which combinations of signals occur most often in confirmed fraud cases.")}</p>
+      <FraudNetwork />
+      <ArrowRight class="model-arrow" size={18} aria-hidden="true" />
+    </li>
+    <li class="model-stage">
+      <div class="model-stage-title"><GitBranch size={18} aria-hidden="true" /><h3>{t("Evaluación de un cliente", "Customer assessment")}</h3></div>
+      <p>{t("Ante una nueva solicitud de devolución, el modelo evalúa el historial del cliente y activa o desactiva el indicador de riesgo.", "For a new return request, the model assesses the customer’s history and sets a binary risk flag.")}</p>
+      <div class="model-result">
+        <div><b>0</b><span><strong>{t("Sin alerta", "No alert")}</strong><small>{t("Puntos de devolución habituales", "Standard drop-off options")}</small></span></div>
+        <div><b>1</b><span><strong>{t("Riesgo detectado", "Risk detected")}</strong><small>{t("Devolución y revisión en tienda", "In-store return and inspection")}</small></span></div>
+      </div>
+    </li>
+  </ol>
+  <p class="model-note">{t("El indicador es interno. El equipo de tienda verifica el producto para decidir si la devolución puede avanzar.", "The flag is internal. Store staff check the product to decide whether the return can proceed.")}</p>
+</section>
+
+<style>
+  .fraud-model {
+    container-type: inline-size;
+    margin-top: clamp(20px, 4vw, 36px);
+    padding: clamp(14px, 2.6vw, 26px);
+    border: 1px solid #2c3b55;
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 55% 32%, #202b53, #111827 72%);
+    color: #f0f6ff;
+  }
+  h2 { margin: 0 0 15px; font-size: clamp(21px, 3vw, 29px); line-height: 1.2; }
+  .model-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin: 0; padding: 0; list-style: none; }
+  .model-stage { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 13px; border: 1px solid #475673; border-radius: 12px; background: #121c2e; }
+  .model-training { background: #172542; border-color: #6579a5; }
+  .model-stage-title { display: flex; align-items: flex-start; gap: 7px; }
+  .model-stage-title svg { flex: none; color: #85dcff; }
+  .model-stage h3 { margin: 0; color: #f0f6ff; font-size: .95rem; line-height: 1.25; }
+  .model-stage p, .model-note, .model-signals { margin: 8px 0 0; color: #bbcbe5; font-size: .81rem; line-height: 1.48; }
+  .model-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .model-tags span { display: flex; align-items: center; gap: 5px; padding: 3px 6px; background: #263650; color: #e4edfb; border-radius: 5px; font-size: .7rem; }
+  .model-tags b, .model-result b { color: #9cf0df; font-family: ui-monospace, monospace; }
+  .model-tags span:first-child b, .model-result div:last-child b { color: #ffd691; }
+  .model-signals { padding-left: 16px; }
+  .model-signals li::marker { color: #85dcff; }
+  .model-result { display: grid; gap: 6px; margin-top: 10px; }
+  .model-result div { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #173338; }
+  .model-result div:last-child { background: #392f2b; }
+  .model-result b { font-size: 1.15rem; }
+  .model-result strong, .model-result small { display: block; color: #ebf3ff; font-size: .75rem; }
+  .model-result small { color: #d2dcea; font-size: .7rem; }
+  .model-arrow { position: absolute; top: 50%; right: -23px; transform: translateY(-50%); color: #85dcff; }
+  .model-note { margin-top: 12px; max-width: none; }
+  @container (max-width: 620px) {
+    .model-flow { grid-template-columns: minmax(0, 1fr); }
+    .model-arrow { top: auto; bottom: -23px; left: calc(50% - 9px); transform: rotate(90deg); }
+  }
+</style>

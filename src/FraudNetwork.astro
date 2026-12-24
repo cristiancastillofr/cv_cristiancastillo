@@ -1,0 +1,43 @@
+---
+const { compact = false } = Astro.props;
+const layers = [[27, 58, 89], [16, 37, 58, 79, 100], [25, 47, 69, 91], [40, 76]];
+const positions = [12, 82, 159, 228];
+const colors = ["#58deff", "#eea8ff", "#fbc66f"];
+const links = layers.slice(0, -1).flatMap((layer, column) =>
+  layer.flatMap((start, index) => layers[column + 1].map((end) => ({
+    path: `M${positions[column]} ${start} C${positions[column] + 34} ${start} ${positions[column + 1] - 34} ${end} ${positions[column + 1]} ${end}`,
+    color: colors[(column + index) % colors.length],
+    column,
+    signal: Math.abs(end - start) <= 20,
+  }))),
+);
+---
+
+<svg class:list={["model-network", { compact }]} viewBox="0 0 240 116" aria-hidden="true" focusable="false">
+  {links.map((link) => <path d={link.path} stroke={compact ? "currentColor" : link.color} />)}
+  {layers.map((layer, column) => layer.map((point, index) => (
+    <circle cx={positions[column]} cy={point} r={column === 0 || column === 3 ? 3.7 : 2.5} fill={compact ? "currentColor" : colors[(index + column) % colors.length]} />
+  )))}
+  {compact && links.filter((link) => link.signal).map((link) => (
+    <path class="network-signal" d={link.path} pathLength="100" style={`--signal-delay: ${720 + link.column * 240}ms`} />
+  ))}
+</svg>
+
+<style>
+  .model-network { display: block; box-sizing: border-box; width: 100%; max-height: 118px; margin: auto 0; padding-top: 8px; overflow: visible; filter: drop-shadow(0 0 4px #62b9ff66); }
+  .model-network.compact { max-height: 100%; margin: 0; padding: 0; filter: drop-shadow(0 0 5px #eafff25c); }
+  path { fill: none; stroke-width: 1.1; opacity: .48; }
+  .network-signal { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 16 100; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .model-network:not(.compact) circle { animation: model-glow 3.6s ease-in-out infinite alternate; }
+    .model-network:not(.compact) circle:nth-of-type(3n) { animation-delay: -.9s; }
+    :global(.art3.is-playing) .network-signal { animation: network-signal 560ms var(--signal-delay) ease-out 2 both; }
+    :global(.art3.is-paused) .network-signal { animation-play-state: paused; }
+  }
+  @keyframes model-glow { 50% { opacity: .55; } }
+  @keyframes network-signal {
+    from { opacity: 0; stroke-dashoffset: 16; }
+    20%, 75% { opacity: .95; }
+    to { opacity: 0; stroke-dashoffset: -100; }
+  }
+</style>
