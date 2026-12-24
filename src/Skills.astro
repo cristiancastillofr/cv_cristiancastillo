@@ -90,12 +90,11 @@ const rows = [
             <span class="skill-card-mark" aria-hidden="true"><Shapes size={23} /></span>
             <h3>{t("Liderar proyectos de principio a fin", "Leading projects from start to finish")}</h3>
           </div>
-          <p class="skill-overview-full">
-            {t("Doy forma a iniciativas, coordino a los equipos que las hacen posibles y acompaño su implementación.", "I shape initiatives, coordinate the teams that make them possible, and support implementation.")}{" "}
+          <p>
+            <span class="skill-overview-lead">{t("Doy forma a iniciativas, coordino a los equipos que las hacen posibles y acompaño su implementación.", "I shape initiatives, coordinate the teams that make them possible, and support implementation.")}{" "}</span>
             <strong>{t("Cada proyecto me ha enseñado algo distinto sobre cómo conectar equipos y llevar una idea a la práctica.", "Every project has taught me something different about bringing teams together and putting ideas into practice.")}</strong>{" "}
             {t("Estas son algunas de las herramientas que incorporé en el camino.", "These are some of the tools I’ve picked up along the way.")}
           </p>
-          <p class="skill-overview-compact">{t("Coordino equipos para llevar iniciativas desde la idea hasta su implementación.", "I coordinate teams to take initiatives from idea to implementation.")}</p>
         </div>
       </div>
       <p class="skill-instruction">{t("Toca un ícono para ver cómo lo uso.", "Tap an icon to see how I use it.")}</p>
@@ -450,7 +449,7 @@ const rows = [
   .skill-card-mark :is(img, svg) { width: 58%; height: 58%; object-fit: contain; }
   .skill-overview h3 { font-size: clamp(1.12rem, 2.3vw, 1.48rem); }
   .skill-overview p { margin: 12px 0 0; color: #c5d0e2; }
-  .skill-overview-compact { display: none; }
+  .skill-overview-lead { color: inherit; }
   .skill-overview strong { color: var(--accent); }
   .skill-grid { container-type: inline-size; }
   .skill-rows {
@@ -562,8 +561,8 @@ const rows = [
     .skill-overview .skill-card-heading { gap: 8px; }
     .skill-overview .skill-card-mark { width: 30px; height: 30px; }
     .skill-overview h3 { font-size: 1rem; }
-    .skill-overview-full { display: none; }
-    .skill-overview .skill-overview-compact { display: block; margin-top: 6px; font-size: .83rem; line-height: 1.35; }
+    .skill-overview-lead { display: none; }
+    .skill-overview p { margin-top: 6px; font-size: .83rem; line-height: 1.35; }
     .skill-instruction { display: block; margin-top: 10px; font-size: .84rem; }
   }
   @media (prefers-reduced-motion: reduce) {
