@@ -1,416 +1,564 @@
 ---
-import { ArrowUpRight } from "lucide-astro";
+import { Database, Languages, Shapes, X } from "lucide-astro";
 import logos from "@iconify-json/logos/icons.json";
-import { projects } from "./content";
-const { lang, home } = Astro.props;
+const { lang } = Astro.props;
 const t = (es: string, en: string) => (lang ? en : es);
-const google = "Google Cloud";
-const skills = [
-  {
-    name: "Python",
-    icon: 1,
-    color: "#e6f2ff",
-    category: t("Análisis y automatización", "Analytics and automation"),
-    info: t(
-      "Automatizo reportes y procesos ETL. También desarrollo aplicaciones para que los equipos comerciales puedan explorar datos sin escribir consultas.",
-      "I automate reports and ETL jobs. I also build apps that help commercial teams explore data without writing queries.",
-    ),
-    project: "proyecto-reviews-llm",
-  },
-  {
-    name: "BigQuery",
-    icon: 2,
-    color: "#dfebff",
-    category: "SQL · " + google,
-    info: t(
-      "Combino datos de varias fuentes en tablas maestras, optimizo consultas y programo actualizaciones para monitorear las órdenes de compra.",
-      "I combine multiple sources into master tables, optimize queries and schedule updates to track orders.",
-    ),
-    project: "operaciones",
-  },
-  {
-    name: "Looker Studio",
-    icon: 3,
-    color: "#f6faff",
-    category: google,
-    info: t(
-      "Diseño tableros para entender cómo cambian la venta neta, las cancelaciones y las devoluciones por canal o departamento comercial.",
-      "I design dashboards that show how net sales, cancellations and returns change across channels and departments.",
-    ),
-    project: "postventa",
-  },
-  {
-    name: "Power BI",
-    icon: 4,
-    color: "#fff0b7",
-    category: "Microsoft Power Platform",
-    info: t(
-      "Integro fuentes de datos en informes interactivos. Uso filtros y visualizaciones para comparar indicadores entre categorías y detectar variaciones en el tiempo.",
-      "I combine data sources in interactive reports and use filters and charts to compare categories and spot trends.",
-    ),
-  },
-  {
-    name: "Excel",
-    icon: 5,
-    color: "#d8ffec",
-    category: "Microsoft 365 · VBA",
-    info: t(
-      "Conecto planillas a bases de datos y automatizo controles con VBA. En Principal adapté reportes financieros a un nuevo sistema de back office.",
-      "I connect spreadsheets to databases and automate checks with VBA. At Principal, I adapted financial reports to a new back-office system.",
-    ),
-    link: "#principal",
-    label: "Principal Financial Group",
-  },
-  {
-    name: "pandas",
-    icon: "pandas-icon",
-    color: "#f2eaff",
-    category: "Python",
-    info: t(
-      "Limpio y cruzo tablas, reviso la calidad de los datos y consolido los resultados en reportes que se actualizan automáticamente.",
-      "I clean and join tables, check data quality and consolidate the results in automatically updated reports.",
-    ),
-  },
-  {
-    name: "Streamlit",
-    icon: "streamlit",
-    color: "#ffe5df",
-    category: t("Aplicaciones de datos", "Data apps"),
-    info: t(
-      "Construyo interfaces para consultar datos de producto y monitorear ventas. En la aplicación de reseñas, un SKU permite explorar opiniones y métricas de postventa.",
-      "I build interfaces for product research and sales monitoring. The review app lets teams explore feedback and after-sales metrics by SKU.",
-    ),
-    project: "proyecto-reviews-llm",
-  },
-  {
-    name: "Gemini",
-    icon: "google-gemini-icon",
-    color: "#edf0ff",
-    category: t("Modelos de lenguaje", "Language models"),
-    info: t(
-      "Integré Gemini en la aplicación original para resumir reseñas y responder preguntas sobre precio, calidad y talla. La demo usa datos y respuestas locales.",
-      "I integrated Gemini into the original app to summarize reviews and answer questions on price, quality and fit. The demo uses local data and responses.",
-    ),
-    project: "proyecto-reviews-llm",
-  },
-  {
-    name: "GitHub",
-    icon: 7,
-    color: "#f5f7fb",
-    category: t("Control de versiones", "Version control"),
-    info: t(
-      "Uso Git para gestionar ramas, revisar cambios y resolver conflictos. Este portafolio se publica con GitHub Actions.",
-      "I use Git to manage branches, review changes and resolve conflicts. GitHub Actions publishes this portfolio.",
-    ),
-    link: "https://github.com/cristiancastillofr/cv_cristiancastillo",
-    label: t("Código del portafolio", "Portfolio source code"),
-  },
-  {
-    name: "Figma",
-    icon: 8,
-    color: "#ede4ff",
-    category: t("Diseño de interfaces", "Interface design"),
-    info: t(
-      "Diseño componentes y pruebo recorridos de compra con prototipos interactivos, desde una recomendación de talla hasta un cambio de producto.",
-      "I design components and test shopping journeys with interactive prototypes, from size recommendations to product exchanges.",
-    ),
-    project: "proyecto-sugerencia-tallas",
-  },
-  {
-    name: "Flask",
-    icon: "flask",
-    color: "#f1f7ff",
-    category: "Python · REST API",
-    info: t(
-      "Desarrollé una aplicación web y una API para validar planillas de Excel antes de procesarlas y registrar cada carga por usuario.",
-      "I built a web app and an API to validate Excel files before processing and track each upload by user.",
-    ),
-  },
-  {
-    name: "NumPy",
-    icon: "numpy",
-    color: "#d9f4ff",
-    category: t("Cálculo numérico", "Numerical computing"),
-    info: t(
-      "Trabajo con arreglos de datos en Python para calcular indicadores y aplicar operaciones sobre conjuntos completos de valores.",
-      "I work with Python arrays to calculate metrics and apply operations across whole datasets.",
-    ),
-  },
-  {
-    name: "Bizagi",
-    icon: 6,
-    color: "#e0efff",
-    category: t("Gestión de procesos · BPMN", "Process modeling · BPMN"),
-    info: t(
-      "Documento los flujos actuales y modelo cambios antes de implementarlos. Usé Bizagi durante la migración del sistema de back office en Principal.",
-      "I document current workflows and model proposed changes before implementation. I used Bizagi during the back-office migration at Principal.",
-    ),
-    link: "#principal",
-    label: "Principal Financial Group",
-  },
+type ImageIcon = keyof typeof logos.icons | number;
+type SuiteApp = { name: string; icon: ImageIcon } | { name: string; mark: string; color: string };
+type Skill = {
+  name: string;
+  icon: ImageIcon | typeof Database | "process-flow" | "commercial-strategy";
+  info: string;
+  apps?: SuiteApp[];
+};
+const groups: { title: string; tint: string; skills: Skill[] }[] = [
+  { title: t("Inteligencia artificial", "Artificial intelligence"), tint: "#c6a5ff", skills: [
+    { name: "ChatGPT • Codex", icon: "openai-icon", info: t("Analizo información, desarrollo prototipos y exploro distintas formas de resolver un problema.", "I analyze information, build prototypes and explore different ways to solve a problem.") },
+    { name: "Claude", icon: "claude-icon", info: t("Lo uso para sintetizar documentación y explorar alternativas de implementación.", "I use Claude to synthesize documentation and explore implementation options.") },
+    { name: "Gemini", icon: "google-gemini-icon", info: t("Uso Gemini para ordenar información dispersa, resumir contenidos y explorar nuevas líneas de análisis.", "I use Gemini to organize scattered information, summarize content and explore new angles for analysis.") },
+  ] },
+  { title: t("Datos", "Data"), tint: "#8dbfff", skills: [
+    { name: "BigQuery", icon: 2, info: t("Combino datos de varias fuentes en tablas maestras, optimizo consultas y extraigo la información que necesito para análisis y reportes.", "I combine data from multiple sources into master tables, optimize queries and extract the information I need for analysis and reporting.") },
+    { name: t("SQL • Bases de datos", "SQL • Databases"), icon: Database, info: t("Consulto, cruzo y transformo datos para responder preguntas de negocio.", "I query, join and transform data to answer business questions.") },
+  ] },
+  { title: t("Visualización de datos", "Data visualization"), tint: "#ffcd83", skills: [
+    { name: "Power BI", icon: 4, info: t("Integro fuentes de datos y diseño informes interactivos para comparar categorías y detectar variaciones.", "I combine data sources and design interactive reports to compare categories and spot trends.") },
+    { name: "Looker", icon: "looker-icon", info: t("Exploro indicadores de negocio y uso filtros y desgloses para investigar cambios.", "I explore business metrics and use filters and drill-downs to investigate changes.") },
+    { name: "Data Studio", icon: "google-data-studio", info: t("Convierto datos de distintas fuentes en reportes visuales que facilitan el seguimiento y la toma de decisiones.", "I turn data from different sources into visual reports that help teams track performance and make decisions.") },
+    { name: "Tableau", icon: "tableau-icon", info: t("Exploro datos y preparo visualizaciones para comunicar tendencias y comparar segmentos.", "I explore data and create visualizations to communicate trends and compare segments.") },
+  ] },
+  { title: t("Desarrollo", "Development"), tint: "#86dfc5", skills: [
+    { name: "Python", icon: "python", info: t("Desarrollo soluciones adaptadas a cada problema, desde automatizar tareas hasta analizar datos y probar ideas.", "I build solutions tailored to each problem, from automating tasks to analyzing data and testing ideas.") },
+    { name: "GitHub", icon: 7, info: t("Uso repositorios compartidos para colaborar, mantener el trabajo sincronizado y dar seguimiento a los cambios.", "I use shared repositories to collaborate, keep work in sync and track changes.") },
+    { name: "Visual Studio Code", icon: "visual-studio-code", info: t("Centralizo los archivos, la configuración y las herramientas de cada proyecto en un mismo entorno de trabajo.", "I keep each project's files, settings and tools together in one workspace.") },
+  ] },
+  { title: t("Diseño y procesos", "Design and processes"), tint: "#ffadbd", skills: [
+    { name: "Figma", icon: "figma", info: t("Doy forma rápida a ideas con bocetos, mockups y prototipos interactivos que ayudan a definir y probar un MVP.", "I quickly turn ideas into sketches, mockups and interactive prototypes that help define and test an MVP.") },
+    { name: "Jira", icon: "jira", info: t("Colaboro con equipos de producto para organizar iniciativas, coordinar tareas y dar seguimiento a incidencias.", "I work with product teams to organize initiatives, coordinate tasks and track issues.") },
+    { name: t("Modelado de Procesos", "Process Modeling"), icon: "process-flow", info: t("Represento etapas, decisiones y responsables para detectar puntos de mejora y diseñar cambios.", "I map stages, decisions and responsibilities to identify improvements and design changes.") },
+  ] },
+  { title: t("Ofimática y colaboración", "Productivity and collaboration"), tint: "#bce590", skills: [
+    { name: "Google Workspace", icon: "google-icon", info: t("Trabajo con documentos, planillas y presentaciones compartidas.", "I work with shared documents, spreadsheets and presentations."), apps: [
+      { name: "Docs", mark: "D", color: "#2563c7" },
+      { name: "Sheets", mark: "S", color: "#16834b" },
+      { name: "Slides", mark: "S", color: "#9a6100" },
+      { name: "Drive", icon: "google-drive-2020" },
+      { name: "Gmail", icon: "google-gmail-2020" },
+      { name: "Meet", icon: "google-meet-2020" },
+      { name: "Calendar", icon: "google-calendar-2020" },
+    ] },
+    { name: "Microsoft 365", icon: "microsoft-icon", info: t("Preparo documentos y presentaciones, y automatizo controles en Excel con VBA.", "I prepare documents and presentations and automate Excel checks with VBA."), apps: [
+      { name: "Word", mark: "W", color: "#1d58ae" },
+      { name: "Excel", icon: 5 },
+      { name: "PowerPoint", mark: "P", color: "#ad4227" },
+      { name: "Outlook", mark: "O", color: "#065fae" },
+      { name: "Teams", icon: "microsoft-teams" },
+      { name: "OneDrive", icon: "microsoft-onedrive" },
+    ] },
+  ] },
+  { title: t("Idiomas", "Languages"), tint: "#a4cbff", skills: [
+    { name: t("Inglés", "English"), icon: Languages, info: t("Inglés aplicado a la comunicación laboral y a la lectura de documentación técnica.", "English for workplace communication and reading technical documentation.") },
+  ] },
+  { title: t("Estrategia y finanzas", "Strategy and finance"), tint: "#a7f0c5", skills: [
+    { name: t("Analítica y Estrategia Comercial", "Analytics and Commercial Strategy"), icon: "commercial-strategy", info: t("Combino indicadores comerciales con análisis económico y financiero para evaluar el impacto de las decisiones, comparar alternativas y priorizar iniciativas de negocio.", "I combine commercial metrics with economic and financial analysis to assess the impact of decisions, compare alternatives and prioritize business initiatives.") },
+  ] },
 ];
-
-function imageUrl(icon: string | number) {
-  if (typeof icon === "number")
-    return import.meta.env.BASE_URL + "art/" + icon + ".png";
-  const item = logos.icons[icon as keyof typeof logos.icons];
+function imageUrl(icon: ImageIcon) {
+  if (typeof icon === "number") return import.meta.env.BASE_URL + "art/" + icon + ".png";
+  const item = logos.icons[icon];
+  const width = "width" in item ? item.width : logos.width;
   const height = "height" in item ? item.height : logos.height;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${logos.width} ${height}">${item.body}</svg>`;
-  return "data:image/svg+xml," + encodeURIComponent(svg);
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${item.body}</svg>`);
 }
+const rows = [
+  [[7, 0, "#165438"], [4, 2, "#64517d"], [6, 0, "#284673"]],
+  [[0, 0, "#bcf1dc"], [0, 1, "#f4c1a9"], [0, 2, "#222848"], [1, 0, "#edf4ff"]],
+  [[2, 0, "#3b2a12"], [2, 3, "#f8f6ef"], [2, 1, "#ebf0ff"], [2, 2, "#dcecff"], [1, 1, "#426780"]],
+  [[5, 0, "#f5f6fa"], [5, 1, "#e4ebf8"], [3, 0, "#eef4ff"], [4, 1, "#c7e1ff"]],
+  [[4, 0, "#fff6fb"], [3, 1, "#f4f6fa"], [3, 2, "#eaf4ff"]],
+] as const;
 ---
 
-<section id="habilidades-header" class="panel">
-  <div class="wrap skill-layout">
+
+<section id="habilidades-header" class="panel wrap skills-section" aria-labelledby="skills-title">
+  <div class="skill-layout">
     <div class="skill-heading">
-      <h2>
-        {t("Habilidades", "Skills")}
-        <span>.</span>
-      </h2>
-      <p>
-        {t(
-          "Selecciona una herramienta para ver cómo la uso.",
-          "Select a tool to see how I use it.",
-        )}
-      </p>
-    </div>
-    <div class="cluster" role="group" aria-label={t("Herramientas", "Tools")}>
-      {skills.map((skill, index) => (
-        <button
-          aria-pressed={index === 0}
-          aria-controls={"skill-" + index}
-          style={"--surface:" + skill.color}
-        >
-          <i>
-            <img loading="lazy" src={imageUrl(skill.icon)} alt="" />
-          </i>
-          <span>{skill.name}</span>
-        </button>
-      ))}
-    </div>
-    <div class="skill-info" aria-live="polite" aria-atomic="true">
-      {skills.map((skill, index) => {
-        const project = projects.find(
-          (project) => project.slug === skill.project,
-        );
-        const link = project ? home + project.slug + "/" : skill.link;
-        return (
-          <div id={"skill-" + index} hidden={index !== 0}>
-            <small>{skill.category}</small>
-            <h3>{skill.name}</h3>
-            <p>{skill.info}</p>
-            {link && (
-              <a href={link}>
-                {project?.title[lang] ?? skill.label}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
-            )}
+      <h2 id="skills-title">Skills<span>.</span></h2>
+      <p class="skill-instruction">{t("Toca un ícono para ver cómo lo uso.", "Tap an icon to see how I use it.")}</p>
+      <div class="skill-readout">
+        <div class="skill-overview">
+          <div class="skill-card-heading">
+            <span class="skill-card-mark" aria-hidden="true"><Shapes size={23} /></span>
+            <h3>{t("Liderar proyectos de principio a fin", "Leading projects from start to finish")}</h3>
           </div>
-        );
-      })}
+          <p>
+            {t("Doy forma a iniciativas, coordino a los equipos que las hacen posibles y acompaño su implementación.", "I shape initiatives, coordinate the teams that make them possible, and support implementation.")}{" "}
+            <strong>{t("Cada proyecto me ha enseñado algo distinto sobre cómo conectar equipos y llevar una idea a la práctica.", "Every project has taught me something different about bringing teams together and putting ideas into practice.")}</strong>{" "}
+            {t("Estas son algunas de las herramientas que incorporé en el camino.", "These are some of the tools I’ve picked up along the way.")}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-grid" role="group" aria-label={t("Herramientas y habilidades", "Tools and skills")}>
+      <div class="skill-rows">
+        {rows.map((row) => (
+          <div class="skill-row">
+            {row.map(([groupIndex, index, surface]) => {
+              const { name, icon: Icon } = groups[groupIndex].skills[index];
+              return (
+                <button type="button" class="skill-bubble" data-skill={`${groupIndex}-${index}`} style={`--skill-surface:${surface};--skill-tint:${groups[groupIndex].tint}`}>
+                  <span class="skill-orb" aria-hidden="true">
+                  {Icon === "process-flow" ? (
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="11" y="1.5" width="10" height="5" rx="2" />
+                      <path d="M16 6.5v3m-1.7-1.5L16 9.5 17.7 8M16 10l5 4.5-5 4.5-5-4.5zM11 14.5H6v9m-1.7-2L6 23.5l1.7-2m13.3-7h5v9m-1.7-2 1.7 2 1.7-2" />
+                      <rect x="1.5" y="24" width="9" height="6" rx="1.2" />
+                      <rect x="21.5" y="24" width="9" height="6" rx="1.2" />
+                    </svg>
+                  ) : Icon === "commercial-strategy" ? (
+                    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                      <path d="M4 35h31" stroke="#98e9b9" stroke-width="1.6" stroke-linecap="round" />
+                      <rect x="6" y="27" width="6" height="8" rx="1.6" fill="#4ac886" />
+                      <rect x="15" y="23" width="6" height="12" rx="1.6" fill="#6fe1a0" />
+                      <rect x="24" y="20" width="6" height="15" rx="1.6" fill="#a7f0c5" />
+                      <circle cx="31" cy="9" r="7" stroke="#76dd9e" stroke-width="1.8" />
+                      <path d="m5 22 9-7 7 2 10-8" stroke="#edfff2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="31" cy="9" r="2.5" fill="#edfff2" />
+                    </svg>
+                  ) : typeof Icon === "function" ? <Icon size={32} stroke-width={1.7} aria-hidden="true" /> : <img src={imageUrl(Icon)} loading="lazy" width="40" height="40" alt="" />}
+                  </span>
+                  <span class="skill-name">{name}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
     </div>
   </div>
+
+  <dialog id="skill-detail" class="skill-detail" aria-label={t("Detalle de habilidad", "Skill details")}>
+    <form method="dialog">
+      <button class="skill-close" aria-label={t("Cerrar", "Close")}><X size={19} aria-hidden="true" /></button>
+    </form>
+    <div class="skill-dialog-content"></div>
+  </dialog>
+  {groups.flatMap((group, groupIndex) => group.skills.map((skill, index) => {
+    return (
+      <template data-skill-detail={`${groupIndex}-${index}`}>
+        <div class="skill-detail-copy" style={`--skill-tint:${group.tint}`}>
+          <div class="skill-card-heading">
+            <span class="skill-card-mark" aria-hidden="true"></span>
+            <div><small>{group.title}</small><h3>{skill.name}</h3></div>
+          </div>
+          <p>{skill.info}</p>
+          {skill.apps && (
+            <ul class="skill-apps" aria-label={t("Aplicaciones de la suite", "Suite apps")}>
+              {skill.apps.map((app) => (
+                <li>
+                  <span class="skill-app-icon" aria-hidden="true">
+                    {"icon" in app ? <img src={imageUrl(app.icon)} width="22" height="22" alt="" /> : (
+                      <svg viewBox="0 0 24 24" width="22" height="22">
+                        <path d="M5 1h9l5 5v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z" fill={app.color} />
+                        <path d="M14 1v5h5" fill="#fff" opacity=".45" />
+                        <text x="11" y="17" text-anchor="middle" fill="#fff" font-size="10" font-weight="750" font-family="sans-serif">{app.mark}</text>
+                      </svg>
+                    )}
+                  </span>
+                  {app.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </template>
+    );
+  }))}
 </section>
+
 <script>
-  const tools = document.querySelectorAll<HTMLButtonElement>(".cluster button");
-  function selectTool(selected: HTMLButtonElement) {
-    tools.forEach((button) => {
-      const active = button === selected;
-      button.setAttribute("aria-pressed", String(active));
-      document.getElementById(button.getAttribute("aria-controls")!)!.hidden =
-        !active;
-    });
-    const panel = document.getElementById(
-      selected.getAttribute("aria-controls")!,
-    )!;
-    if (matchMedia("(max-width: 850px)").matches) {
-      panel.scrollIntoView({ block: "nearest" });
-    }
+  const section = document.querySelector<HTMLElement>(".skills-section")!;
+  const dialog = section.querySelector<HTMLDialogElement>(".skill-detail")!;
+  const dialogContent = dialog.querySelector(".skill-dialog-content")!;
+  const readout = section.querySelector(".skill-readout")!;
+  const overview = readout.firstElementChild!;
+  const grid = section.querySelector<HTMLElement>(".skill-grid")!;
+  const buttons = [...section.querySelectorAll<HTMLButtonElement>("[data-skill]")];
+  const rows = [...section.querySelectorAll<HTMLElement>(".skill-row")];
+  const details = new Map([...section.querySelectorAll<HTMLTemplateElement>("template[data-skill-detail]")].map((template) => [template.dataset.skillDetail, template]));
+  const compact = matchMedia("(max-width: 740px), (hover: none), (pointer: coarse)");
+  const touch = matchMedia("(hover: none), (pointer: coarse)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let shownSkill: HTMLButtonElement | undefined;
+  let hoveredSkill: HTMLButtonElement | undefined;
+  let hoverPreview: HTMLButtonElement | undefined;
+  let hoverReset: number | undefined;
+  let ignoredHover: HTMLButtonElement | undefined;
+  let focusedSkill: HTMLButtonElement | undefined;
+  let selectedSkill: HTMLButtonElement | undefined;
+  let selectionTimer: number | undefined;
+  let cursor: { x: number; y: number } | undefined;
+  let hoverFrame = 0;
+  let activeRow: HTMLElement | undefined;
+  let frame = 0;
+
+  function renderSkill(button: HTMLButtonElement, target: Element) {
+    target.replaceChildren(details.get(button.dataset.skill)!.content.cloneNode(true));
+    const mark = target.querySelector<HTMLElement>(".skill-card-mark")!;
+    const icon = button.querySelector(".skill-orb")!.firstElementChild!;
+    mark.style.setProperty("--skill-surface", button.style.getPropertyValue("--skill-surface"));
+    mark.append(icon.cloneNode(true));
   }
-  tools.forEach((button, index) => {
-    button.onclick = () => selectTool(button);
-    button.onkeydown = (event) => {
-      const step =
-        event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+
+  function updateReadout() {
+    const button = selectedSkill ?? hoverPreview ?? focusedSkill;
+    if (compact.matches || shownSkill === button) return;
+    shownSkill = button;
+    if (button) renderSkill(button, readout);
+    else readout.replaceChildren(overview);
+  }
+
+  function clearHoverPreview() {
+    window.clearTimeout(hoverReset);
+    hoverReset = undefined;
+    hoverPreview = undefined;
+  }
+
+  function scheduleHoverReset() {
+    if (!hoverPreview || hoverReset !== undefined) return;
+    hoverReset = window.setTimeout(() => {
+      clearHoverPreview();
+      updateReadout();
+    }, 1000);
+  }
+
+  function clearSelection() {
+    window.clearTimeout(selectionTimer);
+    selectionTimer = undefined;
+    selectedSkill?.removeAttribute("data-selected");
+    selectedSkill = undefined;
+  }
+
+  function expireSelection() {
+    clearSelection();
+    ignoredHover = hoveredSkill;
+    clearHoverPreview();
+    focusedSkill = undefined;
+    if (dialog.open) dialog.close();
+    updateReadout();
+  }
+
+  function updateMagnification() {
+    hoverFrame = 0;
+    if (!cursor || reducedMotion.matches) return;
+    const { x, y } = cursor;
+    const transforms = buttons.map((button) => {
+      const rect = button.getBoundingClientRect();
+      const dx = rect.left + rect.width / 2 - x;
+      const dy = rect.top + rect.height / 2 - y;
+      const distance = Math.hypot(dx, dy);
+      const proximity = Math.exp(-.72 * (distance / rect.width) ** 2);
+      if (button === hoveredSkill) return { scale: 1.29, offsetX: 0, offsetY: 0 };
+      const push = 15 * proximity / Math.max(distance, rect.width / 2);
+      return { scale: .89 + .40 * proximity, offsetX: dx * push, offsetY: dy * push };
+    });
+    buttons.forEach((button, index) => {
+      const { scale, offsetX, offsetY } = transforms[index];
+      button.style.setProperty("--hover-scale", scale.toFixed(3));
+      button.style.setProperty("--hover-x", `${offsetX.toFixed(1)}px`);
+      button.style.setProperty("--hover-y", `${offsetY.toFixed(1)}px`);
+      button.style.setProperty("--hover-layer", String(Math.round(scale * 100)));
+    });
+  }
+
+  function clearHover(holdPreview = false) {
+    cursor = undefined;
+    hoveredSkill = undefined;
+    ignoredHover = undefined;
+    if (hoverFrame) cancelAnimationFrame(hoverFrame);
+    hoverFrame = 0;
+    for (const button of buttons) {
+      button.style.removeProperty("--hover-scale");
+      button.style.removeProperty("--hover-x");
+      button.style.removeProperty("--hover-y");
+      button.style.removeProperty("--hover-layer");
+    }
+    if (holdPreview) scheduleHoverReset();
+    else clearHoverPreview();
+    updateReadout();
+  }
+
+  function updateScrollFocus() {
+    frame = 0;
+    let nearest: HTMLElement | undefined;
+    let shortest = Infinity;
+    if (touch.matches) {
+      const center = window.innerHeight * .5;
+      for (const row of rows) {
+        const bounds = row.getBoundingClientRect();
+        if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) continue;
+        const distance = Math.abs((bounds.top + bounds.bottom) / 2 - center);
+        if (distance >= shortest) continue;
+        nearest = row;
+        shortest = distance;
+      }
+    }
+    if (nearest === activeRow) return;
+    activeRow?.removeAttribute("data-scroll-focus");
+    nearest?.setAttribute("data-scroll-focus", "");
+    activeRow = nearest;
+  }
+
+  function scheduleScrollFocus() {
+    if (!frame) frame = requestAnimationFrame(updateScrollFocus);
+  }
+
+  function onPointerModeChange() {
+    if (touch.matches) window.addEventListener("scroll", scheduleScrollFocus, { passive: true });
+    else window.removeEventListener("scroll", scheduleScrollFocus);
+    scheduleScrollFocus();
+  }
+
+  touch.addEventListener("change", onPointerModeChange);
+  window.addEventListener("resize", scheduleScrollFocus, { passive: true });
+  onPointerModeChange();
+
+  function updateDialogTriggers() {
+    for (const button of buttons) {
+      if (compact.matches) button.setAttribute("aria-haspopup", "dialog");
+      else button.removeAttribute("aria-haspopup");
+    }
+    clearHover();
+  }
+
+  compact.addEventListener("change", updateDialogTriggers);
+  updateDialogTriggers();
+
+  grid.addEventListener("pointermove", (event) => {
+    if (compact.matches || event.pointerType !== "mouse") return;
+    cursor = { x: event.clientX, y: event.clientY };
+    hoveredSkill = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-skill]") ?? undefined : undefined;
+    if (hoveredSkill !== ignoredHover) ignoredHover = undefined;
+    if (hoveredSkill && hoveredSkill !== ignoredHover) {
+      if (hoverPreview !== hoveredSkill || hoverReset !== undefined) {
+        clearHoverPreview();
+        hoverPreview = hoveredSkill;
+        updateReadout();
+      }
+    } else {
+      scheduleHoverReset();
+    }
+    if (!hoverFrame && !reducedMotion.matches) hoverFrame = requestAnimationFrame(updateMagnification);
+  });
+  grid.addEventListener("pointerleave", () => clearHover(true));
+  reducedMotion.addEventListener("change", () => clearHover());
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || event.target.closest(".skill-bubble, .skill-detail")) return;
+    clearSelection();
+    focusedSkill = undefined;
+    clearHover();
+  });
+
+  buttons.forEach((button, index) => {
+    button.addEventListener("focus", () => {
+      if (!button.matches(":focus-visible")) return;
+      focusedSkill = button;
+      updateReadout();
+    });
+    button.addEventListener("blur", () => {
+      if (focusedSkill !== button) return;
+      focusedSkill = undefined;
+      updateReadout();
+    });
+    button.addEventListener("click", () => {
+      clearSelection();
+      selectedSkill = button;
+      selectedSkill.setAttribute("data-selected", "");
+      selectionTimer = window.setTimeout(expireSelection, 5000);
+      if (!compact.matches) {
+        updateReadout();
+        return;
+      }
+      renderSkill(button, dialogContent);
+      dialogContent.querySelector("h3")!.id = "selected-skill-title";
+      dialog.setAttribute("aria-labelledby", "selected-skill-title");
+      dialog.showModal();
+    });
+    button.addEventListener("keydown", (event) => {
+      const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
       if (!step) return;
       event.preventDefault();
-      const next = tools[(index + step + tools.length) % tools.length];
-      next.focus();
-      selectTool(next);
-    };
+      buttons[(index + step + buttons.length) % buttons.length].focus();
+    });
+  });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) clearSelection();
   });
 </script>
+
 <style>
+  .skills-section { padding-block: clamp(58px, 9vw, 114px); }
   .skill-layout {
     display: grid;
-    grid-template-columns: 0.94fr 1.1fr;
-    grid-template-rows: auto 1fr;
-    gap: 28px 6%;
-    align-items: start;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(22px, 5vw, 68px);
   }
   .skill-heading h2 {
     margin: 0;
+    font-size: clamp(48px, 8vw, 100px);
+    line-height: .98;
   }
-  .skill-heading p {
-    margin: 14px 0 0;
+  .skill-instruction {
+    display: none;
+    margin: 16px 0 0;
+    color: #e0e6f1;
+    font-weight: 630;
+    font-size: clamp(.95rem, 2vw, 1.22rem);
   }
-  .cluster {
-    grid-area: 1/2/3;
-    align-self: center;
+  .skill-readout {
+    min-height: 238px;
+    margin-top: 22px;
+  }
+  .skill-overview { --skill-tint: #8ee5d0; }
+  .skill-readout > :is(.skill-overview, .skill-detail-copy) {
+    padding: clamp(14px, 2.2vw, 24px);
+    border: 1px solid color-mix(in srgb, var(--skill-tint) 27%, #222b3b);
+    border-radius: 17px;
+    background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--skill-tint) 13%, #141b29), transparent 75%), #131924;
+    box-shadow: 0 12px 26px #03061038;
+  }
+  .skill-card-heading { display: flex; align-items: center; gap: 12px; }
+  .skill-card-mark {
     display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: clamp(14px, 1.8vw, 26px) 0;
-    background:
-      radial-gradient(ellipse at 50% 40%, #263156a8, transparent 75%),
-      linear-gradient(130deg, #161e31, #0c121f);
-    border: 1px solid #ffffff18;
-    border-radius: 32px;
-    padding: 8% 3%;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid #ffffff32;
+    border-radius: 50%;
+    background: var(--skill-surface, #25483f);
+    color: #f0fcf7;
   }
-  .cluster button {
-    grid-column: span 2;
+  .skill-card-mark :is(img, svg) { width: 58%; height: 58%; object-fit: contain; }
+  .skill-overview h3 { font-size: clamp(1.12rem, 2.3vw, 1.48rem); }
+  .skill-overview p { margin: 12px 0 0; color: #c5d0e2; }
+  .skill-overview strong { color: var(--accent); }
+  .skill-grid { container-type: inline-size; }
+  .skill-rows {
+    --bubble-size: clamp(34px, 16cqw, 78px);
+    --bubble-gap: clamp(6px, 2.25cqw, 14px);
     display: grid;
     justify-items: center;
+    gap: clamp(4px, 1.3cqw, 9px);
+    margin-inline: auto;
+  }
+  .skill-row {
+    display: flex;
     align-items: center;
-    gap: 11px;
+    justify-content: center;
+    gap: var(--bubble-gap);
+  }
+  .skill-row:first-child, .skill-row:last-child { --bubble-scale: .92; }
+  .skill-row:nth-child(2), .skill-row:nth-child(4) { --bubble-scale: .97; }
+  .skill-bubble {
+    position: relative;
+    z-index: var(--hover-layer, auto);
+    display: grid;
+    width: var(--bubble-size);
+    aspect-ratio: 1;
+    place-items: center;
     padding: 0;
     border: 0;
-    background: none;
-    border-radius: 12px;
-  }
-  .cluster button:first-child,
-  .cluster button:nth-child(10) {
-    grid-column: 2 / span 2;
-  }
-  .cluster i {
-    display: grid;
-    place-items: center;
-    width: 74%;
-    aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--surface);
-    box-shadow:
-      0 7px 20px #0006,
-      inset 0 2px 4px #fff9;
-    transition:
-      transform 0.24s,
-      box-shadow 0.24s;
+    background: transparent;
   }
-  .cluster img {
-    width: 69%;
-    height: 69%;
+  .skill-orb {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    border: 1px solid #ffffff3d;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 24%, color-mix(in srgb, var(--skill-surface), white 14%), var(--skill-surface) 68%);
+    color: #f7f5ff;
+    pointer-events: none;
+    box-shadow: 0 6px 14px #0006;
+    transform: translate(var(--hover-x, 0px), var(--hover-y, 0px)) scale(var(--hover-scale, var(--bubble-scale, 1)));
+    transition: transform .27s cubic-bezier(.2,.75,.28,1), box-shadow .22s ease;
+  }
+  .skill-orb :is(img, svg) {
+    display: block;
+    width: 56%;
+    height: 56%;
     object-fit: contain;
+    pointer-events: none;
   }
-  .cluster span {
-    font-size: clamp(11px, 1vw, 14px);
-    color: #bec8d7;
-    font-weight: 530;
+  @media (min-width: 741px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .skill-orb :is(img, svg) { transition: transform .27s cubic-bezier(.2,.75,.28,1); }
+    .skill-bubble:hover .skill-orb :is(img, svg) { transform: rotate(-4deg) scale(1.06); }
   }
-  .cluster button[aria-pressed="true"] i {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    box-shadow: 0 0 32px #39dfc74d;
+  .skill-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .cluster button[aria-pressed="true"] span {
-    color: var(--accent);
+  .skill-row[data-scroll-focus] .skill-orb {
+    --hover-scale: 1.09;
+    box-shadow: 0 5px 19px color-mix(in srgb, var(--skill-tint) 42%, transparent);
   }
-  @media (hover: hover) {
-    .cluster button:hover i {
-      transform: translateY(-4px) scale(1.07);
-    }
+  .skill-bubble:is([data-selected], :focus-visible, :hover) .skill-orb {
+    box-shadow: 0 7px 18px color-mix(in srgb, var(--skill-tint) 54%, transparent);
   }
-  .skill-info {
-    border: 1px solid #ffffff1c;
-    border-radius: 20px;
-    background: linear-gradient(120deg, #151f30, #101522);
-    padding: clamp(22px, 2.3vw, 36px);
-    min-height: 292px;
+  .skill-detail {
+    width: min(480px, calc(100% - 28px));
+    max-height: min(85dvh, 520px);
+    margin: auto;
+    padding: 23px 24px;
+    border: 1px solid #46546d;
+    border-radius: 18px;
+    background: #171f30;
+    color: #f5f7fc;
   }
-  .skill-info small {
-    color: var(--accent);
-    font-weight: 540;
+  .skill-detail::backdrop { background: #050711ae; }
+  .skill-detail form { float: right; margin: 0 0 6px 10px; }
+  .skill-close {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid #46546d;
+    border-radius: 10px;
+    background: #222d43;
+    color: #eef3ff;
   }
-  .skill-info > div {
-    scroll-margin-block: 18px;
-    animation: appear 0.22s ease-out;
+  .skill-detail-copy small { display: block; color: var(--skill-tint); font-weight: 650; line-height: 1.3; }
+  .skill-detail-copy h3 { margin: 2px 0 0; font-size: clamp(1.28rem, 3.3vw, 1.72rem); }
+  .skill-detail-copy p { margin: 12px 0 0; color: #d6dff0; }
+  .skill-apps { display: flex; flex-wrap: wrap; gap: 7px; margin: 11px 0 0; padding: 0; list-style: none; }
+  .skill-apps li { display: flex; align-items: center; gap: 5px; padding: 4px 7px 4px 4px; border-radius: 8px; border: 1px solid #ffffff28; color: #edf3ff; font-size: .75rem; line-height: 1.2; }
+  .skill-app-icon { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 4px; background: #f4f7fc; }
+  .skill-app-icon img, .skill-app-icon svg { width: 19px; height: 19px; object-fit: contain; }
+  @media (max-width: 740px) {
+    .skill-layout { grid-template-columns: minmax(0, 1fr); gap: 23px; }
+    .skill-grid { width: min(100%, 420px); justify-self: center; }
+    .skill-heading { text-align: center; }
+    .skill-instruction { margin-inline: auto; }
   }
-  @keyframes appear {
-    from {
-      opacity: 0.45;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  @media (max-width: 740px), (hover: none), (pointer: coarse) {
+    .skill-readout { display: none; }
+    .skill-instruction { display: block; }
   }
-  .skill-info h3 {
-    font-size: clamp(26px, 2.4vw, 36px);
-    margin-top: 6px;
-  }
-  .skill-info p {
-    margin: 12px 0;
-    color: #c5ccdb;
-  }
-  .skill-info a {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    font-weight: 550;
-    font-size: 15px;
-    color: var(--accent);
-    margin-top: 8px;
-  }
-  .skill-info a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  @media (min-width: 851px) and (max-width: 1080px) {
-    .skill-layout {
-      gap: 20px 3%;
-    }
-    .cluster span {
-      font-size: 10px;
-    }
-    .skill-info {
-      min-height: 330px;
-    }
-  }
-  @media (max-width: 850px) {
-    .skill-layout {
-      grid-template-columns: 1fr;
-      gap: 22px;
-      max-width: 550px;
-    }
-    .cluster {
-      grid-area: auto;
-      padding: 6% 2%;
-      border-radius: 22px;
-    }
-    .skill-info {
-      min-height: 270px;
-    }
-  }
-  @media (max-width: 520px) {
-    .cluster {
-      padding: 24px 1%;
-      gap: 17px 0;
-    }
-    .cluster i {
-      width: 79%;
-      min-width: 42px;
-    }
-    .cluster span {
-      font-size: clamp(9px, 2.55vw, 12px);
-      letter-spacing: -0.03em;
-    }
-    .skill-info {
-      padding: 18px;
-      min-height: 264px;
-    }
-    .skill-info p,
-    .skill-heading p {
-      font-size: 15px;
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .skill-orb { transition: none; transform: scale(var(--bubble-scale, 1)); }
   }
 </style>
