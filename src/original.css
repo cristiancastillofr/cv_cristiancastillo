@@ -86,10 +86,10 @@ footer h2 {
     display: none;
   }
 }
-.landing header {
+.site-header {
   position: absolute;
   inset: 0 0 auto;
-  border: 0;
+  z-index: 5;
 }
 .landing .bar {
   height: clamp(106px, 18svh, 175px);

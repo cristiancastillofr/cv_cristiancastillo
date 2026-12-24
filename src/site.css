@@ -40,11 +40,6 @@ input {
   width: min(86%, 1190px);
   margin: auto;
 }
-header {
-  position: relative;
-  z-index: 5;
-  border-bottom: 1px solid var(--line);
-}
 .bar,
 nav,
 .actions,
