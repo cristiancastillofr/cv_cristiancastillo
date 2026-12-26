@@ -18,7 +18,7 @@ if (sheet) {
   const title = document.title;
   const back = sheet.querySelector<HTMLAnchorElement>(".back-projects")!;
   const steps = [...sheet.querySelectorAll<HTMLAnchorElement>("[data-project-step]")];
-  const cards = [...document.querySelectorAll<HTMLAnchorElement>(".grid .card")];
+  const cards = [...document.querySelectorAll<HTMLAnchorElement>("#proyectos a.card")];
   const templates = new Map<string, HTMLTemplateElement>();
   for (const template of document.querySelectorAll<HTMLTemplateElement>(
     "template[data-project]",

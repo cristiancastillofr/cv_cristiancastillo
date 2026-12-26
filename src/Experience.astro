@@ -6,8 +6,39 @@ const t = (es: string, en: string) => (lang ? en : es);
 const orders = t("Gestión de Órdenes", "Order Management");
 const jobs = [
   {
+    id: "mercado-libre" as const,
+    dates: "2025 – 2026",
+    company: "Mercado Libre",
+    logo: "mercado-libre.svg",
+    team: "Pricing, Promesa & Data Analytics",
+    title: t("Analista Senior de Inteligencia Competitiva", "Senior Competitive Intelligence Analyst"),
+    responsibilities: [
+      [
+        t("Liderazgo de benchmarks competitivos", "Competitive benchmarking leadership"),
+        t(
+          "Lideré la ejecución de benchmarks competitivos y coordiné el trabajo con equipos de Estrategia, Transporte, Stock Allocation y Network de todos los países donde operábamos. Comparamos el desempeño y la propuesta de valor de Mercado Libre con los de sus principales competidores en precios, velocidad y promesas de entrega, envíos gratis y take rate de vendedores, lo que nos permitió identificar dónde estaban las brechas y qué oportunidades de mejora priorizar.",
+          "I led competitive benchmarking and coordinated work with Strategy, Transportation, Stock Allocation and Network teams across every country where we operated. We compared Mercado Libre’s performance and value proposition with those of its main competitors across pricing, delivery speed and promises, free shipping and seller take rates. This helped us identify competitive gaps and decide which improvements to prioritize.",
+        ),
+      ],
+      [
+        t("Mejora del relevamiento competitivo", "Improving competitive data collection"),
+        t(
+          "Diseñé e implementé iniciativas para mejorar la recolección de datos de los competidores, en coordinación con Business Intelligence y según las particularidades de cada mercado. Incorporamos nuevas fuentes y tipos de datos, aumentamos el volumen relevado y mejoramos la estructura de datos. Esto nos dio una visión más amplia de la competencia y nos permitió alertar sobre los cambios detectados con mayor rapidez.",
+          "I designed and implemented initiatives to improve competitor data collection, working with Business Intelligence and adapting our approach to each market. We added new sources and types of data, collected more data and improved how it was structured. This gave us a broader view of the competition and helped us flag changes sooner.",
+        ),
+      ],
+      [
+        t("IA y automatización para decisiones de negocio", "AI and automation for business decisions"),
+        t(
+          "Desarrollé soluciones de IA y automatización para transformar datos competitivos en insights clave para la toma de decisiones. Implementé alertas en tiempo real para detectar anuncios de competidores y notificaciones inmediatas cuando publicaban cambios en sus tarifas o comisiones. En paralelo, trabajé en mejorar y automatizar la reportería periódica, integrando datos de distintas fuentes para avanzar de presentaciones semestrales a reportes mensuales generados con IA.",
+          "I built AI and automation solutions to turn competitive data into insights that informed decisions. I implemented real-time alerts for competitor announcements and immediate notifications when competitors published changes to their rates or commissions. I also worked to improve and automate recurring reporting, bringing together data from multiple sources to move from twice-yearly presentations to monthly AI-generated reports.",
+        ),
+      ],
+    ],
+  },
+  {
     id: "falabella-postventa" as const,
-    dates: t("2023 – Presente", "2023 – Present"),
+    dates: "2023 – 2025",
     company: "Falabella",
     logo: 9,
     team: orders,
@@ -18,29 +49,29 @@ const jobs = [
     responsibilities: [
       [
         t(
-          "Presentación de resultados de postventa",
-          "After-sales performance reporting",
+          "Iniciativas para reducir pérdidas de venta",
+          "Initiatives to reduce lost sales",
         ),
         t(
-          "Presento a la gerencia de e-commerce la evolución de la venta neta y el impacto de las cancelaciones y devoluciones. Analizo sus motivos, los incumplimientos y el desempeño de los locales de abastecimiento por departamento comercial.",
-          "I present net sales trends and the impact of cancellations and returns to e-commerce leadership. I analyze the reasons behind them, fulfillment issues and store performance by merchandise department.",
+          "Identifiqué oportunidades para reducir cancelaciones y devoluciones, trabajando con equipos comerciales, de operaciones, logística y transporte, además de proveedores, para convertirlas en propuestas de mejora a nivel de producto, procesos y sistemas.",
+          "I identified opportunities to reduce cancellations and returns, working with sales, operations, logistics and transportation teams, as well as suppliers, to turn those findings into proposals for improving products, processes and systems.",
         ),
       ],
       [
         t(
-          "Iniciativas para mejorar la rentabilidad",
-          "Profitability initiatives",
+          "Presentación de resultados de postventa",
+          "After-sales performance reporting",
         ),
         t(
-          "Trabajo con equipos comerciales, operaciones, logística, transporte y proveedores para proponer cambios en los sistemas y procesos que ayuden a reducir las cancelaciones y devoluciones.",
-          "I work with commercial, operations, logistics and transportation teams and suppliers to propose system and process changes that reduce cancellations and returns.",
+          "Presenté a la gerencia de e-commerce la evolución de la venta neta y el impacto de las cancelaciones y devoluciones. Analicé sus motivos, los incumplimientos y el desempeño de los locales de abastecimiento por departamento comercial para orientar dónde actuar primero.",
+          "I presented net sales trends and the impact of cancellations and returns to e-commerce leadership. I looked at the reasons behind cancellations and returns, fulfillment issues and store-level fulfillment performance by merchandise department to help determine where to act first.",
         ),
       ],
       [
         t("Reportes y automatizaciones", "Reporting and automation"),
         t(
-          "Automatizo reportes, alertas y tableros de ventas, devoluciones, logística omnicanal, tiendas y transporte. Desarrollé una aplicación en Streamlit para monitorear las ventas en tiempo real durante eventos de alto tráfico.",
-          "I automate reports, alerts and dashboards across sales, returns, omnichannel logistics, stores and transportation. I built a Streamlit app to monitor sales in real time during peak events.",
+          "Automaticé reportes, alertas y tableros de ventas, devoluciones, logística omnicanal, tiendas y transporte. Desarrollé una herramienta para monitorear las ventas en tiempo real durante eventos de alto tráfico.",
+          "I automated reports, alerts and dashboards across sales, returns, omnichannel logistics, stores and transportation. I built a tool to monitor sales in real time during high-traffic events.",
         ),
       ],
     ],
@@ -64,20 +95,20 @@ const jobs = [
         ),
       ],
       [
-        t("Gestión de incidencias", "Incident management"),
+        t("Gestión y priorización de incidencias", "Incident management and prioritization"),
         t(
-          "Identifiqué y documenté fallas para los equipos de soporte, prioricé los casos según su impacto en el negocio y validé los flujos en producción tras cada corrección o lanzamiento.",
-          "I identified and documented issues for support teams, prioritized them by business impact and validated production workflows after fixes and releases.",
+          "Prioricé incidencias según su impacto en el negocio, documenté fallas para los equipos de soporte y validé en producción que los flujos funcionaran después de cada corrección o lanzamiento.",
+          "I prioritized incidents by business impact, documented issues for support teams and verified that workflows worked in production after each fix or release.",
         ),
       ],
       [
         t(
-          "Automatización y mejora de procesos",
-          "Automation and process improvement",
+          "Visibilidad del flujo de órdenes",
+          "Order lifecycle visibility",
         ),
         t(
-          "Implementé procesos ETL en Python para integrar datos de distintas fuentes en BigQuery. Automaticé reportes, alertas y tableros para seguir el flujo de órdenes y responder a incidentes.",
-          "I built Python ETL pipelines to integrate data from multiple sources into BigQuery. I automated reports, alerts and dashboards to track orders and respond to incidents.",
+          "Integré datos de distintas fuentes para seguir el recorrido de las órdenes en un mismo lugar. Automaticé reportes y alertas para que el equipo pudiera detectar incidencias y orientar su respuesta.",
+          "I integrated data from multiple sources to track orders throughout their lifecycle in one place. I automated reports and alerts so the team could detect incidents and decide how to respond.",
         ),
       ],
     ],
@@ -94,24 +125,24 @@ const jobs = [
     ),
     responsibilities: [
       [
-        t("Procesos financieros", "Financial processes"),
+        t("Valorización y control de inversiones", "Investment valuation and controls"),
         t(
-          "Apoyé la valorización de activos financieros, la revisión de la normativa aplicable y los controles para la creación de nuevos fondos de inversión.",
-          "I supported financial asset valuation, reviewed applicable regulations and helped check requirements for launching new investment funds.",
+          "Apoyé en la valorización de activos financieros, la revisión de la normativa legal aplicable y los controles requeridos para la creación de nuevos fondos de inversión.",
+          "I supported financial asset valuation, the review of applicable legal requirements and the controls needed to launch new investment funds.",
         ),
       ],
       [
-        t("Modelamiento de procesos", "Process modeling"),
+        t("Modelamiento de procesos financieros", "Financial process modeling"),
         t(
-          "Modelé en Bizagi y documenté los procesos del equipo durante la migración a un nuevo sistema de back office.",
-          "I mapped workflows in Bizagi and documented the team’s processes during a back-office system migration.",
+          "Modelé y documenté los flujos de trabajo del equipo de Control de Inversiones durante la migración a un nuevo sistema de back office, dejando una referencia de cómo se ejecutaban sus procesos.",
+          "I mapped and documented the Investment Control team’s workflows during the migration to a new back-office system, creating a reference for how its processes were carried out.",
         ),
       ],
       [
-        t("Automatización de reportes", "Report automation"),
+        t("Reportes de control para la nueva plataforma", "Control reports for the new platform"),
         t(
-          "Diseñé y automaticé reportes y planillas de control en Excel con VBA y consultas SQL a bases de datos compatibles con la nueva plataforma.",
-          "I designed and automated Excel reports and control spreadsheets using VBA and SQL queries against databases compatible with the new platform.",
+          "Diseñé y automaticé reportes y planillas de control para que el equipo pudiera trabajar con los datos del nuevo sistema. Utilicé Excel, VBA y SQL para adaptar esos controles a la plataforma.",
+          "I designed and automated reports and control spreadsheets so the team could work with data from the new system. I used Excel, VBA and SQL to adapt those controls to the platform.",
         ),
       ],
     ],
@@ -130,22 +161,22 @@ const jobs = [
       [
         t("Aprobación de productos bancarios", "Banking product approvals"),
         t(
-          "Preparé documentación y analicé estados financieros para apoyar la evaluación de solicitudes de productos bancarios.",
-          "I prepared documentation and analyzed financial statements to support the review of banking product applications.",
+          "Analicé estados financieros y preparé documentación para trabajar en la evaluación de solicitudes de productos bancarios de clientes corporativos.",
+          "I analyzed financial statements and prepared documentation to help assess banking product applications from corporate clients.",
         ),
       ],
       [
-        t("Visitas corporativas en terreno", "Corporate site visits"),
+        t("Visitas a clientes corporativos", "Corporate client visits"),
         t(
-          "Acompañé a ejecutivos en visitas a empresas para conocer la situación de cada negocio y fortalecer la relación con los clientes.",
-          "I joined account managers on company visits to understand each business and strengthen client relationships.",
+          "Acompañé a ejecutivos en visitas a empresas para conocer de primera mano la situación de cada negocio y entender mejor el contexto de la relación comercial.",
+          "I joined account managers on company visits to learn about each business firsthand and get a clearer picture of the client relationship.",
         ),
       ],
       [
-        t("Tablero de control", "Financial dashboard"),
+        t("Identificación de oportunidades comerciales", "Identifying business opportunities"),
         t(
-          "Desarrollé un tablero para agilizar la consolidación de información financiera y facilitar la identificación de oportunidades de negocio.",
-          "I built a dashboard to speed up financial data consolidation and help identify business opportunities.",
+          "Desarrollé un tablero que reunía información financiera en una sola vista, con el objetivo de agilizar su revisión y facilitar al equipo comercial la identificación de oportunidades de negocio.",
+          "I built a dashboard that brought financial information into a single view so the sales team could review it faster and identify business opportunities.",
         ),
       ],
     ],
@@ -212,10 +243,10 @@ const jobs = [
             <h3>{job.title}</h3>
             <p>{job.team}</p>
             <img
-              class={"brand brand-" + job.logo}
+              class:list={["brand", typeof job.logo === "number" ? "brand-" + job.logo : "brand-mercado-libre"]}
               loading="lazy"
               alt={job.company}
-              src={import.meta.env.BASE_URL + "art/" + job.logo + ".png"}
+              src={import.meta.env.BASE_URL + "art/" + (typeof job.logo === "number" ? job.logo + ".png" : job.logo)}
             />
             {job.responsibilities.map(([heading, copy]) => (
               <details>
@@ -402,6 +433,12 @@ const jobs = [
   }
   .brand-9 {
     width: clamp(162px, 15vw, 205px);
+  }
+  .brand-mercado-libre {
+    aspect-ratio: 810 / 282;
+    object-fit: contain;
+    padding: 6px 10px;
+    background: #ffe600;
   }
   .position h3 {
     font-size: clamp(26px, 3vw, 44px);

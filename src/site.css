@@ -141,9 +141,38 @@ h3 {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 25px;
 }
+.grid > .card { grid-column: span 2; }
+.grid > .project-featured { grid-column: span 3; }
+.project-featured .art { height: 260px; }
+.project-featured .window { max-width: 360px; }
+.project-featured .caption h3 { font-size: clamp(21px, 2vw, 26px); }
+.card.project-placeholder { border-style: dashed; }
+.art.placeholder-art {
+  --tone: #9db5df;
+  background: radial-gradient(ellipse at bottom, #465575, #20283a);
+}
+.project-placeholder + .project-placeholder .placeholder-art {
+  --tone: #a7c1cc;
+  background: radial-gradient(ellipse at bottom, #36596a, #1b2937);
+}
+.placeholder-sketch { display: grid; gap: 10px; margin-top: 12px; }
+.placeholder-sketch i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 52%, transparent);
+}
+.placeholder-sketch i:nth-child(2) { width: 81%; }
+.placeholder-sketch i:nth-child(3) { width: 91%; }
+.placeholder-sketch i:nth-child(4) { width: 64%; }
+.placeholder-bars { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; height: 79px; border-bottom: 1px solid #ffffff38; }
+.placeholder-bars i:nth-child(n) { width: 100%; height: 46%; }
+.placeholder-bars i:nth-child(2) { height: 63%; }
+.placeholder-bars i:nth-child(3) { height: 54%; }
+.placeholder-bars i:nth-child(4) { height: 86%; }
 .card,
 .demo {
   border: 1px solid var(--line);
@@ -158,7 +187,7 @@ h3 {
     transform 0.25s,
     border-color 0.25s;
 }
-.card:hover {
+a.card:hover {
   transform: translateY(-4px);
   border-color: #548780;
 }
@@ -184,18 +213,21 @@ h3 {
   scroll-margin-top: 15vh;
 }
 .card-cta {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 9px;
   display: inline-flex;
   align-items: center;
-  align-self: flex-end;
   gap: 5px;
-  margin-top: auto;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border: 1px solid #4d817b;
   border-radius: 999px;
   background: #17302f;
   color: var(--accent);
   font-size: 13px;
   font-weight: 650;
+  line-height: 1.25;
   white-space: nowrap;
 }
 .card:hover .card-cta,
@@ -209,6 +241,7 @@ small {
   color: var(--muted);
 }
 .art {
+  position: relative;
   --tone: #c6a7ff;
   height: 224px;
   padding-top: 35px;
@@ -406,6 +439,7 @@ select {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .grid > .card { grid-column: auto; }
 }
 @media (max-width: 820px) {
   .bar {
@@ -447,6 +481,7 @@ select {
   .art {
     height: 214px;
   }
+  .project-featured .art { height: 214px; }
 }
 @media (max-width: 380px) {
   .actions .btn {
@@ -461,7 +496,7 @@ select {
   .card {
     transition: none;
   }
-  .card:hover {
+  a.card:hover {
     transform: none;
   }
 }

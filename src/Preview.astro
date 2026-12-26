@@ -190,6 +190,7 @@ const labels = lang
       </div>
     )}
   </div>
+  <slot />
 </div>
 
 <script>
@@ -271,7 +272,15 @@ const labels = lang
 
 <style>
   .art3 .window { padding-bottom: 20px; }
-  .preview-fraud { display: grid; align-items: center; min-height: 96px; margin-top: 9px; }
+  .preview-fraud {
+    display: grid;
+    align-items: center;
+    min-height: clamp(110px, 9vw, 122px);
+    margin-top: 9px;
+  }
+  @media (max-width: 650px) {
+    .art3 { min-height: 230px; }
+  }
   .preview-return {
     display: grid;
     gap: 8px;
@@ -293,7 +302,9 @@ const labels = lang
   .preview-return small svg { color: #ffc775; }
   .preview-scene.preview-training {
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
+    padding-block: 3px;
     color: #eafff2;
     pointer-events: none;
   }
@@ -503,14 +514,14 @@ const labels = lang
     box-shadow: 0 0 8px #9fc3ff;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .art0.is-playing .preview-icon { animation: sparkle 700ms .65s ease-in-out 3; }
-    .art0.is-playing .preview-base { animation: preview-base-swap 4.2s both; }
-    .art0.is-playing .review-classifier { animation: show-scene 3.25s .55s both; }
-    .art0.is-playing .review-scan i { animation: review-scan 1s .95s ease-in-out both; }
-    .art0.is-playing .review-scan mark { animation: review-highlight .34s 1.35s ease-out both; }
-    .art0.is-playing .review-categories span { animation: review-tag .34s 1.55s ease-out both; }
-    .art0.is-playing .review-scan mark + mark { animation-delay: 1.67s; }
-    .art0.is-playing .review-categories span + span { animation-delay: 1.87s; }
+    .art0.is-playing .preview-icon { animation: sparkle 700ms .38s ease-in-out 3; }
+    .art0.is-playing .preview-base { animation: review-ratings 4.2s both; }
+    .art0.is-playing .review-classifier { animation: review-classification 4.2s both; }
+    .art0.is-playing .review-scan i { animation: review-scan 1s .55s ease-in-out both; }
+    .art0.is-playing .review-scan mark { animation: review-highlight .3s .9s ease-out both; }
+    .art0.is-playing .review-categories span { animation: review-tag .3s 1.1s ease-out both; }
+    .art0.is-playing .review-scan mark + mark { animation-delay: 1.22s; }
+    .art0.is-playing .review-categories span + span { animation-delay: 1.42s; }
     .art1.is-playing .preview-alert { animation: warning 850ms ease-in-out 2; }
     .art2.is-playing .size-estimate { animation: estimate 2.8s ease-in-out both; }
     .art2.is-playing .size-estimate i { animation: scan-size 2.8s ease-in-out both; }
@@ -530,6 +541,14 @@ const labels = lang
   }
   @keyframes sparkle {
     50% { transform: scale(1.28) rotate(11deg); filter: drop-shadow(0 0 5px var(--tone)); }
+  }
+  @keyframes review-ratings {
+    0%, 5%, 99%, 100% { opacity: 1; }
+    12%, 92% { opacity: 0; }
+  }
+  @keyframes review-classification {
+    0%, 5%, 99%, 100% { opacity: 0; transform: translateY(4px); }
+    12%, 92% { opacity: 1; transform: translateY(0); }
   }
   @keyframes review-scan {
     from { transform: translateX(-100%); opacity: 0; }
