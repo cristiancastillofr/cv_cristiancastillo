@@ -1,0 +1,238 @@
+---
+import { ArrowDown, BellRing, BookOpen, Clock3, MessagesSquare, Percent, Scale, ScanSearch, Store, Target, Truck, Users, Warehouse, Zap } from "lucide-astro";
+import cursorHand from "./cursor-hand.svg?url";
+
+const { lang } = Astro.props;
+const t = (es: string, en: string) => (lang ? en : es);
+const steps = [
+  {
+    icon: ScanSearch,
+    tab: t("Detectar", "Detect"),
+    title: t("Detectar publicaciones", "Detect announcements"),
+    copy: t(
+      "Los procesos automáticos seguían foros y blogs oficiales, portales de vendedores y centros de capacitación. Cubrían cambios en tarifas de envío y almacenamiento, comisiones, restricciones, aperturas o cierres de infraestructura y nuevos modelos logísticos o beneficios para vendedores.",
+      "Automated workflows monitored official forums and blogs, seller portals and education centers. They covered changes to shipping and storage fees, commissions, restrictions, facility openings and closures, and new logistics models or seller benefits.",
+    ),
+  },
+  {
+    icon: BellRing,
+    tab: t("Compartir", "Share"),
+    title: t("Compartir la alerta", "Share the alert"),
+    copy: t(
+      "Cuando se publicaba un cambio, recibíamos un aviso en los canales de chat. Compartíamos las novedades relevantes con los equipos involucrados para que las áreas afectadas pudieran revisar la información a tiempo.",
+      "When a change was published, we received a notification in our chat channels. We shared relevant updates with the teams involved so the affected areas could review the information promptly.",
+    ),
+  },
+  {
+    icon: Scale,
+    tab: t("Evaluar", "Assess"),
+    title: t("Evaluar el impacto", "Assess the impact"),
+    copy: t(
+      "En cambios como tarifas o comisiones, complementábamos la alerta con una comparación frente a Mercado Libre. Así podíamos entender cómo quedaba nuestra oferta, qué impacto podía tener el cambio y si valía la pena responder.",
+      "For changes such as fees or commissions, we paired the alert with a comparison against Mercado Libre. This helped us understand where our offering stood, assess the potential impact and decide whether a response was warranted.",
+    ),
+  },
+];
+---
+
+<competitive-alerts class="competitive-case" role="region" aria-labelledby="competitive-context">
+  <h2 id="competitive-context">{t("Del hallazgo casual a la alerta oportuna", "From chance discoveries to timely alerts")}</h2>
+  <div class="competitive-context">
+    <div class="competitive-context-card">
+      <h3><Clock3 size={18} aria-hidden="true" />{t("El punto de partida", "The starting point")}</h3>
+      <p>{t(
+        "Muchas novedades se descubrían por coincidencia o con información parcial. En algunos casos, el equipo se enteraba meses después de que un competidor había cambiado sus tarifas, reglas o servicios logísticos.",
+        "Many updates were discovered by chance or with incomplete information. In some cases, the team learned about competitors’ changes to fees, rules or logistics services months after they happened.",
+      )}</p>
+    </div>
+    <div class="competitive-context-card competitive-context-solution">
+      <h3><Zap size={18} aria-hidden="true" />{t("Qué implementé", "What I implemented")}</h3>
+      <p>{t(
+        "Convertí el seguimiento de publicaciones de competidores en un proceso continuo. Para implementarlo, me apoyé en la infraestructura y las herramientas internas de IA y automatización de Mercado Libre.",
+        "I turned the monitoring of competitor announcements into a continuous process. I implemented it using Mercado Libre’s infrastructure and internal AI and automation tools.",
+      )}</p>
+    </div>
+  </div>
+
+  <h3 class="competitive-flow-title" id="competitive-flow-title">{t("De una publicación a una decisión", "From an announcement to a decision")}</h3>
+  <div class="competitive-tabs" role="tablist" aria-labelledby="competitive-flow-title" hidden>
+    {steps.map(({ icon: Icon, tab }, index) => (
+      <button type="button" id={`competitive-tab-${index}`} role="tab" aria-selected={index === 0} aria-controls={`competitive-step-${index}`} tabindex={index === 0 ? 0 : -1}>
+        <Icon size={17} aria-hidden="true" />{tab}
+        {index > 0 && <img class="competitive-hand" src={cursorHand} width="26" height="26" alt="" aria-hidden="true" hidden />}
+      </button>
+    ))}
+  </div>
+  {steps.map(({ title, copy }, index) => (
+    <section class="competitive-panel" id={`competitive-step-${index}`} role="tabpanel" aria-labelledby={`competitive-tab-${index}`} tabindex="0">
+      <div>
+        <h4>{title}</h4>
+        <p>{copy}</p>
+      </div>
+      <div class:list={["competitive-visual", { "competitive-visual-assessment": index === 2 }]} aria-hidden="true">
+        {index === 0 ? (
+          <div class="competitive-sources">
+            <div><MessagesSquare size={16} />{t("Foros y blogs oficiales", "Official forums and blogs")}</div>
+            <div><Store size={16} />{t("Portales de vendedores", "Seller portals")}</div>
+            <div><BookOpen size={16} />{t("Centros de capacitación", "Learning centers")}</div>
+          </div>
+        ) : index === 1 ? (
+          <div class="competitive-routing">
+            <div><BellRing size={16} />{t("Aviso en el canal de chat", "Alert in the chat channel")}</div>
+            <ArrowDown size={17} class="competitive-arrow" />
+            <div><Users size={16} />{t("Equipos involucrados", "Teams involved")}</div>
+          </div>
+        ) : (
+          <div class="competitive-assessment">
+            <div class="assessment-offers">
+              <span>{t("Competidor", "Competitor")}</span>
+              <span class="assessment-mercado">Mercado Libre</span>
+            </div>
+            <div class="assessment-join">
+              <Scale size={17} />
+            </div>
+            <ul class="assessment-criteria">
+              <li><Truck size={14} />{t("Envío", "Shipping")}</li>
+              <li><Warehouse size={14} />{t("Almacenamiento", "Storage")}</li>
+              <li><Percent size={14} />{t("Comisiones", "Commissions")}</li>
+            </ul>
+            <div class="assessment-result">
+              <Target size={17} />
+              {t("Brechas y opciones de respuesta", "Gaps and response options")}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+</competitive-alerts>
+
+<style>
+  .competitive-case {
+    --market-surface: #fff;
+    --market-ink: #253044;
+    --market-muted: #4c586a;
+    --market-blue: #2f65dc;
+    --market-blue-ink: #2453ad;
+    --market-sky: #e8f0ff;
+    --market-sky-line: #ceddf9;
+    --market-line: #d8dde6;
+    --market-yellow: #ffe600;
+    --market-yellow-soft: #fff9df;
+    color-scheme: light;
+    display: block;
+    padding: clamp(16px, 3vw, 32px);
+    border: 1px solid var(--market-line);
+    border-radius: 18px;
+    background: #f1f2f3;
+    color: var(--market-ink);
+  }
+  .competitive-case h2 { font-size: clamp(22px, 3.2vw, 31px); }
+  .competitive-case h3 { font-size: clamp(17px, 2vw, 21px); }
+  .competitive-case p { max-width: none; margin: 8px 0 0; color: var(--market-muted); font-size: .93rem; line-height: 1.55; }
+  .competitive-case :focus-visible { outline-color: var(--market-blue); }
+  .competitive-case [hidden] { display: none; }
+  .competitive-context { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 18px; }
+  .competitive-context-card { padding: clamp(12px, 2vw, 18px); border: 1px solid var(--market-line); border-radius: 12px; background: var(--market-surface); }
+  .competitive-context-solution { border-color: var(--market-sky-line); background: var(--market-sky); }
+  .competitive-context-card h3 { display: flex; align-items: center; gap: 9px; }
+  .competitive-context-card svg { flex: none; color: var(--market-blue-ink); }
+  .competitive-visual svg { color: var(--market-blue-ink); }
+  .competitive-flow-title { margin: 26px 0 12px; }
+  .competitive-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--market-line); border-radius: 10px; background: var(--market-surface); }
+  .competitive-tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; min-width: 0; padding: 7px 4px; border: 1px solid transparent; border-radius: 7px; background: var(--market-sky); color: var(--market-blue-ink); font-size: .85rem; font-weight: 650; transition: background-color .18s, border-color .18s; }
+  .competitive-tabs button:hover { background: #dce8ff; }
+  .competitive-tabs button[aria-selected="true"] { border-color: var(--market-blue); background: var(--market-blue); color: #fff; }
+  .competitive-tabs svg, .competitive-visual svg { flex: none; }
+  .competitive-tabs button { position: relative; }
+  .competitive-hand {
+    position: absolute;
+    z-index: 1;
+    right: 9px;
+    bottom: -12px;
+    width: 26px;
+    height: 26px;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px #25304455);
+    transform: rotate(-9deg);
+  }
+  .competitive-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    align-items: center;
+    gap: clamp(14px, 2.5vw, 28px);
+    min-height: 198px;
+    margin-top: 8px;
+    padding: clamp(12px, 2.5vw, 24px);
+    border: 1px solid var(--market-line);
+    border-radius: 12px;
+    background: var(--market-surface);
+  }
+  .competitive-panel h4 { margin: 0; color: var(--market-ink); font-size: clamp(17px, 2vw, 22px); }
+  .competitive-visual { min-width: 0; padding: 10px; border: 1px solid var(--market-sky-line); border-radius: 10px; background: var(--market-sky); }
+  .competitive-visual > div { display: grid; gap: 5px; }
+  .competitive-visual :is(.competitive-sources, .competitive-routing) > div { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; background: var(--market-surface); color: var(--market-ink); font-size: .78rem; line-height: 1.25; }
+  .competitive-arrow { justify-self: center; }
+  .competitive-visual-assessment {
+    padding: 12px;
+  }
+  .assessment-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .assessment-offers span { display: grid; place-items: center; padding: 6px 4px; border: 1px solid var(--market-line); border-radius: 7px; background: var(--market-surface); color: var(--market-blue-ink); text-align: center; font-size: .77rem; font-weight: 650; }
+  .assessment-offers .assessment-mercado { background: var(--market-yellow); border-color: #e3cb00; color: #202631; }
+  .assessment-join {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    justify-self: center;
+    width: calc(50% + 4px);
+    min-height: 22px;
+    padding-top: 3px;
+    border: 1px solid #8aa8df;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+  }
+  .assessment-criteria { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 2px 0; padding: 0; list-style: none; }
+  .assessment-criteria li { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border-radius: 5px; background: var(--market-surface); color: var(--market-ink); font-size: .7rem; line-height: 1.2; }
+  .assessment-result {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px;
+    border: 1px solid #e6cd4d;
+    border-radius: 7px;
+    background: var(--market-yellow-soft);
+    color: var(--market-ink);
+    text-align: center;
+    font-size: .77rem;
+    font-weight: 650;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .competitive-case[data-visible] .competitive-hand { animation: competitive-hand-tap 2.1s ease-in-out infinite; }
+    .competitive-case[data-visible] .competitive-panel > div { animation: competitive-appear .32s ease-out both; }
+    .competitive-case[data-visible] .competitive-visual > div > div { animation: competitive-appear .32s .08s ease-out both; }
+    .competitive-case[data-visible] :is(.competitive-sources, .competitive-routing) > div:nth-of-type(2) { animation-delay: .18s; }
+    .competitive-case[data-visible] .competitive-sources > div:nth-of-type(3) { animation-delay: .28s; }
+    .competitive-case[data-visible] .competitive-arrow { animation: competitive-transfer .55s ease-out both; }
+    .competitive-case[data-visible] .assessment-criteria { animation: competitive-appear .32s .24s ease-out both; }
+    .competitive-case[data-visible] .competitive-visual .competitive-assessment > .assessment-result { animation-delay: .39s; }
+  }
+  @keyframes competitive-hand-tap {
+    0%, 100% { transform: translate(4px, 4px) rotate(-9deg); }
+    32%, 59% { transform: translate(0, 0) rotate(-9deg); }
+    43% { transform: translateY(-2px) rotate(-9deg) scale(.88); }
+  }
+  @keyframes competitive-appear {
+    from { opacity: 0; transform: translateY(5px); }
+  }
+  @keyframes competitive-transfer {
+    0%, 20% { opacity: 0; transform: translateY(-4px); }
+    60% { transform: translateY(3px); }
+  }
+  @media (max-width: 720px) {
+    .competitive-context, .competitive-panel { grid-template-columns: minmax(0, 1fr); }
+    .competitive-panel { min-height: 0; }
+    .competitive-tabs button { font-size: .76rem; gap: 4px; }
+    .competitive-tabs svg { width: 14px; height: 14px; }
+  }
+</style>

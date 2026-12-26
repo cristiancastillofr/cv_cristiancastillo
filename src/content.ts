@@ -1,5 +1,19 @@
 export const projects = [
   {
+    slug: "proyecto-deteccion-fraudes",
+    preview: 3,
+    title: ["Detección de fraudes con IA", "AI fraud detection"],
+    summary: [
+      "Flujo de devoluciones para clientes con patrones de fraude identificados con modelo de Machine Learning",
+      "A returns flow for customers whose activity matches fraud patterns identified by a machine learning model.",
+    ],
+    tools: "Machine Learning · UX / CX",
+    intro: [
+      "El proyecto usa un modelo de machine learning de alta sensibilidad para detectar solicitudes de devolución que requieren revisión. Cuando se combinan señales de riesgo, el cliente puede devolver el producto en una tienda Falabella, donde el equipo verifica que el contenido coincida con la compra antes de autorizar el reembolso. Las demás solicitudes mantienen los puntos de devolución habituales.",
+      "The project uses a high-sensitivity machine learning model to identify return requests that need review. When multiple risk signals are present, the customer can return the item at a Falabella store, where staff check that the contents match the purchase before approving a refund. Other requests keep their usual drop-off options.",
+    ],
+  },
+  {
     slug: "proyecto-reviews-llm",
     preview: 0,
     title: ["Análisis de reseñas con IA", "AI review analysis"],
@@ -18,17 +32,17 @@ export const projects = [
     ],
   },
   {
-    slug: "proyecto-deteccion-fraudes",
-    preview: 3,
-    title: ["Detección de fraudes con IA", "AI fraud detection"],
+    slug: "proyecto-alertas-competitivas",
+    preview: 6,
+    title: ["Alertas de Inteligencia Competitiva", "Competitive intelligence alerts"],
     summary: [
-      "Flujo de devoluciones para clientes con patrones de fraude identificados con modelo de Machine Learning",
-      "A returns flow for customers whose activity matches fraud patterns identified by a machine learning model.",
+      "Detección de cambios en tiempo real transformando alertas en decisiones de negocio.",
+      "Real-time detection of changes, turning alerts into business decisions.",
     ],
-    tools: "Machine Learning · UX / CX",
+    tools: "IA · Automatización",
     intro: [
-      "El proyecto usa un modelo de machine learning de alta sensibilidad para detectar solicitudes de devolución que requieren revisión. Cuando se combinan señales de riesgo, el cliente puede devolver el producto en una tienda Falabella, donde el equipo verifica que el contenido coincida con la compra antes de autorizar el reembolso. Las demás solicitudes mantienen los puntos de devolución habituales.",
-      "The project uses a high-sensitivity machine learning model to identify return requests that need review. When multiple risk signals are present, the customer can return the item at a Falabella store, where staff check that the contents match the purchase before approving a refund. Other requests keep their usual drop-off options.",
+      "En Mercado Libre, implementé un sistema de alertas para detectar inmediatamente cambios publicados por competidores y comunicarlo a los equipos involucrados. Así podíamos enterarnos a tiempo de cambios en tarifas, comisiones o servicios, evaluar cómo afectaban nuestra posición competitiva y analizar si ameritaba una reacción.",
+      "At Mercado Libre, I implemented an alert system to detect changes as soon as competitors published them and share the updates with the teams involved. This helped us catch changes in fees, commissions or services early, assess how they affected our competitive position, and determine whether they warranted a response.",
     ],
   },
   {

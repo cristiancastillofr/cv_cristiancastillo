@@ -5,6 +5,7 @@ import "./after-sales";
 import "./sales";
 import "./operations";
 import "./fraud-returns";
+import "./competitive-alerts";
 
 function initDemo(root: HTMLElement, reset: () => void) {
   if (root.querySelector(".reviews")) setupReviews();
@@ -18,7 +19,32 @@ if (sheet) {
   const title = document.title;
   const back = sheet.querySelector<HTMLAnchorElement>(".back-projects")!;
   const steps = [...sheet.querySelectorAll<HTMLAnchorElement>("[data-project-step]")];
-  const cards = [...document.querySelectorAll<HTMLAnchorElement>("#proyectos a.card")];
+  const grid = document.querySelector<HTMLElement>("#proyectos .grid")!;
+  const cards = [...grid.querySelectorAll<HTMLAnchorElement>("a.card")];
+  const cardTitles = cards.map((card) => card.querySelector("h3")!);
+  let lastGridWidth = 0;
+
+  function fitCardTitles() {
+    cardTitles.forEach((title) => title.style.removeProperty("font-size"));
+    const sizes = cardTitles.map((title) => {
+      const { clientWidth, scrollWidth } = title;
+      if (!clientWidth || scrollWidth <= clientWidth) return;
+      const fontSize = parseFloat(getComputedStyle(title).fontSize);
+      return `${fontSize * (clientWidth - 1) / scrollWidth}px`;
+    });
+    cardTitles.forEach((title, index) => {
+      if (sizes[index]) title.style.fontSize = sizes[index];
+    });
+  }
+
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (width === lastGridWidth) return;
+    lastGridWidth = width;
+    fitCardTitles();
+  }).observe(grid);
+  void document.fonts.ready.then(fitCardTitles);
+
   const templates = new Map<string, HTMLTemplateElement>();
   for (const template of document.querySelectorAll<HTMLTemplateElement>(
     "template[data-project]",

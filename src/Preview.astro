@@ -15,9 +15,24 @@ import {
   CalendarDays,
   History,
   Calculator,
+  BellRing,
 } from "lucide-astro";
 import FraudNetwork from "./FraudNetwork.astro";
 const { index, lang } = Astro.props;
+const t = (es: string, en: string) => lang ? en : es;
+const alertsAssets = import.meta.env.BASE_URL + "art/competitive-alerts/";
+const marketAlerts = [
+  { name: "Amazon", logo: "amazon", country: "br", text: t("0% de comisión para nuevos vendedores", "0% commission for new sellers") },
+  { name: "Shopee", logo: "shopee", country: "br", text: t("Apertura de bodega en São Paulo", "New warehouse in São Paulo") },
+  { name: "Falabella", logo: "falabella", country: "cl", text: t("Baja en comisiones de venta", "Lower sales commissions") },
+  { name: "Amazon", logo: "amazon", country: "mx", text: t("Cambio en tarifas de envío", "Shipping rate change") },
+  { name: "AliExpress", logo: "aliexpress", country: "co", text: t("Nueva operación con envíos locales", "New local shipping operation") },
+  { name: "Shopee", logo: "shopee", country: "br", text: t("Cambio en tarifa de almacenamiento", "Storage fee change") },
+  { name: "Amazon", logo: "amazon", country: "mx", text: t("Nueva opción logística", "New delivery option") },
+  { name: "Frávega", logo: "fravega", country: "ar", text: t("Nueva logística aérea internacional", "New international air shipping") },
+  { name: "Paris", logo: "paris", country: "cl", text: t("Subida en comisiones de venta", "Higher sales commissions") },
+];
+const marketFeed = [...marketAlerts.slice(-2), ...marketAlerts];
 const Icon = [
   Sparkles,
   Workflow,
@@ -25,6 +40,7 @@ const Icon = [
   ShieldCheck,
   Repeat2,
   ChartNoAxesCombined,
+  BellRing,
 ][index];
 const labels = lang
   ? [
@@ -34,6 +50,7 @@ const labels = lang
       "Return review",
       null,
       "Net sales",
+      "Alerts channel",
     ]
   : [
       "Reseñas",
@@ -42,12 +59,13 @@ const labels = lang
       "Revisión de devolución",
       null,
       "Venta neta",
+      "Canal de alertas",
     ];
 ---
 
 <div
   class={"art art" + index}
-  data-preview-duration={[4200, 1750, 2800, 3300, 5700, 3300][index]}
+  data-preview-duration={[4200, 1750, 2800, 4800, 5700, 3300, 8100][index]}
   aria-hidden="true"
 >
   <div class="window">
@@ -102,6 +120,23 @@ const labels = lang
           {lang ? "Dispatch pending" : "Despacho pendiente"}
         </li>
       </ol>
+    ) : index === 6 ? (
+      <div class="preview-market-feed">
+        <ul class="preview-market-alerts">
+          {marketFeed.map(({ name, logo, country, text }) => (
+            <li>
+              <span class="market-alert-avatar">
+                <img class="market-alert-logo" src={alertsAssets + logo + ".png"} width="22" height="22" alt="" />
+                <img class="market-alert-flag" src={alertsAssets + country + ".png"} width="13" height="9" alt="" />
+              </span>
+              <span class="market-alert-copy">
+                <strong>{name} · {country.toUpperCase()}</strong>
+                {text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     ) : index === 5 ? (
       <div class="preview-scenes">
        <div class="preview-base">
@@ -271,11 +306,27 @@ const labels = lang
 </script>
 
 <style>
+  .art6 .window { padding-bottom: 14px; }
+  .preview-market-feed {
+    --market-row: 44px;
+    --market-gap: 6px;
+    --market-step: calc(var(--market-row) + var(--market-gap));
+    height: calc(2 * var(--market-row) + var(--market-gap));
+    overflow: hidden;
+    margin-top: 9px;
+  }
+  .preview-market-alerts { display: grid; grid-auto-rows: var(--market-row); gap: var(--market-gap); margin: 0; padding: 0; list-style: none; }
+  .preview-market-alerts li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid #ffcf8550; border-radius: 6px; background: #30271e; }
+  .market-alert-avatar { position: relative; flex: none; width: 24px; }
+  .market-alert-logo { display: block; width: 22px; height: 22px; padding: 2px; border-radius: 5px; background: #fff; object-fit: contain; }
+  .market-alert-flag { position: absolute; right: -2px; bottom: -4px; width: 13px; height: 9px; border: 1px solid #30271e; border-radius: 2px; object-fit: cover; }
+  .market-alert-copy { min-width: 0; color: #f8e4c6; font-size: 10px; line-height: 1.12; }
+  .market-alert-copy strong { display: block; margin-bottom: 2px; color: var(--tone); font-size: 9px; }
   .art3 .window { padding-bottom: 20px; }
   .preview-fraud {
     display: grid;
     align-items: center;
-    min-height: clamp(110px, 9vw, 122px);
+    min-height: clamp(110px, 10vw, 142px);
     margin-top: 9px;
   }
   @media (max-width: 650px) {
@@ -409,7 +460,7 @@ const labels = lang
     display: grid;
     align-content: center;
     gap: 7px;
-    color: #ede6fa;
+    color: #e1f8ff;
   }
   .review-scan {
     position: relative;
@@ -418,9 +469,9 @@ const labels = lang
     gap: 6px;
     overflow: hidden;
     padding: 8px;
-    border: 1px solid #ad8dff70;
+    border: 1px solid color-mix(in srgb, var(--tone) 44%, transparent);
     border-radius: 7px;
-    background: #211a35;
+    background: #152c39;
     font-size: 11px;
     line-height: 1.35;
   }
@@ -431,8 +482,8 @@ const labels = lang
     inset: 0 auto 0 0;
     width: 25%;
     opacity: 0;
-    border-right: 1px solid #e7d9ff;
-    background: linear-gradient(90deg, transparent, #bd9bff40);
+    border-right: 1px solid #dcf9ff;
+    background: linear-gradient(90deg, transparent, #85eafb40);
   }
   .review-categories { display: flex; flex-wrap: wrap; gap: 4px; }
   .review-categories span {
@@ -440,10 +491,10 @@ const labels = lang
     align-items: center;
     gap: 3px;
     padding: 3px 5px;
-    border: 1px solid #ad8dff70;
+    border: 1px solid color-mix(in srgb, var(--tone) 44%, transparent);
     border-radius: 5px;
-    background: #2d2147;
-    color: #ede6fa;
+    background: #203c4d;
+    color: #e1f8ff;
     font-size: 10px;
   }
   .pickup-code, .sales-mix {
@@ -528,19 +579,39 @@ const labels = lang
     .art2.is-playing .size-result { animation: select-size 2.8s ease-in-out both; }
     .art2.is-playing .size-calculation { animation: calculate-size 2.8s ease-in-out both; }
     .art2.is-playing .size-calculator { animation: reading .55s ease-in-out 4; }
-    .art3.is-playing .preview-base { animation: preview-base-swap 3.3s both; }
-    .art3.is-playing .preview-training { animation: show-scene 2.65s .35s both; }
+    .art3.is-playing .preview-base { animation: fraud-base-swap 4.8s both; }
+    .art3.is-playing .preview-training { animation: show-fraud-network 4.15s .35s both; }
     .art4.is-playing .preview-base { animation: exchange-base 5.7s both; }
     .art4.is-playing .pickup-qr { animation: show-scene 1.8s 1.35s both; }
     .art4.is-playing .exchange-options { animation: show-scene 2.35s 3.05s both; }
     .art5.is-playing .preview-base { animation: preview-base-swap 3.3s both; }
     .art5.is-playing .sales-mix { animation: show-scene 2.65s .35s both; }
-    .art.is-paused :is(.preview-icon, .preview-alert, .size-estimate, .size-estimate i, .size-result, .size-calculation, .size-calculator, .preview-base, .preview-scene, .review-scan i, .review-scan mark, .review-categories span) {
+    .art6.is-playing .preview-market-alerts { animation: market-alert-scroll 8.1s ease-in-out both; }
+    .art6.is-playing .preview-icon { transform-origin: 50% 18%; animation: market-alert-ring 810ms 405ms 9; }
+    .art.is-paused :is(.preview-icon, .preview-alert, .size-estimate, .size-estimate i, .size-result, .size-calculation, .size-calculator, .preview-base, .preview-scene, .review-scan i, .review-scan mark, .review-categories span, .preview-market-alerts) {
       animation-play-state: paused;
     }
   }
   @keyframes sparkle {
     50% { transform: scale(1.28) rotate(11deg); filter: drop-shadow(0 0 5px var(--tone)); }
+  }
+  @keyframes market-alert-scroll {
+    0%, 5% { transform: translateY(0); }
+    9%, 15% { transform: translateY(calc(-1 * var(--market-step))); }
+    19%, 25% { transform: translateY(calc(-2 * var(--market-step))); }
+    29%, 35% { transform: translateY(calc(-3 * var(--market-step))); }
+    39%, 45% { transform: translateY(calc(-4 * var(--market-step))); }
+    49%, 55% { transform: translateY(calc(-5 * var(--market-step))); }
+    59%, 65% { transform: translateY(calc(-6 * var(--market-step))); }
+    69%, 75% { transform: translateY(calc(-7 * var(--market-step))); }
+    79%, 85% { transform: translateY(calc(-8 * var(--market-step))); }
+    89%, 100% { transform: translateY(calc(-9 * var(--market-step))); }
+  }
+  @keyframes market-alert-ring {
+    9% { transform: rotate(15deg) scale(1.16); filter: drop-shadow(0 0 5px var(--tone)); }
+    18% { transform: rotate(-14deg) scale(1.12); }
+    27% { transform: rotate(8deg); }
+    38%, 100% { transform: none; }
   }
   @keyframes review-ratings {
     0%, 5%, 99%, 100% { opacity: 1; }
@@ -556,7 +627,7 @@ const labels = lang
     to { transform: translateX(400%); opacity: 0; }
   }
   @keyframes review-highlight {
-    to { color: #f5eaff; background: #6a4898; }
+    to { color: #edfcff; background: #24606e; }
   }
   @keyframes review-tag {
     from { opacity: 0; transform: translateY(4px); }
@@ -598,5 +669,13 @@ const labels = lang
   @keyframes preview-base-swap {
     0%, 6%, 94%, 100% { opacity: 1; }
     22%, 84% { opacity: 0; }
+  }
+  @keyframes fraud-base-swap {
+    0%, 4%, 96%, 100% { opacity: 1; }
+    15%, 89% { opacity: 0; }
+  }
+  @keyframes show-fraud-network {
+    0%, 100% { opacity: 0; transform: translateY(4px); }
+    10%, 90% { opacity: 1; transform: translateY(0); }
   }
 </style>
